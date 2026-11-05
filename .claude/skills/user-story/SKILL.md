@@ -2,12 +2,12 @@
 name: user-story
 description: Créer, affiner, mettre à jour ou supprimer une user story de ce projet. La création écrit le fichier de spécification et la ligne de suivi. L'affinage est le cadrage avant construction d'une user story existante à faire — lire le code source, résoudre les questions ouvertes, consigner les décisions — avant qu'aucun code ne soit écrit. À utiliser dès qu'on demande d'écrire une nouvelle user story, de la cadrer avant de la construire, de changer le périmètre, le statut ou les tâches d'une user story existante, ou d'en supprimer une. Create, refine, update, or delete a user story.
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-05T11:20:05Z
+updated: 2026-11-05T18:14:12Z
 ---
 
 # Compétence : user story
 
-> **Réglage, une fois, avant la première utilisation :** remplacez `[OWNER]/[REPO]` ci-dessous par vos véritables `owner/repo` GitHub, et `[TRACKER_PROJECT_NUMBER]` / `[Tracker Project Name]` par le numéro et le nom de votre tableau GitHub Projects (v2), si vous en utilisez un. Si vous n'utilisez pas du tout GitHub Issues ni Projects, adaptez le §3 et les procédures de création, de mise à jour et de suppression à l'outil de suivi que nomme `project-docs/PROJECT_WORKFLOW.md` § Suivi du travail. **`CLAUDE.md` porte cette décision** — lisez-la là plutôt que de la reprendre à chaque fois.
+> **Réglage fait (2026-11-05)** : dépôt `Guetcheen509/FDS-Admin-UEH-M3`, tableau GitHub Projects « FDS_ADMIN-UEH », numéro `3`. Décision consignée dans `CLAUDE.md` et `project-docs/PROJECT_WORKFLOW.md` § Suivi du travail.
 
 ## 1. Vue d'ensemble
 
@@ -24,7 +24,7 @@ Le vocabulaire employé ci-dessous (Workstream, Epic, Milestone) est défini dan
 
 **Statut :** 🔲 À faire / ✅ Terminé / etc.
 **Milestone :** [titre exact du Milestone GitHub, par exemple « Epic 1 — <Nom> »]
-**GitHub Issue :** [#N](https://github.com/[OWNER]/[REPO]/issues/N)
+**GitHub Issue :** [#N](https://github.com/Guetcheen509/FDS-Admin-UEH-M3/issues/N)
 **Dépend de :** US-XXX (facultatif — seulement s'il y a une vraie dépendance)
 
 ---
@@ -74,7 +74,7 @@ chemin.]
 
 ## 3. Contexte GitHub Projects
 
-Si un GitHub Project (v2, tableau) est utilisé : **« [Tracker Project Name] »**, numéro de projet `[TRACKER_PROJECT_NUMBER]`, propriétaire `[OWNER]` — `https://github.com/users/[OWNER]/projects/[TRACKER_PROJECT_NUMBER]`. Son champ à choix unique `Status` propose typiquement des options comme Backlog, To Do, In Progress, Review, Done. Chaque issue créée via la procédure de création de cette compétence (§ ci-dessous) doit être ajoutée à ce projet. Ne définissez ni ne changez jamais le champ `Status`, et ne déplacez jamais une issue d'un état du tableau à un autre — c'est le propriétaire du projet qui le fait manuellement. Cette compétence ne fait jamais que créer des issues, les ajouter au projet (en laissant `Status` à la valeur par défaut qu'applique le projet) et éditer le corps ou le titre ; elle ne touche pas à la position sur le tableau et ne ferme pas d'issue, sauf lors d'une suppression explicite (§ Suppression ci-dessous).
+Si un GitHub Project (v2, tableau) est utilisé : **« FDS_ADMIN-UEH »**, numéro de projet `3`, propriétaire `Guetcheen509` — `https://github.com/users/Guetcheen509/projects/3`. Son champ à choix unique `Status` propose les options **À faire, En cours, En revue, Terminé** (`project-docs/PROJECT_WORKFLOW.md` § Suivi du travail). Chaque issue créée via la procédure de création de cette compétence (§ ci-dessous) doit être ajoutée à ce projet. Ne définissez ni ne changez jamais le champ `Status`, et ne déplacez jamais une issue d'un état du tableau à un autre — c'est le propriétaire du projet qui le fait manuellement. Cette compétence ne fait jamais que créer des issues, les ajouter au projet (en laissant `Status` à la valeur par défaut qu'applique le projet) et éditer le corps ou le titre ; elle ne touche pas à la position sur le tableau et ne ferme pas d'issue, sauf lors d'une suppression explicite (§ Suppression ci-dessous).
 
 ## 4. Définition du terminé
 
@@ -89,15 +89,15 @@ Chaque terme employé dans une user story doit se résoudre en une définition d
 ## Procédure : créer une nouvelle user story
 
 1. **Déterminer le prochain identifiant.** Parcourez `project-docs/execution/**/US-*.md`, prenez le plus grand `NNN`, utilisez `NNN+1`. Ne réutilisez et ne renumérotez jamais les user stories existantes.
-2. **Déterminer le dossier d'Epic et le Milestone.** Consultez la vue d'ensemble des Epics de `PLAN.md` pour l'Epic actuellement actif (un seul l'est jamais — les Epics sont séquentiels, jamais parallèles, sauf si le `PLAN.md` de ce projet dit explicitement le contraire). Si la user story pourrait plausiblement servir plus d'un Epic, demandez au lieu de deviner. Confirmez le titre exact du Milestone auprès de GitHub : `gh api repos/[OWNER]/[REPO]/milestones --jq '.[] | {number, title}'`. Si aucun milestone correspondant n'existe encore, arrêtez-vous et demandez — n'en inventez pas. Notez quel ou quels Workstreams la user story touche principalement (d'après le tableau des Workstreams de `SOLUTION_DESIGN.md` §2) — mentionnez-le dans le contexte de la user story si ce n'est pas évident à partir du seul Epic.
+2. **Déterminer le dossier d'Epic et le Milestone.** Consultez la vue d'ensemble des Epics de `PLAN.md` pour l'Epic actuellement actif (un seul l'est jamais — les Epics sont séquentiels, jamais parallèles, sauf si le `PLAN.md` de ce projet dit explicitement le contraire). Si la user story pourrait plausiblement servir plus d'un Epic, demandez au lieu de deviner. Confirmez le titre exact du Milestone auprès de GitHub : `gh api repos/Guetcheen509/FDS-Admin-UEH-M3/milestones --jq '.[] | {number, title}'`. Si aucun milestone correspondant n'existe encore, arrêtez-vous et demandez — n'en inventez pas. Notez quel ou quels Workstreams la user story touche principalement (d'après le tableau des Workstreams de `SOLUTION_DESIGN.md` §2) — mentionnez-le dans le contexte de la user story si ce n'est pas évident à partir du seul Epic.
 3. **Écrire le fichier de spécification** à `project-docs/execution/<dossier-epic>/US-NNN.md` en suivant le format du §2. Le statut commence à `🔲 À faire`. Pas encore de section `Notes de réalisation`. Laissez la ligne GitHub Issue en espace réservé jusqu'à ce que l'étape 5 renvoie un vrai numéro.
 4. **Rédiger le corps de l'issue** (titre : `US-NNN : [Titre court]` ; corps : énoncé de la user story + contexte + `**Spec :** project-docs/execution/<dossier-epic>/US-NNN.md`, selon la convention de corps d'issue du §2).
 5. **Créer l'issue GitHub :**
    ```
-   gh issue create --repo [OWNER]/[REPO] --title "US-NNN: [Titre court]" --body-file <fichier-temporaire> --milestone "<titre exact du milestone>"
+   gh issue create --repo Guetcheen509/FDS-Admin-UEH-M3 --title "US-NNN: [Titre court]" --body-file <fichier-temporaire> --milestone "<titre exact du milestone>"
    ```
    Récupérez l'URL et le numéro d'issue renvoyés.
-6. **Ajouter l'issue au projet de suivi** (§3, s'il est utilisé) : `gh project item-add [TRACKER_PROJECT_NUMBER] --owner [OWNER] --url "<url-de-l-issue>"`. Ne définissez ni ne touchez le champ `Status` — le propriétaire du projet gère la position sur le tableau manuellement.
+6. **Ajouter l'issue au projet de suivi** (§3, s'il est utilisé) : `gh project item-add 3 --owner Guetcheen509 --url "<url-de-l-issue>"`. Ne définissez ni ne touchez le champ `Status` — le propriétaire du projet gère la position sur le tableau manuellement.
 7. **Renseigner la ligne GitHub Issue** du fichier de spécification avec le vrai lien.
 8. **Ajouter une ligne à `project-docs/execution/EPIC_EXECUTION.md`** dans le tableau de l'Epic correspondant, au statut `🔲 À faire`, avec un lien vers le nouveau fichier de spécification.
 9. **Rapporter** le numéro de la nouvelle user story, le chemin du fichier de spécification et l'URL de l'issue, et confirmer que l'issue a été ajoutée au projet. Ne déplacez ni ne définissez pas le champ `Status` du projet pour le nouvel élément.

@@ -2,12 +2,12 @@
 name: epic
 description: Créer, affiner ou clôturer un Epic de ce projet — le pendant au niveau Epic de la compétence user-story. La création monte un nouvel Epic (dossier, PLAN.md, EPIC_EXECUTION.md, Milestone GitHub, confirmation du Workstream). L'affinage fait le cadrage et l'analyse avant construction sur le lot complet de user stories d'un Epic, avant que celles-ci ne soient créées. La clôture exécute la consolidation complète de fin d'Epic : document de clôture, paire de spécifications fonctionnelle et technique, contrôle d'obsolescence de PRD.md et SOLUTION_DESIGN.md, fermeture du Milestone GitHub. À utiliser dès qu'on demande de démarrer un nouvel Epic, de cadrer ses user stories avant de les créer, ou de clore et terminer un Epic. Create, refine, or close an Epic.
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-05T11:20:05Z
+updated: 2026-11-05T18:14:12Z
 ---
 
 # Compétence : Epic
 
-> **Réglage, une fois, avant la première utilisation :** remplacez `[OWNER]/[REPO]` ci-dessous par vos véritables `owner/repo` GitHub. Si vous n'utilisez pas les Milestones GitHub, adaptez les étapes GitHub des procédures de création et de clôture à l'outil de suivi que nomme `project-docs/PROJECT_WORKFLOW.md` § Suivi du travail. **`CLAUDE.md` porte cette décision** — lisez-la là.
+> **Réglage fait (2026-11-05)** : dépôt `Guetcheen509/FDS-Admin-UEH-M3`. **Les cinq Milestones existent déjà**, un par Epic de `PLAN.md`, et leur titre est exactement le nom du dossier de l'Epic (`epic-001-socle-et-squelette`, …). Décision consignée dans `CLAUDE.md`.
 
 ## 1. Vue d'ensemble
 
@@ -112,7 +112,7 @@ deux étapes sur huit se lit, un an plus tard, comme une clôture incomplète.]
 3. **Créer le dossier** : `project-docs/execution/epic-NNN-slug/` (le slug correspond au nom de l'Epic, en kebab-case).
 4. **Ajouter la ligne de vue d'ensemble et la section de détail de l'Epic à `PLAN.md`** (§2 ci-dessus), au statut `⏳ Pas démarré`, ou `🟡 En cours` si des user stories sont rédigées immédiatement après.
 5. **Ajouter la section de l'Epic à `project-docs/execution/EPIC_EXECUTION.md`** (§3 ci-dessus), avec un tableau de user stories vide (ou rempli, si l'affinage a déjà eu lieu et que les user stories existent).
-6. **Créer le Milestone GitHub** : `gh api repos/[OWNER]/[REPO]/milestones -f title="Epic N — Nom"`. Vérifiez que le titre exact correspond mot pour mot à ce qui est dans `PLAN.md` et `EPIC_EXECUTION.md` — la procédure de création de la compétence `user-story` apparie sur cette chaîne exacte.
+6. **Vérifier ou créer le Milestone GitHub** : les Milestones des Epics de `PLAN.md` existent déjà (`gh api repos/Guetcheen509/FDS-Admin-UEH-M3/milestones`) ; n'en créez un — `gh api repos/Guetcheen509/FDS-Admin-UEH-M3/milestones -f title="epic-NNN-slug"` — que pour un Epic nouveau. Le titre est **le nom exact du dossier de l'Epic**. Vérifiez que le titre exact correspond mot pour mot à ce qui est dans `PLAN.md` et `EPIC_EXECUTION.md` — la procédure de création de la compétence `user-story` apparie sur cette chaîne exacte.
 7. **Rapporter** le numéro du nouvel Epic, le dossier, le Milestone et le Workstream, et dire si c'est l'affinage (user stories pas encore rédigées) ou la création de `user-story` (user stories prêtes) qui doit s'exécuter ensuite.
 
 ## Procédure : affiner un Epic
@@ -148,7 +148,7 @@ Avancement de la clôture d'Epic :
 
 **Étape 1 — Confirmer que chaque user story est réellement terminée.** Chaque ligne du tableau de cet Epic dans `EPIC_EXECUTION.md` devrait être `✅ Terminé`. Si certaines ne le sont pas et que le propriétaire du projet veut quand même clore (par exemple en scindant une traînarde vers le non planifié), confirmez explicitement quelles user stories sont sorties et pourquoi avant de continuer.
 
-**Étape 2 — Réconcilier l'état des issues et du Milestone GitHub.** `gh api repos/[OWNER]/[REPO]/milestones/<N>` et vérifiez que `open_issues == 0`. Une user story marquée terminée dans la spécification mais dont l'issue est encore ouverte (cela arrive avec des fusions par PR qui ne ferment pas automatiquement) demande une réconciliation : `gh issue close <N> --comment "…"` en expliquant l'écart de tenue de registre.
+**Étape 2 — Réconcilier l'état des issues et du Milestone GitHub.** `gh api repos/Guetcheen509/FDS-Admin-UEH-M3/milestones/<N>` et vérifiez que `open_issues == 0`. Une user story marquée terminée dans la spécification mais dont l'issue est encore ouverte (cela arrive avec des fusions par PR qui ne ferment pas automatiquement) demande une réconciliation : `gh issue close <N> --comment "…"` en expliquant l'écart de tenue de registre.
 
 **Étape 3 — Écrire le document de clôture** (§4 ci-dessus) à `project-docs/execution/epic-NNN-slug/epic-NNN-closeout.md`.
 
@@ -171,6 +171,6 @@ La raison est qu'**une spécification existante se lit comme le compte rendu de 
 
 **Étape 6 — Mettre à jour `EPIC_EXECUTION.md` et `PLAN.md`.** Ligne de statut → `✅ Terminé — clos le AAAA-MM-JJ`, avec un renvoi vers le document de clôture. La ligne de vue d'ensemble et la section de détail de `PLAN.md` reçoivent le même traitement (la section de détail devient un renvoi clos).
 
-**Étape 7 — Fermer le Milestone GitHub** : `gh api -X PATCH repos/[OWNER]/[REPO]/milestones/<N> -f state=closed`, seulement une fois que l'étape 2 a confirmé `open_issues == 0`.
+**Étape 7 — Fermer le Milestone GitHub** : `gh api -X PATCH repos/Guetcheen509/FDS-Admin-UEH-M3/milestones/<N> -f state=closed`, seulement une fois que l'étape 2 a confirmé `open_issues == 0`.
 
 **Étape 8 — Rapporter.** Confirmez chacune des étapes ci-dessus, signalez explicitement si l'étape 5 a trouvé dans `PRD.md` ou `SOLUTION_DESIGN.md` quelque chose demandant une modification de suivi (même si la réponse est « vérifié, rien d'obsolète »), **listez chaque règle sortie d'`epic-NNN-refinement.md` et le document dans lequel chacune a atterri** — ou dites que le fichier n'en contenait aucune — et nommez l'Epic suivant selon la vue d'ensemble des Epics de `PLAN.md`. Ne le démarrez pas ; c'est une instruction distincte et explicite.
