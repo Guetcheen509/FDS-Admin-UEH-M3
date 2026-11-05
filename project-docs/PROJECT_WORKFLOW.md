@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-05T11:27:47Z
+updated: 2026-11-05T11:29:32Z
 ---
 
 # PROJECT_WORKFLOW.md — FDS_ADMIN-UEH
@@ -95,4 +95,4 @@ Une commande, une fois par clone. Elle active `.githooks/pre-commit`, qui estamp
 
 ---
 
-*PROJECT_WORKFLOW.md — FDS Admin — structure de départ issue de `project-init-kit-fr/`.*
+*PROJECT_WORKFLOW.md — FDS_ADMIN-UEH — structure de départ issue de `project-init-kit-fr/`.*

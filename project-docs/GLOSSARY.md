@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-05T11:27:47Z
+updated: 2026-11-05T11:29:32Z
 ---
 
 # GLOSSARY.md — FDS_ADMIN-UEH
@@ -84,4 +84,4 @@ Le document canonique listant tous les autres documents du projet : voir `PRD.md
 
 ---
 
-*GLOSSARY.md — FDS Admin — structure de départ issue de `project-init-kit-fr/`.*
+*GLOSSARY.md — FDS_ADMIN-UEH — structure de départ issue de `project-init-kit-fr/`.*

@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-05T11:27:47Z
+updated: 2026-11-05T11:29:32Z
 ---
 
 # NFR.md — FDS_ADMIN-UEH
@@ -93,4 +93,4 @@ updated: 2026-11-05T11:27:47Z
 
 ---
 
-*NFR.md — FDS Admin — structure de départ issue de `project-init-kit-fr/`.*
+*NFR.md — FDS_ADMIN-UEH — structure de départ issue de `project-init-kit-fr/`.*
