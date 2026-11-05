@@ -1,9 +1,9 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-05T11:21:34Z
+updated: 2026-11-05T11:27:47Z
 ---
 
-# NFR.md — FDS Admin
+# NFR.md — FDS_ADMIN-UEH
 
 **Répond à :** quel niveau de qualité ce produit doit-il atteindre ?
 **Dépend de :** `PRD.md` (document compagnon, et non un sous-ensemble de celui-ci).

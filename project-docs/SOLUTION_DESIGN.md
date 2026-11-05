@@ -1,9 +1,9 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-05T11:21:34Z
+updated: 2026-11-05T11:27:47Z
 ---
 
-# SOLUTION_DESIGN.md — FDS Admin
+# SOLUTION_DESIGN.md — FDS_ADMIN-UEH
 
 **Répond à :** comment est-ce construit ? En quels Workstreams cela se décompose-t-il ?
 **Dépend de :** `PRD.md` + `NFR.md`.

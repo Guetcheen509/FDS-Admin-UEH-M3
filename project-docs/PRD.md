@@ -1,9 +1,9 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-05T11:21:34Z
+updated: 2026-11-05T11:27:47Z
 ---
 
-# PRD.md — FDS Admin
+# PRD.md — FDS_ADMIN-UEH
 
 **Répond à :** que construisons-nous, pour qui, pourquoi ?
 **Dépend de :** rien — **c'est le premier document à remplir.** Le vocabulaire (`GLOSSARY.md`) se construit à partir de ce qui est décidé ici, et non l'inverse.

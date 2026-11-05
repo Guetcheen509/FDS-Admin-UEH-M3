@@ -1,9 +1,9 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-05T11:21:34Z
+updated: 2026-11-05T11:27:47Z
 ---
 
-# GLOSSARY.md — FDS Admin
+# GLOSSARY.md — FDS_ADMIN-UEH
 
 **Répond à :** que veut dire ce terme ? — à consulter dès qu'un mot est ambigu, une fois rempli.
 **Dépend de :** rien pour la section « Workstream, Epic et Milestone » (générique, déjà présente) ; de `PRD.md`, et surtout de `PLAN.md`, pour tout le reste.

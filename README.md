@@ -1,9 +1,9 @@
 ---
 created: 2026-11-05T11:20:05Z
-updated: 2026-11-05T11:21:34Z
+updated: 2026-11-05T11:27:47Z
 ---
 
-# FDS Admin — Module M3 (Neural Squad)
+# FDS_ADMIN-UEH — M3 FDS Admin (Neural Squad)
 
 Plateforme de suivi des demandes administratives de la FDS-UEH : un étudiant soumet sa demande (relevé de notes, attestation, certificat…), reçoit un numéro de ticket et suit son avancement ; les agents administratifs font évoluer le statut (soumise → reçue → en traitement → prête → remise, ou rejetée).
 
@@ -15,7 +15,7 @@ Plateforme de suivi des demandes administratives de la FDS-UEH : un étudiant so
 ## Arborescence
 
 ```text
-FDS-Admin/
+FDS_ADMIN-UEH/
 ├── README.md            <- ce fichier : ce qu'est le projet, comment le lancer
 ├── AGENTS.md            <- instructions persistantes pour les agents (écrit en DERNIER)
 ├── CLAUDE.md            <- import mince de AGENTS.md
@@ -31,8 +31,8 @@ FDS-Admin/
 Prérequis : Git, Python 3.11+, Node 20+, VS Code.
 
 ```bash
-git clone <URL-du-depot-GitHub> FDS-Admin
-cd FDS-Admin
+git clone <URL-du-depot-GitHub> FDS_ADMIN-UEH
+cd FDS_ADMIN-UEH
 git config core.hooksPath .githooks
 ```
 
