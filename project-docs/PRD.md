@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-05T14:49:39Z
+updated: 2026-11-05T14:53:27Z
 ---
 
 # PRD.md — FDS_ADMIN-UEH
@@ -109,12 +109,12 @@ Le problème de l'étudiant prime : c'est lui que l'entretien utilisateur a vér
 | **Visiteur** (non connecté) | Écrans de connexion et d'inscription | Créer un compte étudiant, se connecter |
 | **Étudiant** | **Uniquement ses propres demandes** : statut, historique, motif de rejet | Soumettre une demande (avec carte d'étudiant), suivre, télécharger son document final |
 | **Agent administratif** | Les demandes de tous les étudiants, avec leurs pièces et leur carte ; le tableau de bord | Faire évoluer le statut, rejeter avec motif obligatoire, déposer le document final, enregistrer la remise |
-| **Responsable administratif** | Le tableau de bord : volumes, délais, demandes bloquées | **Rien d'autre : il ne traite aucune demande** — rôle de supervision en lecture seule |
+| **Responsable administratif** | Le tableau de bord : volumes, délais, demandes bloquées | Gérer la liste des types de documents (§6). **Il ne traite aucune demande** : sur les demandes, il est en lecture seule |
 
 **Ce que protègent les frontières :**
 - **Étudiant → agent : sécurité.** L'agent change le statut des demandes et voit les données personnelles et la carte d'étudiant des autres. C'est pourquoi ce compte n'est jamais obtenu par inscription (§2).
 - **Étudiant ↔ étudiant : confidentialité.** Un étudiant ne voit jamais la demande d'un autre.
-- **Agent ↔ responsable : séparation des rôles.** Le responsable observe, l'agent agit ; le responsable ne peut pas modifier une demande. Le tableau de bord est partagé par les deux.
+- **Agent ↔ responsable : séparation des rôles.** Le responsable observe, l'agent agit ; le responsable ne peut pas modifier une demande. Le tableau de bord est partagé par les deux. Seul le responsable configure le service (types de documents).
 
 ## 6. Ce que le produit peut faire
 
@@ -124,7 +124,38 @@ Le problème de l'étudiant prime : c'est lui que l'entretien utilisateur a vér
 
 **Décidé (2026-11-05) — téléchargement du document final : Should Have.** L'étudiant peut télécharger depuis la plateforme le document final que l'agent a déposé. Le cahier des charges v1.1 le classait en Won't Have (retrait physique uniquement), mais le périmètre contractuel du Projet 2 pour M3 (consignes du professeur, Partie 3, Neural Squad) le place en Should Have, et ce périmètre fait foi. Le retrait au secrétariat reste possible (statut « Remise »).
 
-*(Reste de la section à écrire)*
+**Le périmètre à livrer** — Must + Should + Could (consignes du Projet 2 : seul le Won't Have est hors périmètre, §13) :
+
+| # | Capacité | Qui | Déclencheur → résultat | Priorité |
+|---|---|---|---|---|
+| 1 | Créer un compte, se connecter, se déconnecter | Visiteur / tous | Formulaire → compte créé, session ouverte | Must |
+| 2 | Récupérer son mot de passe oublié | Tous | « Mot de passe oublié » → e-mail avec lien de réinitialisation | Must |
+| 3 | Soumettre une demande : type de document, pièces, **carte d'étudiant obligatoire** | Étudiant | « Soumettre » → numéro de ticket unique, statut Soumise | Must |
+| 4 | **Modifier** sa demande | Étudiant | Tant qu'elle est **Soumise** → demande mise à jour, modification tracée dans l'historique | Must |
+| 5 | **Annuler** sa demande | Étudiant | Tant qu'elle est **Soumise** → demande annulée, plus traitée | Must |
+| 6 | Suivre une demande : statut, historique, motif de rejet | Étudiant | Ouvre la demande → état courant et toutes les transitions datées | Must |
+| 7 | Consulter l'historique de ses demandes | Étudiant | « Mes demandes » → liste de toutes ses demandes | Must |
+| 8 | Faire avancer une demande : Reçue → En traitement → Prête | Agent | Bouton de statut → transition enregistrée dans l'historique ; toute transition hors de la machine à états est refusée | Must |
+| 9 | Rejeter une demande, **motif obligatoire** | Agent | Motif saisi (depuis Reçue) → statut Rejetée, motif visible par l'étudiant | Must |
+| 10 | Enregistrer la remise de l'original | Agent | « Remise » (depuis Prête) → dossier clôturé | Must |
+| 11 | Notifier l'étudiant par e-mail aux changements de statut | Système | Transition → e-mail | Must |
+| 12 | E-mails enrichis | Système | *(contenu à préciser)* | Should |
+| 13 | Tableau de bord : volumes, répartition par statut, délais, demandes bloquées | Agent, responsable | Ouvre le tableau → indicateurs | Should |
+| 14 | Filtrer et rechercher les demandes | Agent | Critères (statut, type, étudiant, dates, ticket) → liste filtrée | Should |
+| 15 | Délai de traitement par type de demande | *(à préciser)* | *(à préciser)* | Should |
+| 16 | Déposer le document final / le télécharger | Agent → étudiant | Dépôt (à Prête) → téléchargement par l'étudiant → Remise | Should |
+| 17 | **Gérer les types de documents** : ajouter, modifier, désactiver | Responsable | Formulaire → la liste proposée à la soumission change | Should |
+| 18 | Statistiques avancées et rapports automatiques | Responsable | *(à préciser)* | Could |
+| 19 | Échanger par messages sur une demande | Étudiant ↔ agent | Message sur une demande → fil de discussion | Could |
+| 20 | Évaluer sa satisfaction après traitement | Étudiant | Après la Remise → note et commentaire (mesure l'hypothèse du cahier des charges) | Could |
+| 21 | Archiver les demandes anciennes | *(à préciser)* | *(à préciser)* | Could |
+
+**Capacités qu'on pourrait supposer, et ce qui est décidé :**
+- **Modifier ou annuler une demande** : oui, mais **seulement tant qu'elle est Soumise**. Dès qu'un agent l'a reçue, l'étudiant ne peut plus la changer ; après un rejet, il dépose une nouvelle demande.
+- **Mot de passe oublié** : oui, par e-mail.
+- **Types de documents** : la liste n'est pas figée dans le code ; le responsable la gère.
+
+*(À préciser par l'équipe : contenu des e-mails enrichis (12), règle des délais par type (15), forme des rapports automatiques (18), règle d'archivage (21).)*
 
 ## 7. Ce que le produit ne doit jamais faire
 
