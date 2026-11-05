@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-05T13:52:44Z
+updated: 2026-11-05T14:25:19Z
 ---
 
 # PRD.md — FDS_ADMIN-UEH
@@ -44,7 +44,17 @@ Le problème de l'étudiant prime : c'est lui que l'entretien utilisateur a vér
 > 2. Y a-t-il une logique derrière qui obtient l'accès et qui ne l'obtient pas ?
 > 3. Quel public compte le plus si ses besoins entrent en conflit avec ceux d'un autre ?
 
-*(À écrire)*
+**Qui utilise FDS Admin, et comment il obtient l'accès :**
+
+| Public | Ce qu'il fait dans l'application | Comment il obtient son compte |
+|---|---|---|
+| **Étudiant** *(public principal)* | Soumet ses demandes, suit leur avancement, consulte son historique, télécharge le document final | **Inscription libre** : n'importe qui peut créer un compte |
+| **Agent administratif** | Reçoit les demandes, vérifie les pièces (dont la carte d'étudiant), fait évoluer le statut ou rejette avec motif | **Compte fourni** — pas d'inscription possible |
+| **Responsable administratif** | Supervise l'activité : volumes, statuts, délais, demandes bloquées | **Compte fourni** — pas d'inscription possible |
+
+**La logique d'accès.** Créer un compte ne prouve pas qu'on est étudiant de la FDS : **c'est la carte d'étudiant, jointe obligatoirement à chaque demande, qui le prouve**, et c'est l'agent qui la vérifie au traitement. Une demande dont la carte n'est pas valable est rejetée avec ce motif. L'inscription reste donc ouverte pour ne pas bloquer l'étudiant, et le contrôle se fait là où l'administration le faisait déjà : à l'examen du dossier. Les comptes du personnel, eux, ne s'obtiennent jamais par l'application : ils donnent le pouvoir de changer le statut d'une demande.
+
+**En cas de conflit**, l'étudiant prime (voir §1) : c'est son problème que le produit existe pour résoudre.
 
 ## 3. Scénario idéal de bout en bout
 
