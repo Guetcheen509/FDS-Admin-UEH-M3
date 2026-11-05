@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-05T18:36:23Z
+updated: 2026-11-05T18:49:59Z
 ---
 
 # SOLUTION_DESIGN.md — FDS_ADMIN-UEH
@@ -196,6 +196,8 @@ Le modèle part des 7 entités du cahier des charges (§9.1), adaptées aux déc
 **Décidé (2026-11-05) — déployer en continu pendant qu'on code (CI/CD).** La chaîne de déploiement est posée **dès la fin d'US-001**, avant tout code métier : chaque story est ensuite en ligne dès sa fusion, et chaque Pull Request a son aperçu Vercel pour être relue dans le navigateur. Le déploiement passe par les intégrations Git natives de Vercel et Render (pas de jeton de déploiement à gérer dans GitHub Actions) ; la protection de `main` (CI obligatoire) garantit que seul du code vérifié est déployé. L'aperçu par PR ne concerne que le frontend : il appelle l'API de production, les environnements d'aperçu de Render étant payants.
 
 **CI (GitHub Actions)** sur chaque Pull Request : `pytest` (dont `tests/unit/test_architecture.py`), `npx steiger src`, `npm test`. **Une Pull Request dont un contrôle échoue n'est pas fusionnée.**
+
+**Développement local** *(décidé le 2026-11-05)* : pas de Docker ; la base locale est la branche `dev` du projet Neon, la production sa branche principale. Seuls Python et Node sont à installer.
 
 **Secrets** : uniquement dans les variables d'environnement de Vercel, Render et GitHub ; jamais dans le dépôt (`.env` ignoré).
 
