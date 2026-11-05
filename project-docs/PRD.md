@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-05T14:44:00Z
+updated: 2026-11-05T14:49:39Z
 ---
 
 # PRD.md — FDS_ADMIN-UEH
@@ -102,7 +102,19 @@ Le problème de l'étudiant prime : c'est lui que l'entretien utilisateur a vér
 > 2. Que peut voir ou faire chaque palier que celui du dessous ne peut pas ?
 > 3. Une frontière de palier relève-t-elle ici de la confiance et de la sécurité, ou simplement de la richesse fonctionnelle ?
 
-*(À confirmer : combien de paliers, s'il y en a)*
+**Applicable : quatre niveaux d'accès** — mais ce ne sont pas des paliers empilés. L'agent et le responsable ont des rôles **différents**, pas un rôle « supérieur » à l'autre.
+
+| Rôle | Voit | Peut faire |
+|---|---|---|
+| **Visiteur** (non connecté) | Écrans de connexion et d'inscription | Créer un compte étudiant, se connecter |
+| **Étudiant** | **Uniquement ses propres demandes** : statut, historique, motif de rejet | Soumettre une demande (avec carte d'étudiant), suivre, télécharger son document final |
+| **Agent administratif** | Les demandes de tous les étudiants, avec leurs pièces et leur carte ; le tableau de bord | Faire évoluer le statut, rejeter avec motif obligatoire, déposer le document final, enregistrer la remise |
+| **Responsable administratif** | Le tableau de bord : volumes, délais, demandes bloquées | **Rien d'autre : il ne traite aucune demande** — rôle de supervision en lecture seule |
+
+**Ce que protègent les frontières :**
+- **Étudiant → agent : sécurité.** L'agent change le statut des demandes et voit les données personnelles et la carte d'étudiant des autres. C'est pourquoi ce compte n'est jamais obtenu par inscription (§2).
+- **Étudiant ↔ étudiant : confidentialité.** Un étudiant ne voit jamais la demande d'un autre.
+- **Agent ↔ responsable : séparation des rôles.** Le responsable observe, l'agent agit ; le responsable ne peut pas modifier une demande. Le tableau de bord est partagé par les deux.
 
 ## 6. Ce que le produit peut faire
 
