@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-05T18:20:00Z
+updated: 2026-11-05T18:26:52Z
 ---
 
 # SOLUTION_DESIGN.md — FDS_ADMIN-UEH
@@ -250,8 +250,6 @@ Le modèle part des 7 entités du cahier des charges (§9.1), adaptées aux déc
 
 | Question | Qui la tranche | Quand |
 |---|---|---|
-| La mise en veille de l'API (30 à 60 s au réveil) est-elle acceptée pour la V1 ? (NFR § Fiabilité) | L'équipe | Avant le premier déploiement |
-| Pourquoi un outil dédié plutôt qu'un simple formulaire en ligne ? (PRD §1) | L'équipe | Avant la soutenance |
 | Quelles données exactement la purge manuelle peut-elle effacer, et à quelle fréquence ? (NFR § Montée en charge) | L'équipe | Avant la fin de l'Epic qui livre l'archivage |
 
 ---

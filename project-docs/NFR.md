@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-05T18:20:00Z
+updated: 2026-11-05T18:26:52Z
 ---
 
 # NFR.md — FDS_ADMIN-UEH
@@ -8,7 +8,7 @@ updated: 2026-11-05T18:20:00Z
 **Répond à :** quel niveau de qualité ce produit doit-il atteindre ?
 **Dépend de :** `PRD.md` (document compagnon, et non un sous-ensemble de celui-ci).
 
-> **Statut : V1 (2026-11-05).** Rempli à partir des réponses de l'équipe et du cahier des charges du Projet 1 (§11). Quelques points sont marqués « à confirmer ».
+> **Statut : V1 (2026-11-05).** Rempli à partir des réponses de l'équipe et du cahier des charges du Projet 1 (§11). Les points « à confirmer » ont été tranchés par l'équipe le 2026-11-05.
 >
 > **Note sur le sigle.** `NFR` veut dire *Non-Functional Requirements* — les exigences non fonctionnelles. Le nom du fichier reste en anglais, comme tous les chemins de ce kit.
 
@@ -38,7 +38,7 @@ updated: 2026-11-05T18:20:00Z
 
 **« En panne » veut dire** : l'étudiant ne peut plus se connecter, soumettre une demande ou voir son statut — ou l'agent ne peut plus changer un statut.
 
-**Indisponibilité acceptée en V1** *(à confirmer)* : l'offre gratuite de l'hébergeur de l'API met le service en veille après 15 minutes sans activité ; la première requête suivante prend 30 à 60 s. C'est accepté pour un projet de cours, à deux conditions : l'interface affiche un message d'attente plutôt qu'une erreur, et l'API est réveillée avant chaque démonstration.
+**Indisponibilité acceptée en V1** *(confirmé par l'équipe, 2026-11-05)* : l'offre gratuite de l'hébergeur de l'API met le service en veille après 15 minutes sans activité ; la première requête suivante prend 30 à 60 s. C'est accepté pour un projet de cours, à deux conditions : l'interface affiche un message d'attente plutôt qu'une erreur, et l'API est réveillée avant chaque démonstration.
 
 **Si une dépendance tombe :**
 | Dépendance | Effet | Ce que fait l'application |

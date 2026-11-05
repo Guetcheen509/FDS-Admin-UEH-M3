@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-05T18:20:00Z
+updated: 2026-11-05T18:26:52Z
 ---
 
 # PRD.md — FDS_ADMIN-UEH
@@ -8,7 +8,7 @@ updated: 2026-11-05T18:20:00Z
 **Répond à :** que construisons-nous, pour qui, pourquoi ?
 **Dépend de :** rien — **c'est le premier document à remplir.** Le vocabulaire (`GLOSSARY.md`) se construit à partir de ce qui est décidé ici, et non l'inverse.
 
-> **Statut : V1 (2026-11-05).** Rédigé section par section à partir des réponses de l'équipe et du cahier des charges du Projet 1. Une question reste ouverte au §1.
+> **Statut : V1 (2026-11-05).** Rédigé section par section à partir des réponses de l'équipe et du cahier des charges du Projet 1. Les points « à confirmer » ont été tranchés par l'équipe le 2026-11-05.
 
 **En une ligne** : l'application web qui permet à un étudiant de la Faculté des Sciences de soumettre une demande administrative et d'en suivre l'avancement sans se déplacer. **Pile technique** : voir `SOLUTION_DESIGN.md` §5. **Destination** : un MVP déployé en production, construit dans le cadre du cours GL-EN3-2026 (Projet 2, module M3), pour le service administratif réel de la FDS.
 
@@ -34,7 +34,10 @@ Le problème de l'étudiant prime : c'est lui que l'entretien utilisateur a vér
 
 **Pourquoi maintenant, et pourquoi un outil dédié.** Le retard a un coût réel : dans l'entretien, l'étudiant a failli manquer une candidature à l'étranger (Campus France) et n'a obtenu son relevé à temps que grâce à l'intervention personnelle d'un professeur. Le résultat dépend aujourd'hui de relations, pas d'un processus fiable. Les canaux informels actuels (WhatsApp, e-mail) sont précisément la cause du désordre côté agent : ils ne donnent ni numéro de suivi, ni statut partagé, ni historique.
 
-*(À confirmer par l'équipe : pourquoi pas un simple formulaire en ligne ou un affichage au secrétariat — le cahier des charges ne l'argumente pas.)*
+**Pourquoi pas un simple formulaire en ligne ou un affichage au secrétariat** *(décidé par l'équipe, 2026-11-05)* :
+- **plus fiable** : chaque demande a un numéro de ticket, un statut et un historique enregistrés ; un formulaire seul s'arrête au dépôt et ne dit rien de la suite, un affichage oblige encore à se déplacer ;
+- **centralisé** : toutes les demandes arrivent au même endroit, au lieu d'être dispersées entre guichet, WhatsApp et e-mail ;
+- **accessible à tous, de partout** : il suffit de l'adresse web de l'application pour soumettre ou suivre une demande, sans se rendre au secrétariat.
 
 ## 2. Public
 
@@ -74,10 +77,13 @@ Le problème de l'étudiant prime : c'est lui que l'entretien utilisateur a vér
 **Décidé (2026-11-05) — les deux voies clôturent la demande.** La demande passe en **Remise** soit quand l'étudiant télécharge le document (automatiquement, au premier téléchargement), soit quand l'agent enregistre le retrait au secrétariat — selon ce qui arrive en premier. Une demande en Remise reste consultable, et le document reste téléchargeable.
 7. À chaque instant, Joas voit le statut et l'historique de sa demande **sans se déplacer ni relancer personne**.
 
-**Ce qui doit être vrai pour que ce parcours se produise** *(à confirmer par l'équipe)* :
+**Ce qui doit être vrai pour que ce parcours se produise** *(confirmé par l'équipe, 2026-11-05)* :
 - les agents traitent **toutes** les demandes dans l'application, et non plus par WhatsApp ou au guichet — sinon les statuts ne bougent pas et le suivi ment ;
 - les e-mails partent à chaque changement de statut prévu et arrivent réellement ;
-- l'étudiant peut joindre une image lisible de sa carte d'étudiant.
+- l'étudiant peut joindre une image lisible de sa carte d'étudiant ;
+- **soumettre une demande ne prend que quelques minutes** à l'étudiant (cible chiffrée : `NFR.md` § Accessibilité) ;
+- **traiter une demande ne prend que quelques minutes** à l'agent : ouvrir le dossier, vérifier la carte et les pièces, changer le statut ;
+- le personnel administratif a une **vue globale de l'évolution** des demandes (tableau de bord : volumes, statuts, délais).
 
 **Où le parcours se brise aujourd'hui** : pendant **l'attente entre le dépôt et le retrait**. L'étudiant ne sait ni où en est sa demande ni quand elle sera prête ; c'est le point le plus bas de son parcours (cahier des charges, Customer Journey Map) et c'est ce que le produit existe pour supprimer.
 ## 4. Tâches à accomplir (Jobs to Be Done)
