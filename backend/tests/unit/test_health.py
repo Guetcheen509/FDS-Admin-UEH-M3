@@ -34,3 +34,8 @@ def test_cors_rejects_an_unknown_origin():
         headers={"Origin": "https://inconnu.example", "Access-Control-Request-Method": "GET"},
     )
     assert "access-control-allow-origin" not in response.headers
+
+
+def test_ci_must_fail():
+    """Volontairement cassé (US-002) : prouve que la CI échoue. Retiré au commit suivant."""
+    assert False
