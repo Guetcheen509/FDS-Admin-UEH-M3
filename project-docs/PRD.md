@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-05T15:42:51Z
+updated: 2026-11-05T15:57:45Z
 ---
 
 # PRD.md — FDS_ADMIN-UEH
@@ -8,11 +8,9 @@ updated: 2026-11-05T15:42:51Z
 **Répond à :** que construisons-nous, pour qui, pourquoi ?
 **Dépend de :** rien — **c'est le premier document à remplir.** Le vocabulaire (`GLOSSARY.md`) se construit à partir de ce qui est décidé ici, et non l'inverse.
 
-> **Statut : structure de départ.** Répondez vous-même aux questions de réflexion avant de demander à un agent de rédiger. Les sections marquées **Conditionnelle** sont des suppositions quant à leur pertinence — confirmez-les explicitement plutôt que de les accepter ou de les sauter en silence.
->
-> **Essayez d'abord sans agent.** Ce document-ci en particulier mérite que vous y réfléchissiez avant d'ouvrir un agent — sur papier ou dans un brouillon. Un agent peut aider à formaliser une réponse que vous avez déjà ; s'il fournit la réponse à votre place, l'exercice ne construit pas la compétence qu'il vise : votre propre capacité à réfléchir et à planifier.
+> **Statut : V1 (2026-11-05).** Rédigé section par section à partir des réponses de l'équipe et du cahier des charges du Projet 1. Une question reste ouverte au §1.
 
-*(À remplir avant de rédiger : qu'est-ce que ce produit, en une ligne ? Quelle pile technique, si elle est déjà décidée ? Est-ce destiné à de vrais utilisateurs finaux, à un outil interne, ou à un projet d'apprentissage ou de démonstration ?)*
+**En une ligne** : l'application web qui permet à un étudiant de la Faculté des Sciences de soumettre une demande administrative et d'en suivre l'avancement sans se déplacer. **Pile technique** : voir `SOLUTION_DESIGN.md` §5. **Destination** : un MVP déployé en production, construit dans le cadre du cours GL-EN3-2026 (Projet 2, module M3), pour le service administratif réel de la FDS.
 
 ---
 
@@ -267,15 +265,31 @@ L'administrateur du système n'est pas un rôle de l'application : il n'a pas d'
 
 **Décidé (2026-11-05)** : le téléchargement du document final n'est **plus** hors périmètre (voir §6). Le Won't Have retenu est celui des consignes du professeur : paiement en ligne intégré · signature électronique des documents officiels · intégration avec des systèmes externes (Campus France…) · IA de prédiction des délais · automatisation complète de la génération de documents.
 
-*(Reste de la section à écrire)*
+| Exclu | Pourquoi |
+|---|---|
+| Paiement en ligne | Les documents demandés ne sont pas payants dans ce processus ; le paiement relève du module M4 (FDS Pay) |
+| Signature électronique des documents officiels | Le document officiel reste l'original signé et cacheté par la Faculté |
+| Intégration avec des systèmes externes (Campus France, universités partenaires…) | Elle dépend de partenaires hors de notre contrôle ; l'étudiant transmet lui-même son document |
+| IA de prédiction des délais | Le délai cible par type de document (§6) suffit, et il n'y a pas de données pour prédire |
+| Génération automatique des documents | Le document est produit par le service, hors de l'application ; l'agent le dépose seulement |
+
+**Ce qu'un lecteur supposerait inclus, et qui ne l'est pas :**
+- **une application mobile** — FDS Admin est une application web, utilisable depuis le navigateur d'un téléphone ;
+- **les notifications par SMS** — seul l'e-mail est prévu ;
+- **un écran de création des comptes du personnel** — ces comptes sont créés par l'administrateur du système (§9) ;
+- **d'autres facultés** — seule la Faculté des Sciences est concernée.
 
 ## 14. Documents liés
 
 > 1. De quels autres documents un nouveau lecteur a-t-il besoin, et dans quel ordre ?
 > 2. Existe-t-il une carte canonique unique de tous les documents du projet, ou cette liste risque-t-elle de devenir une seconde copie qui dérive ?
 
-Voir `GLOSSARY.md`, `NFR.md`, `SOLUTION_DESIGN.md`, `PLAN.md`, `project-docs/execution/`, `project-docs/PROJECT_WORKFLOW.md`, `AGENTS.md`.
+**Ordre de lecture** : ce PRD → `NFR.md` → `SOLUTION_DESIGN.md` → `PLAN.md` → `GLOSSARY.md`.
+
+**Source** : le cahier des charges du Projet 1, dans `exploration/cahier-des-charges-projet1/` — matière première, jamais citée comme décision.
+
+**Carte canonique de tous les documents** : `AGENTS.md` (une fois écrit) — cette liste-ci ne la recopie pas.
 
 ---
 
-*PRD.md — FDS_ADMIN-UEH — structure de départ issue de `project-init-kit-fr/`.*
+*PRD.md — FDS_ADMIN-UEH — V1.*
