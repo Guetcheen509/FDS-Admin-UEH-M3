@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-05T18:19:15Z
+updated: 2026-11-05T18:20:00Z
 ---
 
 # PRD.md — FDS_ADMIN-UEH
@@ -156,7 +156,7 @@ Le problème de l'étudiant prime : c'est lui que l'entretien utilisateur a vér
 - **Un seul certificat est délivré par la Faculté : le Certificat MPC-II.** Aucun autre certificat ne peut être demandé.
 - **Statuts d'une demande** : Soumise, Reçue, En traitement, Prête, Remise, Rejetée — plus **Annulée** (par l'étudiant, depuis Soumise) et **Expirée** (automatiquement, à la fin du délai de son type — 8 jours par défaut — si la demande est toujours Soumise).
 - **Après une expiration**, comme après un rejet, l'étudiant dépose une nouvelle demande.
-- **Décidé (2026-11-05) — les pièces sont supprimées à la Remise.** Dès qu'une demande passe en **Remise** (l'étudiant a obtenu son document), ses fichiers de **pièces justificatives** et de **carte d'étudiant** sont **supprimés automatiquement** du stockage. La demande, son historique et le document final restent consultables ; seule la trace « pièce supprimée le … » subsiste à la place des fichiers. *(À confirmer : même règle pour une demande Rejetée, Annulée ou Expirée ?)*
+- **Décidé (2026-11-05) — les pièces sont supprimées dès que la demande est terminée.** Dès qu'une demande atteint un **statut final** — **Remise, Rejetée, Annulée ou Expirée** — ses fichiers de **pièces justificatives** et de **carte d'étudiant** sont **supprimés automatiquement** du stockage. La demande, son historique, le motif de rejet éventuel et le document final restent consultables ; seule la trace « pièce supprimée le … » subsiste à la place des fichiers. Après un rejet ou une expiration, l'étudiant joint donc de nouveau sa carte à sa nouvelle demande.
 
 ## 7. Ce que le produit ne doit jamais faire
 

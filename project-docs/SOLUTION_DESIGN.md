@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-05T18:19:15Z
+updated: 2026-11-05T18:20:00Z
 ---
 
 # SOLUTION_DESIGN.md — FDS_ADMIN-UEH
@@ -132,7 +132,7 @@ Le modèle part des 7 entités du cahier des charges (§9.1), adaptées aux déc
 | **TypeDocument** | libellé, **délai d'expiration en jours** (8 par défaut), **année requise** (vrai pour le relevé de notes), actif | Qualifie 0..* demandes |
 | **Demande** | numéro de ticket (unique), date de soumission, **statut**, **année d'études** (obligatoire si le type l'exige), motif de rejet, date d'expiration prévue, archivée | 1 étudiant, 1 type, 0..1 agent ; possède historique, pièces, document final, notifications, messages, évaluation |
 | **HistoriqueStatut** | ancien statut, nouveau statut, date et heure, auteur (utilisateur ou « système ») | Appartient à 1 demande — **ajout seul** |
-| **Piece** | nature (`carte` / `justificatif` / `document_final`), nom d'origine, clé de stockage, type, taille, date d'ajout, **date de suppression** | Appartient à 1 demande. À la Remise, les fichiers `carte` et `justificatif` sont supprimés du stockage ; la ligne reste, avec sa date de suppression (ADR-010) |
+| **Piece** | nature (`carte` / `justificatif` / `document_final`), nom d'origine, clé de stockage, type, taille, date d'ajout, **date de suppression** | Appartient à 1 demande. Quand la demande atteint un statut final (Remise, Rejetée, Annulée, Expirée), les fichiers `carte` et `justificatif` sont supprimés du stockage ; la ligne reste, avec sa date de suppression (ADR-010) |
 | **Notification** | type d'événement, date d'envoi, succès ou échec | Appartient à 1 demande |
 | **Message** *(Could)* | auteur, texte, date | Appartient à 1 demande |
 | **Evaluation** *(Could)* | note, commentaire, date | 0..1 par demande |
@@ -236,7 +236,7 @@ Le modèle part des 7 entités du cahier des charges (§9.1), adaptées aux déc
 | ADR-006 | E-mails par SMTP Gmail, compte dédié | Service transactionnel (Resend) | Gratuit et simple ; Resend reste le repli si les e-mails tombent en spam | Acceptée |
 | ADR-007 | Expiration vérifiée à chaque lecture **et** tâche quotidienne GitHub Actions | Tâche planifiée dans l'API | L'API gratuite se met en veille et ne peut rien planifier ; la vérification à la lecture garantit un affichage juste, la tâche quotidienne déclenche les e-mails | Acceptée |
 | ADR-008 | Une seule table `Utilisateur` avec un rôle | Deux tables `Etudiant` et `PersonnelAdministratif` (cahier des charges) | Une seule connexion, un seul auteur possible dans l'historique, contrôle des rôles uniforme | Acceptée |
-| ADR-010 | Suppression des fichiers `carte` et `justificatif` à la Remise, dans la même opération BLL que la transition ; la ligne `Piece` est conservée avec une date de suppression | Conserver les fichiers jusqu'à l'archivage ou la purge | Données personnelles inutiles une fois le document obtenu (minimisation RGPD) ; libère le stockage (NFR § Montée en charge). Si la suppression du fichier échoue, la transition est quand même enregistrée et l'échec est journalisé pour une nouvelle tentative | Acceptée |
+| ADR-010 | Suppression des fichiers `carte` et `justificatif` dès l'entrée dans un statut final (Remise, Rejetée, Annulée, Expirée), dans la même opération BLL que la transition ; la ligne `Piece` est conservée avec une date de suppression | Conserver les fichiers jusqu'à l'archivage ou la purge | Données personnelles inutiles une fois le document obtenu (minimisation RGPD) ; libère le stockage (NFR § Montée en charge). Si la suppression du fichier échoue, la transition est quand même enregistrée et l'échec est journalisé pour une nouvelle tentative | Acceptée |
 | ADR-009 | Un jeton JWT unique, valable 8 heures | Jeton de 15 minutes + jeton de renouvellement de 7 jours avec rotation (cahier des charges) | Moins de code à écrire et à tester avant le rendu ; risque accepté (NFR § Sécurité) | Acceptée |
 
 > **Questions à se poser, pour chaque nouvelle entrée :**
