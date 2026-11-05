@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-05T18:34:22Z
+updated: 2026-11-05T18:36:23Z
 ---
 
 # SOLUTION_DESIGN.md — FDS_ADMIN-UEH
@@ -185,13 +185,15 @@ Le modèle part des 7 entités du cahier des charges (§9.1), adaptées aux déc
 
 | Composant | Où | Mise en service |
 |---|---|---|
-| `frontend/` | Vercel | Déploiement automatique à chaque fusion sur `main` |
-| `backend/` | Render | Déploiement automatique à chaque fusion sur `main` ; migrations Alembic appliquées au démarrage |
+| `frontend/` | Vercel | Production : déploiement automatique à chaque fusion sur `main`. **Aperçu** : un déploiement de prévisualisation par Pull Request, avec son URL commentée sur la PR |
+| `backend/` | Render | Déploiement automatique à chaque fusion sur `main`, **seulement une fois la CI passée** (réglage Render « After CI checks pass ») ; migrations Alembic appliquées au démarrage |
 | Base | Neon | Managée |
 | Fichiers | Supabase Storage | Managé |
 | Tâche quotidienne | GitHub Actions | Planification dans `.github/workflows/` |
 
 **Du poste local à la production** : branche par user story → Pull Request → la CI passe → fusion sur `main` → déploiement automatique.
+
+**Décidé (2026-11-05) — déployer en continu pendant qu'on code (CI/CD).** La chaîne de déploiement est posée **dès la fin d'US-001**, avant tout code métier : chaque story est ensuite en ligne dès sa fusion, et chaque Pull Request a son aperçu Vercel pour être relue dans le navigateur. Le déploiement passe par les intégrations Git natives de Vercel et Render (pas de jeton de déploiement à gérer dans GitHub Actions) ; la protection de `main` (CI obligatoire) garantit que seul du code vérifié est déployé. L'aperçu par PR ne concerne que le frontend : il appelle l'API de production, les environnements d'aperçu de Render étant payants.
 
 **CI (GitHub Actions)** sur chaque Pull Request : `pytest` (dont `tests/unit/test_architecture.py`), `npx steiger src`, `npm test`. **Une Pull Request dont un contrôle échoue n'est pas fusionnée.**
 

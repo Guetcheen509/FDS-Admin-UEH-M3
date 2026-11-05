@@ -1,6 +1,6 @@
 ---
 created: 2026-11-05T18:30:00Z
-updated: 2026-11-05T18:32:48Z
+updated: 2026-11-05T18:36:23Z
 ---
 
 # Affinage de l'Epic 001 — epic-001-socle-et-squelette
@@ -61,6 +61,8 @@ Aucun code n'existe encore : les constats portent sur le poste de travail et sur
 | **US-005** | Squelette — traitement et obtention (flux B et C) | Liste des demandes pour l'agent émulé ; transitions en avant contrôlées par la BLL avec historique ; écran étudiant « Mes demandes » avec statut et historique, jusqu'à Remise | US-004 |
 
 **Parallélisme** : US-002 et US-003 ne touchent pas les mêmes fichiers et peuvent être prises par deux membres en même temps, une fois US-001 fusionnée.
+
+**Décidé (2026-11-05) — CI/CD d'abord.** L'équipe veut déployer en continu pendant qu'elle code : US-002 et US-003 se font **immédiatement après US-001**, avant US-004, et la définition du terminé de chaque story suivante inclut « en ligne en production ». Pour qu'US-003 ne bloque pas, les comptes Vercel, Render et Neon sont créés **pendant** la construction d'US-001 (Q1). Règle portée par `SOLUTION_DESIGN.md` §11.
 
 ---
 
