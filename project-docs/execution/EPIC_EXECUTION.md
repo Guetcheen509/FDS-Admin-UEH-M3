@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-05T18:15:41Z
+updated: 2026-11-05T18:29:42Z
 ---
 
 # EPIC_EXECUTION.md — FDS_ADMIN-UEH
@@ -16,7 +16,25 @@ updated: 2026-11-05T18:15:41Z
 
 ---
 
-**Aucun Epic n'est encore ouvert.** La prochaine action est dans `PLAN.md` § Prochaines étapes immédiates : ouvrir `epic-001-socle-et-squelette`. Chaque Epic ajoute ici sa section, dans l'ordre de `PLAN.md`, à son ouverture.
+## Epic 1 — epic-001-socle-et-squelette
+
+**Workstream :** WS-00 Socle technique (plus une tranche de WS-02 Dépôt des demandes et de WS-03 Traitement et cycle de vie, pour le squelette ambulant)
+**Statut :** 🟡 En cours — ouvert le 2026-11-05 ; affinage en attente de validation par l'équipe
+**Milestone GitHub :** `epic-001-socle-et-squelette` (n° 1)
+
+Une application presque vide mais **déployée**, où une demande traverse tout le système : dépôt structuré, scaffolds, contrôles d'architecture, CI, déploiement sur Vercel, Render et Neon, puis le squelette ambulant (soumission, traitement, obtention) sans authentification réelle. Spécifications du Workstream : `functional-specs/ws-func-00-*.md` et `technical-specs/ws-tech-00-*.md`, écrites à la clôture.
+
+**Affinage, règles et questions ouvertes de l'Epic** : [`epic-001-refinement.md`](epic-001-socle-et-squelette/epic-001-refinement.md) — à lire avant toute story de cet Epic.
+
+**Ordre de construction** : US-001 → US-002 et US-003 (en parallèle) → US-004 → US-005.
+
+| User story | Titre | Statut | Spec |
+|---|---|---|---|
+| *(aucune créée — lot proposé dans l'affinage, en attente de validation)* | | | |
+
+---
+
+Les Epics suivants ajouteront ici leur section, dans l'ordre de `PLAN.md`, à leur ouverture.
 
 ---
 

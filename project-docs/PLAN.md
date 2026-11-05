@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-05T18:15:41Z
+updated: 2026-11-05T18:29:42Z
 ---
 
 # PLAN.md — FDS_ADMIN-UEH
@@ -23,13 +23,13 @@ updated: 2026-11-05T18:15:41Z
 > 2. Un Epic est-il bloqué par l'achèvement d'un autre ?
 > 3. Deux Epics pourraient-ils véritablement avancer en parallèle, ou le séquentiel est-il réellement nécessaire ici — et pourquoi ?
 
-| Ordre | Epic | Ce qu'il livre | Workstreams | Priorité | Bloqué par |
-|---|---|---|---|---|---|
-| 1 | `epic-001-socle-et-squelette` | Dépôt structuré, contrôles d'architecture, CI, **premier déploiement** et squelette ambulant de bout en bout | WS-00, tranche de WS-02 et WS-03 | Must | — |
-| 2 | `epic-002-comptes-et-acces` | Vrais comptes et vrais rôles | WS-01 | Must | epic-001 |
-| 3 | `epic-003-demandes-et-traitement` | Le cœur métier complet : déposer, traiter, rejeter, remettre, être notifié | WS-02, WS-03, WS-04 | Must | epic-002 |
-| 4 | `epic-004-pilotage-et-delais` | Le pilotage du service et les délais | WS-05, WS-03, WS-04 | Should | epic-003 |
-| 5 | `epic-005-complements` | Les compléments | WS-05, WS-06, WS-03 | Could | epic-003 |
+| Ordre | Epic | Ce qu'il livre | Workstreams | Priorité | Bloqué par | Statut |
+|---|---|---|---|---|---|---|
+| 1 | `epic-001-socle-et-squelette` | Dépôt structuré, contrôles d'architecture, CI, **premier déploiement** et squelette ambulant de bout en bout | WS-00, tranche de WS-02 et WS-03 | Must | — | 🟡 En cours — ouvert le 2026-11-05, affinage en attente de validation |
+| 2 | `epic-002-comptes-et-acces` | Vrais comptes et vrais rôles | WS-01 | Must | epic-001 | ⏳ Pas démarré |
+| 3 | `epic-003-demandes-et-traitement` | Le cœur métier complet : déposer, traiter, rejeter, remettre, être notifié | WS-02, WS-03, WS-04 | Must | epic-002 | ⏳ Pas démarré |
+| 4 | `epic-004-pilotage-et-delais` | Le pilotage du service et les délais | WS-05, WS-03, WS-04 | Should | epic-003 | ⏳ Pas démarré |
+| 5 | `epic-005-complements` | Les compléments | WS-05, WS-06, WS-03 | Could | epic-003 | ⏳ Pas démarré |
 
 **Pourquoi cet ordre.** Must, puis Should, puis Could : c'est le contrat de périmètre du cours. L'epic-001 vient en premier parce qu'il **déploie tôt** — une application presque vide mais en ligne retire le plus gros risque du projet (NFR § Risques) — et qu'il prouve que la chaîne navigateur → API → base fonctionne avant d'y mettre les règles métier. L'epic-002 précède l'epic-003 parce qu'une demande appartient à un étudiant identifié.
 
@@ -107,7 +107,9 @@ Les Jobs to Be Done sont dans `PRD.md` §4. Le job de l'**étudiant** (soumettre
 
 Les documents fondateurs sont terminés (PRD, NFR, SOLUTION_DESIGN, PLAN, GLOSSARY, PROJECT_WORKFLOW, AGENTS.md) et le suivi GitHub est en place (Milestones, tableau n° 3).
 
-**Prochaine action** : ouvrir l'**epic-001-socle-et-squelette** (compétence `epic`, procédures de création puis d'affinage), puis créer sa première user story, **US-001 — structure du dépôt, scaffolds et contrôles d'architecture** (compétence `user-story`). Raison : c'est le premier Epic du plan, il ne dépend de rien, et il retire le plus gros risque — le déploiement (`NFR.md` § Risques).
+**L'epic-001 est ouvert (2026-11-05).** Son affinage est dans `project-docs/execution/epic-001-socle-et-squelette/epic-001-refinement.md`.
+
+**Prochaine action** : faire valider par l'équipe le lot de user stories et les questions ouvertes de l'affinage, puis créer **US-001 — structure du dépôt, scaffolds et contrôles d'architecture** (compétence `user-story`).
 
 Au-delà de ce point, le statut courant vit dans `project-docs/execution/EPIC_EXECUTION.md` : cette section ne nomme que la prochaine action.
 
