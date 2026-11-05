@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-05T11:29:32Z
+updated: 2026-11-05T18:07:17Z
 ---
 
 # PROJECT_WORKFLOW.md — FDS_ADMIN-UEH
@@ -8,7 +8,7 @@ updated: 2026-11-05T11:29:32Z
 **Répond à :** comment le travail circule-t-il réellement, et quel document dois-je toucher et quand ?
 **Dépend de :** tout ce qui précède — c'est le tissu conjonctif.
 
-> **Statut : structure de départ.**
+> **Statut : V1 (2026-11-05).** Le travail est suivi sur GitHub.
 
 ---
 
@@ -49,7 +49,25 @@ updated: 2026-11-05T11:29:32Z
 > 2. Par quels états le travail passe-t-il, et qui l'y fait passer ?
 > 3. Des champs personnalisés sont-ils réellement nécessaires, ou la ligne `Status` du format de user story suffit-elle déjà ?
 
-*(À écrire)*
+**Le travail est suivi sur GitHub**, dépôt `Guetcheen509/FDS-Admin-UEH-M3` :
+
+| Élément du projet | Sur GitHub |
+|---|---|
+| User story `US-NNN` | Une **Issue** |
+| Epic `epic-NNN-*` | Un **Milestone** (même titre que l'Epic) |
+| Avancement | Un tableau **Projects (Kanban)** nommé **« FDS_ADMIN-UEH »** |
+
+**Les états d'une user story, et qui l'y fait passer :**
+| Colonne | Quand | Qui |
+|---|---|---|
+| **À faire** | La story est créée (compétence `user-story`) | Celui qui la crée |
+| **En cours** | Une branche est créée pour elle | Le membre qui la prend |
+| **En revue** | Sa Pull Request est ouverte | Le même membre |
+| **Terminé** | La Pull Request est fusionnée, ce qui ferme l'Issue | Le relecteur qui fusionne |
+
+**Pas de champ personnalisé** : la colonne du tableau, le Milestone et la ligne `**Statut :**` du fichier de la story suffisent.
+
+**Branches** : une branche par user story, nommée `us-NNN-<slug>` ; jamais de commit direct sur `main` une fois l'epic-001 commencé.
 
 > **Cette section est celle que les compétences `epic` et `user-story` consultent.** Ces deux-là sont écrites GitHub d'abord ; `CLAUDE.md` porte la décision et dit comment appliquer celle des deux voies que vous retenez. Répondez ici, puis élaguez `CLAUDE.md` en conséquence.
 
@@ -65,7 +83,17 @@ Voir `project-docs/templates/user-story.md` — copie du même format, ne le dup
 
 > 1. Quel est le seuil universel que chaque user story doit franchir avant d'être terminée, indépendamment de sa propre définition du « terminé » ?
 
-*(À écrire)*
+Une user story n'est **terminée** que si **tout** ce qui suit est vrai :
+
+1. Ses critères d'acceptation passent — **y compris les cas d'erreur** (refus, rejet, transition interdite).
+2. Ses tests sont écrits et passent ; **aucune fonction n'a un score CRAP de 30 ou plus** (`NFR.md` § Maintenabilité).
+3. La CI est verte : `pytest` (dont `tests/unit/test_architecture.py`), `npx steiger src`, `npm test`.
+4. Sa Pull Request a été **relue par un autre membre de l'équipe** avant la fusion.
+5. Chaque message de commit cite **`US-NNN`**.
+6. Sa section **« As-built notes »** dit ce qui a réellement été construit, y compris ce qui s'écarte du plan.
+7. `project-docs/execution/EPIC_EXECUTION.md` est à jour, et la fonctionnalité est **déployée en production**.
+
+Un constat faux découvert pendant la story est consigné **sur le moment** dans `project-docs/reviews/`, pas à la fin.
 
 ---
 
@@ -91,8 +119,15 @@ git config core.hooksPath .githooks
 
 Une commande, une fois par clone. Elle active `.githooks/pre-commit`, qui estampille `updated:` en UTC sur chaque fichier markdown indexé. Sautez-la et les dates cessent de bouger en silence, ce qui est pire que de ne pas en avoir — une date présente et fausse se lit comme vraie.
 
-*(Le reste à écrire une fois l'outil de suivi choisi)*
+**Puis, une seule fois pour le projet, dans cet ordre :**
+
+1. Installer GitHub CLI (`gh`) et s'y connecter : `gh auth login` — chaque membre le fait lui-même, avec son propre compte.
+2. Créer le tableau Projects **« FDS_ADMIN-UEH »**, avec les colonnes À faire / En cours / En revue / Terminé, et le lier au dépôt.
+3. Créer les cinq Milestones, un par Epic de `PLAN.md`, avec exactement le nom du dossier de l'Epic (`epic-001-socle-et-squelette`, …).
+4. Dans `.claude/skills/epic/SKILL.md` et `.claude/skills/user-story/SKILL.md`, remplacer `[OWNER]/[REPO]` par `Guetcheen509/FDS-Admin-UEH-M3`, et `[TRACKER_PROJECT_NUMBER]` / `[Tracker Project Name]` par le numéro et le nom du tableau.
+
+**Pour chaque nouveau membre** : cloner le dépôt, `git config core.hooksPath .githooks`, puis l'étape 1.
 
 ---
 
-*PROJECT_WORKFLOW.md — FDS_ADMIN-UEH — structure de départ issue de `project-init-kit-fr/`.*
+*PROJECT_WORKFLOW.md — FDS_ADMIN-UEH — V1.*
