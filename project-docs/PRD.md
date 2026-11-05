@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-05T15:04:41Z
+updated: 2026-11-05T15:25:08Z
 ---
 
 # PRD.md — FDS_ADMIN-UEH
@@ -165,7 +165,18 @@ Le problème de l'étudiant prime : c'est lui que l'entretien utilisateur a vér
 > 2. Y a-t-il des sujets, des données ou des actions qui doivent toujours être redirigés vers un humain plutôt que traités automatiquement ?
 > 3. Quel est le pire détournement plausible, et ce document dit-il ce qui se passe si quelqu'un l'essaie ?
 
-*(À écrire)*
+**Interdits absolus** — chacun est une règle vérifiée côté serveur, pas seulement masquée dans l'interface :
+
+- **Montrer à un étudiant ce qui appartient à un autre** : demande, pièces, carte d'étudiant, document final.
+- **Laisser un étudiant ou le responsable changer le statut d'une demande.** Seul l'agent fait avancer une demande (exceptions bornées : l'étudiant annule ou modifie la sienne tant qu'elle est Soumise ; le système l'expire ; son téléchargement la passe en Remise — §6).
+- **Rejeter sans motif.**
+- **Effacer ou réécrire l'historique d'une demande.** Chaque transition est ajoutée, jamais modifiée ni supprimée.
+- **Accepter une transition hors de la machine à états** (par exemple Prête → Reçue) ou une demande sans carte d'étudiant, ou un relevé de notes sans année.
+- **Envoyer un e-mail ou un document à quelqu'un d'autre que l'étudiant concerné.**
+
+**Ce qui reste toujours une décision humaine** : la vérification de la carte et des pièces, et donc le rejet, sont toujours faits par un agent ; le système ne rejette jamais une demande de lui-même. L'expiration automatique n'est pas un jugement sur le dossier : elle constate seulement que personne ne l'a pris en charge dans le délai.
+
+**Le pire détournement plausible** : quelqu'un crée un compte au nom d'un autre étudiant pour obtenir son relevé de notes. Défense : la carte d'étudiant jointe à chaque demande, vérifiée par l'agent avant toute prise en charge — sans elle, la demande est rejetée. Au guichet, l'original n'est remis que sur présentation du ticket et de la carte. Le téléchargement ne repasse pas par ce contrôle : il repose entièrement sur la vérification de la carte à la réception de la demande.
 
 ## 8. Voix et persona *(Conditionnelle — à sauter s'il n'y a aucune composante conversationnelle ou de voix de marque)*
 
