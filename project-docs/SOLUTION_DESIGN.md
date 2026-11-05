@@ -1,9 +1,9 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-05T11:20:05Z
+updated: 2026-11-05T11:21:34Z
 ---
 
-# SOLUTION_DESIGN.md — [Nom du projet]
+# SOLUTION_DESIGN.md — FDS Admin
 
 **Répond à :** comment est-ce construit ? En quels Workstreams cela se décompose-t-il ?
 **Dépend de :** `PRD.md` + `NFR.md`.
@@ -137,4 +137,4 @@ updated: 2026-11-05T11:20:05Z
 
 ---
 
-*SOLUTION_DESIGN.md — [Nom du projet] — structure de départ issue de `project-init-kit-fr/`.*
+*SOLUTION_DESIGN.md — FDS Admin — structure de départ issue de `project-init-kit-fr/`.*

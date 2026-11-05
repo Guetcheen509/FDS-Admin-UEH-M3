@@ -1,9 +1,9 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-05T11:20:05Z
+updated: 2026-11-05T11:21:34Z
 ---
 
-# PRD.md — [Nom du projet]
+# PRD.md — FDS Admin
 
 **Répond à :** que construisons-nous, pour qui, pourquoi ?
 **Dépend de :** rien — **c'est le premier document à remplir.** Le vocabulaire (`GLOSSARY.md`) se construit à partir de ce qui est décidé ici, et non l'inverse.
@@ -129,4 +129,4 @@ Voir `GLOSSARY.md`, `NFR.md`, `SOLUTION_DESIGN.md`, `PLAN.md`, `project-docs/exe
 
 ---
 
-*PRD.md — [Nom du projet] — structure de départ issue de `project-init-kit-fr/`.*
+*PRD.md — FDS Admin — structure de départ issue de `project-init-kit-fr/`.*

@@ -1,0 +1,6 @@
+{
+  "files.eol": "\n",
+  "files.insertFinalNewline": true,
+  "files.exclude": { "**/__pycache__": true, "**/node_modules": true },
+  "markdown.extension.toc.updateOnSave": false
+}

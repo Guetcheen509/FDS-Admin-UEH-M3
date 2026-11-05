@@ -1,0 +1,7 @@
+# Fins de ligne LF dans le dépôt, quel que soit l'OS des collaborateurs.
+# Indispensable pour .githooks/pre-commit (script sh) sous Windows.
+* text=auto eol=lf
+*.docx binary
+*.pdf binary
+*.png binary
+*.jpg binary

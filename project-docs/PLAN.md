@@ -1,9 +1,9 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-05T11:20:05Z
+updated: 2026-11-05T11:21:34Z
 ---
 
-# PLAN.md — [Nom du projet]
+# PLAN.md — FDS Admin
 
 **Répond à :** dans quel ordre, regroupé en quels Epics ?
 **Dépend de :** `SOLUTION_DESIGN.md` pour les identifiants de Workstream.
@@ -59,4 +59,4 @@ updated: 2026-11-05T11:20:05Z
 
 ---
 
-*PLAN.md — [Nom du projet] — structure de départ issue de `project-init-kit-fr/`.*
+*PLAN.md — FDS Admin — structure de départ issue de `project-init-kit-fr/`.*

@@ -1,9 +1,9 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-05T11:20:05Z
+updated: 2026-11-05T11:21:34Z
 ---
 
-# NFR.md — [Nom du projet]
+# NFR.md — FDS Admin
 
 **Répond à :** quel niveau de qualité ce produit doit-il atteindre ?
 **Dépend de :** `PRD.md` (document compagnon, et non un sous-ensemble de celui-ci).
@@ -93,4 +93,4 @@ updated: 2026-11-05T11:20:05Z
 
 ---
 
-*NFR.md — [Nom du projet] — structure de départ issue de `project-init-kit-fr/`.*
+*NFR.md — FDS Admin — structure de départ issue de `project-init-kit-fr/`.*
