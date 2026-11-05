@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-05T17:04:36Z
+updated: 2026-11-05T17:07:25Z
 ---
 
 # SOLUTION_DESIGN.md — FDS_ADMIN-UEH
@@ -101,7 +101,22 @@ Le diagramme de composants est la figure 7 du cahier des charges (`exploration/c
 > 1. Quelle est la pile pour chaque partie majeure du système, et pourquoi ce choix précisément ?
 > 2. Y a-t-il une pièce de la pile qui est un espace réservé ou une supposition plutôt qu'une vraie décision à ce stade ?
 
-*(À écrire)*
+| Partie | Technologie | Pourquoi |
+|---|---|---|
+| Frontend | React + Vite + TypeScript, TailwindCSS | Écosystème mature, cohérent avec les maquettes ; FSD (ADR-002) |
+| Frontend — routage et données | React Router, TanStack Query, Zustand | Pile du kit (`_ARCHITECTURE_EXPLAINED.md`) : cache des requêtes, état partagé minimal |
+| Frontend — contrôles | Steiger (architecture FSD), Vitest | Exigés par le cours (`npx steiger src`, `npm test`) |
+| Backend | Python + FastAPI (Uvicorn) | Validation et documentation OpenAPI intégrées ; laisse libre l'organisation en couches (ADR-004) |
+| Validation | Pydantic | Entrées et sorties typées ; 422 automatique |
+| Base de données | PostgreSQL (Neon) | Relationnelle, transactionnelle, contraintes FK et CHECK |
+| ORM et migrations | SQLAlchemy 2 + Alembic | Requêtes paramétrées ; migrations versionnées ; SQLAlchemy confiné à la DAL |
+| Authentification | JWT (8 h) + bcrypt | Sans état, suffisant pour trois rôles (NFR § Sécurité) |
+| Fichiers | Supabase Storage, compartiment privé | Le disque de l'API n'est pas persistant ; 1 Go gratuit (ADR-005) |
+| E-mails | SMTP Gmail, compte dédié, envoi en tâche d'arrière-plan | Gratuit et simple ; l'étudiant n'attend pas l'envoi (ADR-006) |
+| Tâche planifiée | GitHub Actions (cron quotidien) | L'API gratuite se met en veille et ne planifie rien (ADR-007) |
+| Tests backend | pytest, client de test FastAPI, coverage.py + radon (score CRAP) | Tests de la BLL sans serveur ; CRAP exigé par le cours |
+
+**Supposition plutôt que décision** : SMTP Gmail. S'il s'avère que les e-mails tombent en spam ou que l'envoi est bloqué, il sera remplacé par un service transactionnel (Resend) — seule l'implémentation d'envoi change.
 
 ## 6. Couche de données
 
@@ -109,21 +124,50 @@ Le diagramme de composants est la figure 7 du cahier des charges (`exploration/c
 > 2. Quel magasin est la source de vérité si deux magasins pouvaient se contredire ?
 > 3. Quel est le schéma ou le contrat, assez précisément pour que deux implémentations ne dérivent pas ?
 
-*(À écrire)*
+Le modèle part des 7 entités du cahier des charges (§9.1), adaptées aux décisions du PRD.
+
+| Entité | Attributs principaux | Relations |
+|---|---|---|
+| **Utilisateur** | nom, prénom, e-mail (unique), **matricule** (unique, étudiants seulement — le code d'étudiant inscrit sur la carte), mot de passe haché, **rôle** (`etudiant` / `agent` / `responsable`), nombre d'échecs de connexion, bloqué jusqu'à, jeton de réinitialisation (haché) et son expiration | Dépose 0..* demandes (étudiant) ; traite 0..* demandes (agent) |
+| **TypeDocument** | libellé, **délai d'expiration en jours** (8 par défaut), **année requise** (vrai pour le relevé de notes), actif | Qualifie 0..* demandes |
+| **Demande** | numéro de ticket (unique), date de soumission, **statut**, **année d'études** (obligatoire si le type l'exige), motif de rejet, date d'expiration prévue, archivée | 1 étudiant, 1 type, 0..1 agent ; possède historique, pièces, document final, notifications, messages, évaluation |
+| **HistoriqueStatut** | ancien statut, nouveau statut, date et heure, auteur (utilisateur ou « système ») | Appartient à 1 demande — **ajout seul** |
+| **Piece** | nature (`carte` / `justificatif` / `document_final`), nom d'origine, clé de stockage, type, taille, date | Appartient à 1 demande |
+| **Notification** | type d'événement, date d'envoi, succès ou échec | Appartient à 1 demande |
+| **Message** *(Could)* | auteur, texte, date | Appartient à 1 demande |
+| **Evaluation** *(Could)* | note, commentaire, date | 0..1 par demande |
+
+**Statuts** (contrainte CHECK en base, doublée par la machine à états de la BLL) : `soumise`, `recue`, `en_traitement`, `prete`, `remise`, `rejetee`, `annulee`, `expiree`.
+
+**Année d'études** : liste fermée de `GLOSSARY.md`, contrainte en base.
+
+**Sources de vérité** : celles du cahier des charges (§9.2) — `Demande.statut` pour l'état courant, `HistoriqueStatut` pour la trace, `Utilisateur` pour l'identité et les rôles, le stockage de fichiers pour le contenu binaire (la base ne garde que la clé), `TypeDocument` pour les types et leurs délais.
+
+**Écarts avec le cahier des charges** : une seule table `Utilisateur` avec un rôle, au lieu de `Etudiant` + `PersonnelAdministratif` (ADR-008) ; la carte d'étudiant et le document final sont des `Piece` d'une nature particulière, pas des tables à part.
 
 ## 7. Flux d'authentification et d'autorisation *(Conditionnelle — à sauter s'il n'y a aucun contrôle d'accès)*
 
 > 1. Étape par étape, comment passe-t-on d'anonyme à authentifié, puis à autorisé pour une action précise ?
 > 2. Qu'est-ce qui est émis (un jeton, une session, une clé), et que prouve-t-il réellement ?
 
-*(À confirmer : applicable ou à sauter)*
+**Applicable.**
+1. L'utilisateur envoie son e-mail et son mot de passe.
+2. L'API vérifie que le compte n'est pas bloqué, compare le mot de passe au hachage bcrypt ; après 5 échecs, le compte est bloqué 15 minutes.
+3. En cas de succès, l'API émet un **JWT signé (HS256), valable 8 heures**, qui contient l'identifiant et le rôle — rien d'autre.
+4. À chaque requête, l'API vérifie dans cet ordre : **le jeton** (sinon 401), **le rôle** (sinon 403), puis **la propriété** — par exemple, cette demande appartient-elle à cet étudiant (sinon 404, pour ne pas révéler qu'elle existe).
+
+**Ce que prouve le jeton** : que son porteur s'est authentifié il y a moins de 8 heures avec ce rôle. Il ne prouve pas qu'il est étudiant de la FDS : c'est la carte, vérifiée par l'agent, qui le prouve (PRD §2).
+
+**Mot de passe oublié** : un lien à usage unique, valable 1 heure, est envoyé par e-mail ; le jeton est stocké haché.
+
+**Tâche quotidienne** : elle s'authentifie par une clé secrète dédiée, en variable d'environnement, valable uniquement pour sa route.
 
 ## 8. Architecture temps réel ou interactive *(Conditionnelle — à sauter si rien n'est en direct ni en flux)*
 
 > 1. Qu'est-ce qui doit se passer en temps réel, par rapport à ce qui peut rester en requête/réponse ?
 > 2. Quel est le repli si le canal temps réel tombe au milieu d'une interaction ?
 
-*(À confirmer : applicable ou à sauter)*
+**Non applicable.** Rien n'exige le temps réel : le suivi des statuts et les messages (Could) se rafraîchissent en interrogeant l'API à intervalle régulier (toutes les 30 secondes sur un écran ouvert).
 
 ## 9-10. Boucle de mise à jour ou de retour automatisée *(Conditionnelle — à sauter si le contenu et le comportement ne changent que par édition manuelle)*
 
@@ -131,7 +175,7 @@ Le diagramme de composants est la figure 7 du cahier des charges (`exploration/c
 > 2. Qui relit un changement automatisé avant sa mise en service, si quelqu'un le fait ?
 > 3. Quelle est la pire chose qu'une boucle de mise à jour automatisée pourrait faire si on la laissait sans contrôle ?
 
-*(À confirmer : applicable ou à sauter)*
+**Non applicable.** L'expiration et l'archivage sont automatiques mais suivent des règles fixes (PRD §6) ; rien n'apprend ni ne se modifie en fonction de l'usage.
 
 ## 11. Vue d'ensemble du déploiement
 
@@ -139,7 +183,19 @@ Le diagramme de composants est la figure 7 du cahier des charges (`exploration/c
 > 2. Quel est le chemin entre un changement local et sa mise en service ?
 > 3. Y a-t-il une étape de CI/CD, et qu'est-ce qu'elle conditionne réellement ?
 
-*(À écrire)*
+| Composant | Où | Mise en service |
+|---|---|---|
+| `frontend/` | Vercel | Déploiement automatique à chaque fusion sur `main` |
+| `backend/` | Render | Déploiement automatique à chaque fusion sur `main` ; migrations Alembic appliquées au démarrage |
+| Base | Neon | Managée |
+| Fichiers | Supabase Storage | Managé |
+| Tâche quotidienne | GitHub Actions | Planification dans `.github/workflows/` |
+
+**Du poste local à la production** : branche par user story → Pull Request → la CI passe → fusion sur `main` → déploiement automatique.
+
+**CI (GitHub Actions)** sur chaque Pull Request : `pytest` (dont `tests/unit/test_architecture.py`), `npx steiger src`, `npm test`. **Une Pull Request dont un contrôle échoue n'est pas fusionnée.**
+
+**Secrets** : uniquement dans les variables d'environnement de Vercel, Render et GitHub ; jamais dans le dépôt (`.env` ignoré).
 
 ## 12. Hypothèses
 

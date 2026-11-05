@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-05T15:57:45Z
+updated: 2026-11-05T17:07:25Z
 ---
 
 # PRD.md — FDS_ADMIN-UEH
@@ -198,7 +198,7 @@ Le problème de l'étudiant prime : c'est lui que l'entretien utilisateur a vér
 
 L'administrateur du système n'est pas un rôle de l'application : il n'a pas d'écran dans FDS Admin et crée ces comptes directement (script ou base de données). Aucun écran de l'application ne permet de créer un compte d'agent ou de responsable.
 
-**Ce qui est stocké sur chaque compte** : nom, prénom, adresse e-mail (identifiant de connexion et destinataire des notifications), mot de passe **haché** (jamais en clair), rôle.
+**Ce qui est stocké sur chaque compte** : nom, prénom, adresse e-mail (identifiant de connexion et destinataire des notifications), mot de passe **haché** (jamais en clair), rôle — et, pour un étudiant, son **matricule** (le code d'étudiant inscrit sur sa carte), saisi à l'inscription, que l'agent compare à la carte jointe à la demande.
 
 **Connecté ne veut pas dire tout voir** : une fois connecté, chacun n'accède qu'à ce que son rôle permet (§5), et chaque requête est vérifiée côté serveur.
 
