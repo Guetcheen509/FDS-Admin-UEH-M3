@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-05T11:29:32Z
+updated: 2026-11-05T17:18:53Z
 ---
 
 # PLAN.md — FDS_ADMIN-UEH
@@ -8,7 +8,7 @@ updated: 2026-11-05T11:29:32Z
 **Répond à :** dans quel ordre, regroupé en quels Epics ?
 **Dépend de :** `SOLUTION_DESIGN.md` pour les identifiants de Workstream.
 
-> **Statut : structure de départ.** Toutes les sections sont génériques (motifs de séquencement et de priorisation, aucun contenu propre au produit à ce stade).
+> **Statut : V1 (2026-11-05).** Cinq Epics, dans l'ordre Must → Should → Could. Le statut au jour le jour vit dans `project-docs/execution/EPIC_EXECUTION.md`, pas ici.
 
 > **Rappel de vocabulaire (générique — voir aussi `GLOSSARY.md` § Workstream, Epic et Milestone) :**
 > - **Epic** = *quand, et quelle quantité à la fois*. Étape de construction séquentielle et bornée dans le temps, regroupant un ou plusieurs Workstreams (définis dans `SOLUTION_DESIGN.md`). Identifiant `epic-NNN-name` (dossier à trois chiffres).
@@ -23,7 +23,17 @@ updated: 2026-11-05T11:29:32Z
 > 2. Un Epic est-il bloqué par l'achèvement d'un autre ?
 > 3. Deux Epics pourraient-ils véritablement avancer en parallèle, ou le séquentiel est-il réellement nécessaire ici — et pourquoi ?
 
-*(À écrire — énoncez explicitement si ce projet travaille les Epics de façon séquentielle, un à la fois, ou autorise le travail en parallèle)*
+| Ordre | Epic | Ce qu'il livre | Workstreams | Priorité | Bloqué par |
+|---|---|---|---|---|---|
+| 1 | `epic-001-socle-et-squelette` | Dépôt structuré, contrôles d'architecture, CI, **premier déploiement** et squelette ambulant de bout en bout | WS-00, tranche de WS-02 et WS-03 | Must | — |
+| 2 | `epic-002-comptes-et-acces` | Vrais comptes et vrais rôles | WS-01 | Must | epic-001 |
+| 3 | `epic-003-demandes-et-traitement` | Le cœur métier complet : déposer, traiter, rejeter, remettre, être notifié | WS-02, WS-03, WS-04 | Must | epic-002 |
+| 4 | `epic-004-pilotage-et-delais` | Le pilotage du service et les délais | WS-05, WS-03, WS-04 | Should | epic-003 |
+| 5 | `epic-005-complements` | Les compléments | WS-05, WS-06, WS-03 | Could | epic-003 |
+
+**Pourquoi cet ordre.** Must, puis Should, puis Could : c'est le contrat de périmètre du cours. L'epic-001 vient en premier parce qu'il **déploie tôt** — une application presque vide mais en ligne retire le plus gros risque du projet (NFR § Risques) — et qu'il prouve que la chaîne navigateur → API → base fonctionne avant d'y mettre les règles métier. L'epic-002 précède l'epic-003 parce qu'une demande appartient à un étudiant identifié.
+
+**Séquentiel : un Epic à la fois.** Un Epic n'est ouvert qu'une fois le précédent fermé. À l'intérieur d'un Epic, les membres de l'équipe prennent des stories différentes en parallèle dès qu'elles ne touchent pas les mêmes fichiers (par exemple, dans l'epic-004, le tableau de bord et les e-mails enrichis).
 
 ## Tâches à accomplir — référence
 
@@ -31,13 +41,19 @@ updated: 2026-11-05T11:29:32Z
 
 > 1. Chaque tâche à accomplir correspond-elle à exactement un Epic, ou l'une d'elles s'étend-elle sur plusieurs ?
 
+Les Jobs to Be Done sont dans `PRD.md` §4. Le job de l'**étudiant** (soumettre et suivre sans se déplacer) s'étend sur trois Epics : il est rendu possible par l'epic-001, sûr par l'epic-002, complet par l'epic-003. Celui de l'**agent** est livré par l'epic-003 ; celui du **responsable**, par l'epic-004.
+
 ## Priorisation MoSCoW
 
 > 1. Pour chaque tâche à accomplir, qu'est-ce qui est vraiment *Must-have* (indispensable), par opposition à *Should* (souhaitable), *Could* (possible) ou *Won't* (exclu) pour la V1 ?
 > 2. Quel est le coût de s'être trompé sur quelque chose marqué indispensable et qui se révèle inutile ?
 > 3. Y a-t-il quelque chose marqué exclu dont on risque quand même de vous parler — et qui vaut d'être énoncé explicitement plutôt qu'abandonné en silence ?
 
-*(À écrire)*
+**La priorité de chaque capacité est dans `PRD.md` §6** (colonne « Priorité »), et le Won't Have dans `PRD.md` §13. Ce plan ne les recopie pas : il les répartit en Epics (ci-dessus).
+
+**Coût d'une erreur sur un Must** : faible, car le Must suit le périmètre imposé par le cours — c'est le Should et le Could qui risquent de ne pas tenir dans le délai. Tout élément non livré sera justifié dans le §2 du rapport (« prévu vs réalisé »).
+
+**L'exclusion dont on parlera quand même** : le téléchargement du document final. Le cahier des charges le classait en Won't Have ; il est en Should Have pour suivre le périmètre du cours (`PRD.md` §6). Il est livré par l'epic-004.
 
 ## Détail par Epic
 
@@ -48,15 +64,52 @@ updated: 2026-11-05T11:29:32Z
 > 2. Quel ou quels Workstreams touche-t-il principalement ?
 > 3. Quel est l'objectif en une phrase qu'une partie prenante pourrait répéter correctement ?
 
-*(À écrire)*
+### epic-001-socle-et-squelette — Must
+**Objectif** : une application presque vide mais **déployée**, où une demande traverse tout le système.
+- Structure du dépôt, scaffolds `backend/` (quatre couches) et `frontend/` (FSD), contrôles `test_architecture.py` et Steiger qui passent.
+- CI GitHub Actions sur chaque Pull Request.
+- Déploiement : frontend sur Vercel, API sur Render, base sur Neon.
+- Squelette ambulant (cahier des charges §5) : un étudiant simulé soumet une demande, un agent simulé la fait avancer, l'étudiant voit le nouveau statut — sans authentification réelle.
+
+### epic-002-comptes-et-acces — Must
+**Objectif** : chacun se connecte avec son vrai compte et ne voit que ce que son rôle permet.
+- Inscription de l'étudiant avec matricule ; connexion par JWT de 8 heures ; mot de passe oublié.
+- Blocage de 15 minutes après 5 échecs.
+- Rôles vérifiés sur toutes les routes ; un étudiant ne voit que ses demandes ; le responsable ne modifie aucune demande.
+- Comptes d'agent et de responsable créés par l'administrateur du système (script).
+
+### epic-003-demandes-et-traitement — Must
+**Objectif** : une demande réelle va de la soumission à la remise, avec tous ses cas d'erreur.
+- Soumission complète : type, pièces, carte d'étudiant obligatoire, année obligatoire pour un relevé, numéro de ticket ; fichiers dans Supabase Storage.
+- Modification et annulation tant que la demande est Soumise.
+- Machine à états complète, rejet avec motif obligatoire, enregistrement de la remise, historique en ajout seul.
+- E-mails de base à chaque changement de statut.
+
+### epic-004-pilotage-et-delais — Should
+**Objectif** : le service se pilote et les délais se tiennent.
+- Tableau de bord (agent et responsable), filtres et recherche.
+- Gestion des types de documents et de leur délai par le responsable.
+- Expiration automatique (à la lecture + tâche quotidienne GitHub Actions).
+- Dépôt du document final par l'agent, téléchargement par l'étudiant (qui passe la demande en Remise).
+- E-mails enrichis.
+
+### epic-005-complements — Could
+**Objectif** : mesurer la satisfaction et enrichir le suivi.
+- Statistiques et rapports filtrés par période et par type de document.
+- Messages entre l'étudiant et l'agent sur une demande.
+- Évaluation de satisfaction après la remise (mesure de l'hypothèse, `PRD.md` §11).
+- Archivage automatique après 6 mois.
 
 ## Prochaines étapes immédiates
 
 > 1. Quelle est la toute prochaine action concrète — et non une reformulation de la feuille de route entière ?
 > 2. Cette section risque-t-elle de devenir vite obsolète — le statut au quotidien devrait-il plutôt vivre dans un suivi dédié (`project-docs/execution/EPIC_EXECUTION.md`) ?
 
-*(À écrire)*
+1. Finaliser `GLOSSARY.md`, puis `PROJECT_WORKFLOW.md` (dont la décision de suivi du travail), puis écrire `AGENTS.md` et `CLAUDE.md`.
+2. Créer l'**epic-001-socle-et-squelette** (compétence `epic`) et sa première user story, **US-001 — structure du dépôt, scaffolds et contrôles d'architecture**.
+
+Au-delà de ce point, le statut courant vit dans `project-docs/execution/EPIC_EXECUTION.md` : cette section ne nomme que la prochaine action.
 
 ---
 
-*PLAN.md — FDS_ADMIN-UEH — structure de départ issue de `project-init-kit-fr/`.*
+*PLAN.md — FDS_ADMIN-UEH — V1.*
