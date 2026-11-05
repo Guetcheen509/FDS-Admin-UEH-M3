@@ -1,9 +1,9 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-05T11:20:05Z
+updated: 2026-11-05T18:15:41Z
 ---
 
-# EPIC_EXECUTION.md — [Nom du projet]
+# EPIC_EXECUTION.md — FDS_ADMIN-UEH
 
 **Répond à :** quel est le statut de chaque user story, à l'instant ?
 **Dépend de :** `PLAN.md` pour les noms des Epics.
@@ -16,12 +16,8 @@ updated: 2026-11-05T11:20:05Z
 
 ---
 
-## epic-001-\<nom-à-confirmer\>
-
-| User story | Titre | Statut |
-|---|---|---|
-| | | |
+**Aucun Epic n'est encore ouvert.** La prochaine action est dans `PLAN.md` § Prochaines étapes immédiates : ouvrir `epic-001-socle-et-squelette`. Chaque Epic ajoute ici sa section, dans l'ordre de `PLAN.md`, à son ouverture.
 
 ---
 
-*EPIC_EXECUTION.md — [Nom du projet] — structure de départ issue de `project-init-kit-fr/`.*
+*EPIC_EXECUTION.md — FDS_ADMIN-UEH.*

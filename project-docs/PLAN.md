@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-05T17:18:53Z
+updated: 2026-11-05T18:15:41Z
 ---
 
 # PLAN.md — FDS_ADMIN-UEH
@@ -105,8 +105,9 @@ Les Jobs to Be Done sont dans `PRD.md` §4. Le job de l'**étudiant** (soumettre
 > 1. Quelle est la toute prochaine action concrète — et non une reformulation de la feuille de route entière ?
 > 2. Cette section risque-t-elle de devenir vite obsolète — le statut au quotidien devrait-il plutôt vivre dans un suivi dédié (`project-docs/execution/EPIC_EXECUTION.md`) ?
 
-1. Finaliser `GLOSSARY.md`, puis `PROJECT_WORKFLOW.md` (dont la décision de suivi du travail), puis écrire `AGENTS.md` et `CLAUDE.md`.
-2. Créer l'**epic-001-socle-et-squelette** (compétence `epic`) et sa première user story, **US-001 — structure du dépôt, scaffolds et contrôles d'architecture**.
+Les documents fondateurs sont terminés (PRD, NFR, SOLUTION_DESIGN, PLAN, GLOSSARY, PROJECT_WORKFLOW, AGENTS.md) et le suivi GitHub est en place (Milestones, tableau n° 3).
+
+**Prochaine action** : ouvrir l'**epic-001-socle-et-squelette** (compétence `epic`, procédures de création puis d'affinage), puis créer sa première user story, **US-001 — structure du dépôt, scaffolds et contrôles d'architecture** (compétence `user-story`). Raison : c'est le premier Epic du plan, il ne dépend de rien, et il retire le plus gros risque — le déploiement (`NFR.md` § Risques).
 
 Au-delà de ce point, le statut courant vit dans `project-docs/execution/EPIC_EXECUTION.md` : cette section ne nomme que la prochaine action.
 
