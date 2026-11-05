@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-05T11:27:47Z
+updated: 2026-11-05T11:29:24Z
 ---
 
 # PRD.md — FDS_ADMIN-UEH
@@ -62,7 +62,9 @@ updated: 2026-11-05T11:27:47Z
 > 2. Pour chaque capacité, qu'est-ce qui la déclenche, et quelle en est la sortie réelle ?
 > 3. Y a-t-il une capacité que tout le monde supposera existante mais qui n'est en fait pas prévue ? Énoncez-la explicitement comme hors périmètre dès maintenant.
 
-*(À écrire)*
+**Décidé (2026-11-05) — téléchargement du document final : Should Have.** L'étudiant peut télécharger depuis la plateforme le document final que l'agent a déposé. Le cahier des charges v1.1 le classait en Won't Have (retrait physique uniquement), mais le périmètre contractuel du Projet 2 pour M3 (consignes du professeur, Partie 3, Neural Squad) le place en Should Have, et ce périmètre fait foi. Le retrait au secrétariat reste possible (statut « Remise »).
+
+*(Reste de la section à écrire)*
 
 ## 7. Ce que le produit ne doit jamais faire
 
@@ -118,7 +120,9 @@ updated: 2026-11-05T11:27:47Z
 > 2. Que répondriez-vous à quelqu'un qui demande « pourquoi ça ne fait pas X » pour chaque élément exclu ?
 > 3. Y a-t-il ici quelque chose qu'un lecteur novice supposerait probablement inclus ?
 
-*(À écrire)*
+**Décidé (2026-11-05)** : le téléchargement du document final n'est **plus** hors périmètre (voir §6). Le Won't Have retenu est celui des consignes du professeur : paiement en ligne intégré · signature électronique des documents officiels · intégration avec des systèmes externes (Campus France…) · IA de prédiction des délais · automatisation complète de la génération de documents.
+
+*(Reste de la section à écrire)*
 
 ## 14. Documents liés
 
@@ -129,4 +133,4 @@ Voir `GLOSSARY.md`, `NFR.md`, `SOLUTION_DESIGN.md`, `PLAN.md`, `project-docs/exe
 
 ---
 
-*PRD.md — FDS Admin — structure de départ issue de `project-init-kit-fr/`.*
+*PRD.md — FDS_ADMIN-UEH — structure de départ issue de `project-init-kit-fr/`.*
