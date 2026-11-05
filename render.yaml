@@ -1,0 +1,29 @@
+# Blueprint Render (US-003) : l'API FDS Admin.
+# Render → New → Blueprint → ce dépôt. Les variables marquées `sync: false`
+# sont demandées à la création et collées par le capitaine : aucun secret ici.
+services:
+  - type: web
+    name: fds-admin-api
+    runtime: python
+    plan: free
+    region: virginia            # au plus près de Neon (US East)
+    rootDir: backend
+    branch: main
+    # Déploie à chaque fusion sur main, mais seulement une fois la CI verte
+    # (SOLUTION_DESIGN.md §11).
+    autoDeployTrigger: checksPass
+    buildCommand: pip install .
+    # Migrations appliquées au démarrage, puis l'API.
+    startCommand: alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: ENVIRONMENT
+        value: production
+      - key: LOG_LEVEL
+        value: INFO
+      - key: DATABASE_URL       # chaîne de connexion Neon, branche de production
+        sync: false
+      - key: CORS_ORIGINS       # URL Vercel de production, ex. https://fds-admin-ueh.vercel.app
+        sync: false
