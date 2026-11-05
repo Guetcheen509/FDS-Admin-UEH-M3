@@ -1,0 +1,32 @@
+@import "tailwindcss";
+
+/*
+ * Charte FDS Admin — couleurs relevées sur les maquettes du cahier des charges
+ * (Annexe A, images 08 à 12 ; SOLUTION_DESIGN.md ADR-011). Utiliser ces jetons
+ * (bg-navy-900, text-primary…), jamais une valeur hexadécimale dans un composant.
+ */
+@theme {
+  --color-navy-900: #0b2447; /* haut du panneau latéral */
+  --color-navy-700: #133a75; /* bas du panneau latéral */
+  --color-navy-600: #2e4668; /* entrée de menu active */
+  --color-primary: #2f6fde; /* bouton principal, logo « FA » */
+  --color-primary-dark: #2459b8; /* survol du bouton principal */
+  --color-accent: #8fb4ff; /* « ADMIN » du logo */
+  --color-surface: #f4f7fc; /* fond du contenu */
+  --color-ink: #0f2a4f; /* titres */
+  --color-muted: #5b6b82; /* texte secondaire */
+  --color-success: #166534;
+  --color-danger: #b91c1c;
+
+  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  @apply font-sans text-ink antialiased;
+}

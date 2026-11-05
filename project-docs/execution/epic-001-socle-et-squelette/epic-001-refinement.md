@@ -1,6 +1,6 @@
 ---
 created: 2026-11-05T18:30:00Z
-updated: 2026-11-05T18:36:23Z
+updated: 2026-11-05T18:57:34Z
 ---
 
 # Affinage de l'Epic 001 — epic-001-socle-et-squelette
@@ -42,8 +42,8 @@ Aucun code n'existe encore : les constats portent sur le poste de travail et sur
 | Q1 | Qui crée les comptes Neon, Render, Vercel (et plus tard Supabase, Gmail) ? | **CHARLES Jean Guetcheen**, détenteur unique des comptes (`NFR.md` § Risques). Chacun se connecte avec GitHub, aucun mot de passe n'est partagé ni écrit dans le dépôt. Nécessaire pour US-003. | À valider |
 | Q2 | Le squelette implémente-t-il la machine à états complète ou le raccourci Soumise → Prête du cahier ? | **La chaîne en avant complète** (Soumise → Reçue → En traitement → Prête → Remise), dans la BLL, avec refus de toute autre transition. Le rejet, l'annulation et l'expiration restent pour l'epic-003. Cela évite de réécrire la règle plus tard. | À valider |
 | Q3 | Le numéro de ticket du squelette suit-il déjà le vrai format (`GLOSSARY.md`) ? | **Oui** : `FDS-` + 2 lettres du prénom + date + séquence est simple et ne bouge plus. L'étudiant émulé (« Étudiant #999 ») est un utilisateur de démonstration inséré par migration, supprimé à l'epic-002. | À valider |
-| Q4 | Versions ? | **Python 3.11** (celle du poste, supportée par Render) et **Node 22 LTS** en CI et sur Vercel (le Node 24 local reste compatible). | À valider |
-| Q5 | Base de données en développement local ? | **PostgreSQL dans Docker** (déjà installé) ; Neon seulement en production. Évite de partager la chaîne de connexion de production. | À valider |
+| Q4 | Versions ? | ~~Node 22 LTS~~ | **Corrigé (2026-11-05, US-002)** : **Python 3.11** et **Node 24** partout (poste, CI, Vercel). Avec Node 22, la CI a refusé `package-lock.json` : il est écrit par npm 11 (Node 24), et npm 10 (Node 22) le lit autrement (`Missing: typescript@5.9.3 from lock file`). Une seule version de Node évite l'écart. |
+| Q5 | Base de données en développement local ? | ~~PostgreSQL dans Docker~~ | **Décidé (2026-11-05)** par l'équipe : **pas de Docker** ; chaque développeur utilise la branche `dev` du projet Neon, jamais la branche de production. Porté par `SOLUTION_DESIGN.md` §11 et `README.md`. |
 | Q6 | Avec le dépôt demain soir, comment tenir le périmètre ? | **Ne rien retirer en silence** (`AGENTS.md` §1). Livrer dans l'ordre du plan, déployer à chaque story, et justifier dans le rapport (« prévu vs réalisé ») tout ce qui ne tient pas. L'équipe doit le décider explicitement. | **À trancher par l'équipe** |
 | Q7 | Qui relit les Pull Requests de cet Epic ? (définition du terminé, point 4) | Un membre autre que l'auteur, à nommer : JOSPEPH Wiycleph ou PIERRE Rose Sona Ediasqua. | **À trancher par l'équipe** |
 | Q8 | Les écrans suivent-ils les maquettes du cahier des charges ? | — | **Décidé (2026-11-05)** par l'équipe : oui, le PRD l'emporte en cas d'écart → `SOLUTION_DESIGN.md` ADR-011, `AGENTS.md` §4. Pour cet Epic : US-001 pose la charte (couleurs, typographie, coque de mise en page) ; US-004 et US-005 reprennent les maquettes A.2, A.3 et A.4 en version simplifiée. |

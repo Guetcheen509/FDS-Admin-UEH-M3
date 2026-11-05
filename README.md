@@ -1,6 +1,6 @@
 ---
 created: 2026-11-05T11:20:05Z
-updated: 2026-11-05T13:49:38Z
+updated: 2026-11-05T18:57:34Z
 ---
 
 # FDS_ADMIN-UEH — M3 FDS Admin (Neural Squad)
@@ -28,7 +28,7 @@ FDS_ADMIN-UEH/
 
 ## Démarrer (chaque collaborateur, une seule fois)
 
-Prérequis : Git, Python 3.11+, Node 20+, VS Code.
+Prérequis : Git, Python 3.11+, Node 24+, VS Code. **Docker n'est pas nécessaire.**
 
 ```bash
 git clone https://github.com/Guetcheen509/FDS-Admin-UEH-M3.git FDS_ADMIN-UEH
@@ -40,11 +40,37 @@ La dernière commande est **obligatoire sur chaque clone** : sans elle, les date
 
 ## Lancer l'application
 
-*À compléter après les scaffolds (backend puis frontend) — ils ne sont générés qu'une fois `PRD`, `NFR`, `SOLUTION_DESIGN` et `PLAN` remplis.*
+Deux terminaux. **API** (http://localhost:8000, documentation sur `/docs`) :
+
+```bash
+cd backend
+python -m venv .venv
+.venv/Scripts/python -m pip install -e ".[dev]"   # macOS / Linux : .venv/bin/python
+cp .env.example .env                              # puis renseigner DATABASE_URL (branche « dev » de Neon)
+.venv/Scripts/python -m uvicorn app.main:app --reload
+```
+
+**Frontend** (http://localhost:5173) :
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+**Base de données** : pas de PostgreSQL local. Chaque développeur utilise la **branche `dev` du projet Neon** (jamais la branche de production) ; sa chaîne de connexion va dans `backend/.env`, qui n'est jamais commité. Tant qu'aucune table n'existe (avant US-004), l'API démarre même sans base.
+
+**Contrôles** (ceux de la CI) :
+
+```bash
+cd backend && .venv/Scripts/python -m pytest                       # dont tests/unit/test_architecture.py
+cd backend && .venv/Scripts/python -m coverage run -m pytest && .venv/Scripts/python -m coverage json -o coverage.json && .venv/Scripts/python tools/crap_report.py
+cd frontend && npx steiger ./src && npm test && npm run build
+```
 
 ## Déploiement
 
-Frontend sur Vercel · API sur Render / Railway / Fly · PostgreSQL managé (Neon ou Supabase). Les URL de production seront listées ici.
+Frontend sur Vercel · API sur Render · PostgreSQL sur Neon — déploiement continu à chaque fusion sur `main` (`project-docs/SOLUTION_DESIGN.md` §11). Les URL de production seront listées ici (US-003).
 
 ## Méthode de travail
 

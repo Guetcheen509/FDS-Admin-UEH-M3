@@ -1,0 +1,94 @@
+import type { ReactNode } from 'react'
+import { config } from '../config'
+
+export type NavItem = { label: string; href: string; active?: boolean }
+
+type AppShellProps = {
+  title: string
+  navItems?: NavItem[]
+  user?: { name: string; role: string }
+  children: ReactNode
+}
+
+/**
+ * Coque commune à toutes les pages, d'après les maquettes A.2 et A.4 :
+ * photo du campus en fond sous un voile bleu nuit, panneau latéral avec le
+ * logo, en-tête avec le titre, contenu sur cartes blanches (ADR-011).
+ */
+export function AppShell({ title, navItems = [], user, children }: AppShellProps) {
+  return (
+    <div className="relative min-h-screen">
+      <div
+        aria-hidden="true"
+        data-testid="page-background"
+        className="fixed inset-0 -z-10 bg-cover bg-center"
+        style={{ backgroundImage: `url(${config.backgroundImage})` }}
+      >
+        <div className="absolute inset-0 bg-gradient-to-b from-navy-900/90 to-navy-700/85" />
+      </div>
+
+      <div className="flex min-h-screen flex-col md:flex-row">
+        <aside className="bg-navy-900/80 px-5 py-6 text-white md:w-72 md:shrink-0">
+          <Logo />
+          {navItems.length > 0 && (
+            <nav aria-label="Navigation principale" className="mt-8">
+              <ul className="space-y-1">
+                {navItems.map((item) => (
+                  <li key={item.href}>
+                    <a
+                      href={item.href}
+                      aria-current={item.active ? 'page' : undefined}
+                      className={`block rounded-lg px-4 py-3 text-base focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                        item.active ? 'bg-navy-600 font-semibold' : 'hover:bg-navy-600/60'
+                      }`}
+                    >
+                      {item.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
+        </aside>
+
+        <div className="flex flex-1 flex-col">
+          <header className="flex items-center justify-between border-b border-slate-200 bg-white px-6 py-5 md:px-10">
+            <h1 className="text-2xl font-bold text-ink">{title}</h1>
+            {user && (
+              <div className="flex items-center gap-3 text-right">
+                <div>
+                  <p className="font-semibold text-ink">{user.name}</p>
+                  <p className="text-sm text-muted">{user.role}</p>
+                </div>
+                <span className="flex h-11 w-11 items-center justify-center rounded-full bg-navy-900 font-semibold text-white">
+                  {initials(user.name)}
+                </span>
+              </div>
+            )}
+          </header>
+          <main className="flex-1 p-6 md:p-10">{children}</main>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function Logo() {
+  return (
+    <a href="/" className="flex items-center gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+      <span className="flex h-11 w-11 items-center justify-center rounded-lg bg-primary text-lg font-bold">FA</span>
+      <span className="text-xl font-bold">
+        FDS <span className="text-accent">ADMIN</span>
+      </span>
+    </a>
+  )
+}
+
+function initials(name: string): string {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0].toUpperCase())
+    .join('')
+}
