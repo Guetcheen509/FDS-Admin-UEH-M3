@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-05T17:29:13Z
+updated: 2026-11-05T18:19:15Z
 ---
 
 # NFR.md — FDS_ADMIN-UEH
@@ -59,7 +59,9 @@ updated: 2026-11-05T17:29:13Z
 - les fichiers ne peuvent pas être stockés sur le disque du serveur de l'API (non persistant sur les offres gratuites) ;
 - les quotas gratuits des services de stockage ou de base de données (de l'ordre de 0,5 à 1 Go) seront atteints **en quelques mois** — le choix du stockage est une décision de `SOLUTION_DESIGN.md`, et l'archivage (PRD §6) ne suffit pas à libérer de la place.
 
-**Décidé : une purge manuelle des données inutiles.** L'administrateur du système efface périodiquement les fichiers et données qui ne servent plus (par exemple les pièces des demandes archivées). La règle précise de ce qui peut être effacé reste à fixer.
+**Décidé : suppression automatique des pièces à la Remise.** Les cartes d'étudiant et pièces justificatives d'une demande sont supprimées du stockage dès qu'elle passe en Remise (PRD §6) : seul le document final reste. Le volume stocké en est fortement réduit.
+
+**Et une purge manuelle pour le reste.** L'administrateur du système efface périodiquement les fichiers et données qui ne servent plus (par exemple les pièces des demandes archivées). La règle précise de ce qui peut être effacé reste à fixer.
 
 **Conclusion** : la montée en charge du calcul est une hypothèse pour la V1 ; **le volume de stockage, lui, est un risque réel** dès la première année.
 
@@ -122,7 +124,7 @@ updated: 2026-11-05T17:29:13Z
 | Minimisation | Seules les données nécessaires au traitement d'une demande sont collectées : nom, prénom, e-mail, pièces, carte d'étudiant |
 | Limitation des finalités | Ces données ne servent qu'à traiter les demandes ; jamais à autre chose |
 | Information | Un texte court, à l'inscription, dit quelles données sont collectées et pourquoi |
-| Limitation de la conservation | Les demandes clôturées sont archivées après 6 mois (PRD §6) |
+| Limitation de la conservation | La carte d'étudiant et les pièces sont **supprimées dès la Remise**, une fois devenues inutiles ; les demandes clôturées sont archivées après 6 mois (PRD §6) |
 | Sécurité | Voir § Sécurité |
 | Droits de la personne | L'étudiant consulte toutes ses demandes ; une demande de suppression de compte est traitée par l'administrateur du système |
 
