@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-05T17:07:25Z
+updated: 2026-11-05T17:12:39Z
 ---
 
 # SOLUTION_DESIGN.md — FDS_ADMIN-UEH
@@ -8,7 +8,7 @@ updated: 2026-11-05T17:07:25Z
 **Répond à :** comment est-ce construit ? En quels Workstreams cela se décompose-t-il ?
 **Dépend de :** `PRD.md` + `NFR.md`.
 
-> **Statut : structure de départ.** Les sections marquées **Conditionnelle** sont des suppositions quant à leur pertinence — confirmez-les explicitement.
+> **Statut : V1 (2026-11-05).** Rédigé à partir des réponses de l'équipe et du cahier des charges du Projet 1 (§9 à §11).
 
 **En bref** : une application web en trois tiers — un frontend React, **une seule** API FastAPI (monolithe modulaire), une base PostgreSQL et un stockage de fichiers. Contraintes dures fixées par le cours : quatre couches côté backend, Feature-Sliced Design côté frontend, frontend sur Vercel, API sur Render / Railway / Fly, PostgreSQL managé.
 
@@ -202,14 +202,25 @@ Le modèle part des 7 entités du cahier des charges (§9.1), adaptées aux déc
 > 1. Qu'est-ce que cette conception suppose vrai sans que cela ait été réellement vérifié ?
 > 2. Quelle hypothèse, si elle était fausse, imposerait une refonte plutôt qu'un correctif ?
 
-*(À écrire)*
+**Supposé sans avoir été vérifié :**
+- SMTP Gmail accepte nos envois et les e-mails n'arrivent pas en spam ;
+- l'offre gratuite de Supabase Storage (1 Go) tient jusqu'à la première purge manuelle (NFR § Montée en charge) ;
+- une exécution par jour de la tâche planifiée suffit pour l'expiration ;
+- les agents utilisent réellement l'application (PRD §3).
+
+**Aucune ne force une refonte** : l'e-mail et le stockage sont chacun derrière une seule implémentation, remplaçable ; la fréquence de la tâche se change dans un fichier. La plus coûteuse — des agents qui n'adoptent pas l'outil — est un risque produit, pas d'architecture.
 
 ## 13. Hors périmètre
 
 > 1. Qu'est-ce qui est architecturalement exclu de cette version, et pourquoi ?
 > 2. Y a-t-il ici une exclusion qu'un Workstream ultérieur devra revisiter ?
 
-*(À écrire)*
+- **Pas de microservices** — une seule API (ADR-001).
+- **Pas de temps réel** (WebSocket) — interrogation périodique (§8).
+- **Pas de cache applicatif** — le volume ne le justifie pas (NFR § Performance).
+- **Pas d'application mobile native** — application web utilisable sur téléphone (PRD §13).
+
+**À revisiter** : le temps réel, par WS-06, si les messages entre étudiant et agent deviennent très utilisés.
 
 ## 14. Registres de décision d'architecture (ADR)
 
@@ -217,7 +228,15 @@ Le modèle part des 7 entités du cahier des charges (§9.1), adaptées aux déc
 
 | # | Décision | Alternative rejetée | Raison | Statut |
 |---|---|---|---|---|
-| | | | | |
+| ADR-001 | Monolithe modulaire : une seule API, découpée en modules métier | Microservices | Volume faible, équipe de trois, un seul déploiement à maintenir (cahier des charges §11.6) | Acceptée |
+| ADR-002 | Quatre couches côté backend (entities / dal / bll / api), Feature-Sliced Design côté frontend | Organisation libre, ou un seul dossier `components/` | Exigé par le cours ; sens des dépendances vérifié automatiquement (cahier des charges §11.6) | Acceptée |
+| ADR-003 | API REST en JSON | GraphQL | Ressources et transitions d'état simples ; trois rôles aux vues bien définies (cahier des charges §11.6) | Acceptée |
+| ADR-004 | FastAPI | Django, Flask | Validation et OpenAPI intégrées ; laisse libre l'organisation en couches (cahier des charges §11.6) | Acceptée |
+| ADR-005 | Fichiers dans Supabase Storage, compartiment privé, servis uniquement par l'API | Disque du serveur de l'API | Le disque des offres gratuites n'est pas persistant ; un fichier ne doit jamais être public | Acceptée |
+| ADR-006 | E-mails par SMTP Gmail, compte dédié | Service transactionnel (Resend) | Gratuit et simple ; Resend reste le repli si les e-mails tombent en spam | Acceptée |
+| ADR-007 | Expiration vérifiée à chaque lecture **et** tâche quotidienne GitHub Actions | Tâche planifiée dans l'API | L'API gratuite se met en veille et ne peut rien planifier ; la vérification à la lecture garantit un affichage juste, la tâche quotidienne déclenche les e-mails | Acceptée |
+| ADR-008 | Une seule table `Utilisateur` avec un rôle | Deux tables `Etudiant` et `PersonnelAdministratif` (cahier des charges) | Une seule connexion, un seul auteur possible dans l'historique, contrôle des rôles uniforme | Acceptée |
+| ADR-009 | Un jeton JWT unique, valable 8 heures | Jeton de 15 minutes + jeton de renouvellement de 7 jours avec rotation (cahier des charges) | Moins de code à écrire et à tester avant le rendu ; risque accepté (NFR § Sécurité) | Acceptée |
 
 > **Questions à se poser, pour chaque nouvelle entrée :**
 > 1. Qu'a-t-on décidé qui aurait plausiblement pu aller dans l'autre sens ?
@@ -228,8 +247,12 @@ Le modèle part des 7 entités du cahier des charges (§9.1), adaptées aux déc
 > 1. Qu'est-ce qui est véritablement non résolu à l'instant, sans bloquer le démarrage, mais sans être oublié non plus ?
 > 2. Qui ou quoi résoudrait chaque question ouverte, et quand ?
 
-*(À écrire au fil de leur apparition)*
+| Question | Qui la tranche | Quand |
+|---|---|---|
+| La mise en veille de l'API (30 à 60 s au réveil) est-elle acceptée pour la V1 ? (NFR § Fiabilité) | L'équipe | Avant le premier déploiement |
+| Pourquoi un outil dédié plutôt qu'un simple formulaire en ligne ? (PRD §1) | L'équipe | Avant la soutenance |
+| Quelles données exactement la purge manuelle peut-elle effacer, et à quelle fréquence ? (NFR § Montée en charge) | L'équipe | Avant la fin de l'Epic qui livre l'archivage |
 
 ---
 
-*SOLUTION_DESIGN.md — FDS_ADMIN-UEH — structure de départ issue de `project-init-kit-fr/`.*
+*SOLUTION_DESIGN.md — FDS_ADMIN-UEH — V1.*

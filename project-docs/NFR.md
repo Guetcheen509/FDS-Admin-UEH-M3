@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-05T16:35:14Z
+updated: 2026-11-05T17:12:39Z
 ---
 
 # NFR.md — FDS_ADMIN-UEH
@@ -26,7 +26,7 @@ updated: 2026-11-05T16:35:14Z
 | Affichage d'une page sur téléphone en 4G | **< 3 s** |
 | Soumission d'une demande avec pièces (4 Mo max par fichier) | **< 10 s** |
 
-**Pics de charge** *(à confirmer)* : débuts de semestre et périodes de candidature (bourses, Campus France). Au volume de la FDS (§ Montée en charge), même un pic reste faible.
+**Pics de charge** : aucun. La Faculté reçoit peu de demandes par jour (§ Montée en charge) ; aucune période ne crée de charge notable.
 
 **Moyens** (cahier des charges §11.3) : pagination des listes (20 par défaut, 100 au maximum), statistiques calculées en SQL agrégé, chargement des relations maîtrisé (pas de N+1), e-mails envoyés en arrière-plan, index sur les colonnes consultées. Pas de cache applicatif en V1.
 
@@ -57,7 +57,9 @@ updated: 2026-11-05T16:35:14Z
 
 **La ressource qui s'épuise la première : le stockage des fichiers.** Chaque demande porte une carte d'étudiant, des pièces et, plus tard, le document final, jusqu'à 4 Mo chacun. Estimation : 30 demandes × environ 3 fichiers × 1 à 4 Mo ≈ **0,1 à 0,4 Go par mois**, soit **1 à 4 Go par an**. Deux conséquences :
 - les fichiers ne peuvent pas être stockés sur le disque du serveur de l'API (non persistant sur les offres gratuites) ;
-- les quotas gratuits des services de stockage ou de base de données (de l'ordre de 0,5 à 1 Go) seront atteints **en quelques mois** — le choix du stockage est une décision de `SOLUTION_DESIGN.md`, et l'archivage (PRD §6) devra aussi purger les fichiers anciens si nécessaire.
+- les quotas gratuits des services de stockage ou de base de données (de l'ordre de 0,5 à 1 Go) seront atteints **en quelques mois** — le choix du stockage est une décision de `SOLUTION_DESIGN.md`, et l'archivage (PRD §6) ne suffit pas à libérer de la place.
+
+**Décidé : une purge manuelle des données inutiles.** L'administrateur du système efface périodiquement les fichiers et données qui ne servent plus (par exemple les pièces des demandes archivées). La règle précise de ce qui peut être effacé reste à fixer.
 
 **Conclusion** : la montée en charge du calcul est une hypothèse pour la V1 ; **le volume de stockage, lui, est un risque réel** dès la première année.
 
@@ -193,7 +195,7 @@ Les alertes et la fréquence de surveillance sont décidées dans le PRD §10. C
 | **Le délai** — dépôt définitif le 6 novembre 2026 à 23h59, soutenance du 10 au 13 | Livrer le Must d'abord, puis le Should, puis le Could ; justifier honnêtement dans le rapport ce qui n'est pas livré |
 | **Un déploiement qui échoue au dernier moment** | Déployer une version minimale le plus tôt possible, puis redéployer à chaque story terminée |
 | **Des e-mails qui n'arrivent pas** (spam, envoi bloqué) | Le changement de statut reste enregistré ; l'envoi réel est testé dès le premier déploiement |
-| **Le quota de stockage des fichiers dépassé** — *risque accepté* (§ Montée en charge) | Changer de fournisseur grâce à l'interface de stockage ; purger les fichiers des demandes archivées |
+| **Le quota de stockage des fichiers dépassé** — *risque accepté* (§ Montée en charge) | Purge manuelle des données inutiles par l'administrateur du système ; en dernier recours, changer de fournisseur grâce à l'interface de stockage |
 | **L'API en veille pendant la démonstration** | La réveiller juste avant ; vidéo de secours de 3 minutes du parcours complet |
 | **Du code généré par l'agent sans tests suffisants** (CRAP > 30) | Une story n'est terminée qu'avec ses tests et un score CRAP vérifié |
 | **Un seul détenteur des comptes d'hébergement** (§ Dépendances) | Risque accepté ; les identifiants de connexion ne sont jamais partagés ni commités |

@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-05T17:07:25Z
+updated: 2026-11-05T17:12:39Z
 ---
 
 # GLOSSARY.md — FDS_ADMIN-UEH
@@ -60,7 +60,7 @@ updated: 2026-11-05T17:07:25Z
 > 2. Quels termes reviennent sans arrêt dans les conversations sur ce projet sans être évidents à partir du mot seul ?
 > 3. Y a-t-il un terme emprunté à un champ plus large qui signifie ici quelque chose de plus étroit ?
 
-- **Année d'études** — l'année du cursus à laquelle se rapporte un relevé de notes. Liste fermée, dans cet ordre : MPC-I, MPC-II, EN-I, EN-II, EN-III, EM-I, EM-II, EM-III, GC-I, GC-II, GC-III, AR-I, AR-II, AR-III, LC-I, LC-II, LC-III, LC-IV, TOPO-I, TOPO-II. Le préfixe désigne la filière, le chiffre romain l'année dans cette filière. *(Signification de chaque préfixe — MPC, EN, EM, GC, AR, LC, TOPO — à compléter par l'équipe.)*
+- **Année d'études** — l'année du cursus à laquelle se rapporte un relevé de notes. Liste fermée, dans cet ordre : MPC-I, MPC-II, EN-I, EN-II, EN-III, EM-I, EM-II, EM-III, GC-I, GC-II, GC-III, AR-I, AR-II, AR-III, LC-I, LC-II, LC-III, LC-IV, TOPO-I, TOPO-II. Le préfixe désigne la filière, le chiffre romain l'année dans cette filière.
 - **Relevé de notes** — document qui porte les notes d'**une** année d'études ; la demande doit toujours préciser laquelle.
 - **Matricule** — le code d'étudiant inscrit sur la carte d'étudiant. Saisi à l'inscription, unique ; l'agent le compare à la carte jointe à la demande.
 - **Certificat MPC-II** — le seul certificat délivré par la Faculté. « Certificat » sans autre précision désigne toujours celui-ci.
