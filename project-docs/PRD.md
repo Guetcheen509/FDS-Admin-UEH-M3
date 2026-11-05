@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-05T15:25:08Z
+updated: 2026-11-05T15:35:53Z
 ---
 
 # PRD.md — FDS_ADMIN-UEH
@@ -184,7 +184,7 @@ Le problème de l'étudiant prime : c'est lui que l'entretien utilisateur a vér
 > 2. Si oui, de qui est-ce la voix : celle d'une entreprise, d'un persona, la vôtre ?
 > 3. Quel ton sonnerait faux pour ce produit, même en étant factuellement exact ?
 
-*(À confirmer : applicable ou à sauter)*
+**Non applicable** : le produit n'a ni conversation ni voix de marque ; il ne s'exprime que par ses messages d'écran et ses e-mails. Ton : administratif, sobre, vouvoyé.
 
 ## 9. Modèle d'accès
 
@@ -192,7 +192,17 @@ Le problème de l'étudiant prime : c'est lui que l'entretien utilisateur a vér
 > 2. Qu'est-ce qui est stocké sur qui a l'accès, et qui peut le révoquer ?
 > 3. Y a-t-il une différence entre « connecté » et « assez de confiance pour tout voir » ?
 
-*(À écrire)*
+| Compte | Qui le crée | Comment l'accès est retiré |
+|---|---|---|
+| **Étudiant** | L'étudiant lui-même, par inscription libre (§2) | — |
+| **Agent administratif** | **L'administrateur du système** — la personne qui gère l'installation technique, hors de l'application | L'administrateur du système **change son mot de passe** quand l'agent quitte le service |
+| **Responsable administratif** | **L'administrateur du système** | Idem |
+
+L'administrateur du système n'est pas un rôle de l'application : il n'a pas d'écran dans FDS Admin et crée ces comptes directement (script ou base de données). Aucun écran de l'application ne permet de créer un compte d'agent ou de responsable.
+
+**Ce qui est stocké sur chaque compte** : nom, prénom, adresse e-mail (identifiant de connexion et destinataire des notifications), mot de passe **haché** (jamais en clair), rôle.
+
+**Connecté ne veut pas dire tout voir** : une fois connecté, chacun n'accède qu'à ce que son rôle permet (§5), et chaque requête est vérifiée côté serveur.
 
 ## 10. Observabilité
 
