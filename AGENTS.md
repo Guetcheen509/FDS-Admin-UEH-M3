@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-05T18:15:41Z
+updated: 2026-11-05T18:32:48Z
 ---
 
 # AGENTS.md — FDS_ADMIN-UEH
@@ -35,13 +35,14 @@ FDS_ADMIN-UEH/
 
 ## 3. Pile technique
 
-Voir `project-docs/SOLUTION_DESIGN.md` §5 (pile), §4 (composants), §11 (déploiement), §14 (ADR-001 à 009). Ne pas recopier ici.
+Voir `project-docs/SOLUTION_DESIGN.md` §5 (pile), §4 (composants), §11 (déploiement), §14 (ADR-001 à 011). Ne pas recopier ici.
 
 ## 4. Conventions
 
 **Architecture — non négociable, vérifiée automatiquement :**
 - Backend : une couche n'importe que vers le bas (`api → bll → dal → entities`). **Toute règle métier vit dans la BLL** — machine à états, motif de rejet obligatoire, expiration, droits d'accès — jamais dans une route ni dans le frontend. Contrôle : `pytest tests/unit/test_architecture.py`.
 - Frontend : FSD, aucun import vers le haut, aucune slice sœur, passage obligatoire par `index.ts`. Contrôle : `npx steiger src`.
+- **Tout écran suit les maquettes du cahier des charges** (Annexe A, `project-docs/exploration/cahier-des-charges-projet1/images/image-08.png` à `image-12.png`) ; si une maquette contredit le PRD, le PRD l'emporte (`SOLUTION_DESIGN.md` ADR-011).
 - Chaque contrôle d'accès est fait **côté serveur** : jeton (401) → rôle (403) → propriété de la ressource (404).
 
 **Nommage** : les tableaux de `project-docs/_ARCHITECTURE_EXPLAINED.md` Partie 4 s'appliquent tels quels (Python, TypeScript/React, documents). En plus, propres à ce projet :

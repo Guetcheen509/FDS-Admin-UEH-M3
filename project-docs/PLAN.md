@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-05T18:29:42Z
+updated: 2026-11-05T18:32:48Z
 ---
 
 # PLAN.md — FDS_ADMIN-UEH
@@ -25,7 +25,7 @@ updated: 2026-11-05T18:29:42Z
 
 | Ordre | Epic | Ce qu'il livre | Workstreams | Priorité | Bloqué par | Statut |
 |---|---|---|---|---|---|---|
-| 1 | `epic-001-socle-et-squelette` | Dépôt structuré, contrôles d'architecture, CI, **premier déploiement** et squelette ambulant de bout en bout | WS-00, tranche de WS-02 et WS-03 | Must | — | 🟡 En cours — ouvert le 2026-11-05, affinage en attente de validation |
+| 1 | `epic-001-socle-et-squelette` | Dépôt structuré, contrôles d'architecture, CI, **premier déploiement** et squelette ambulant de bout en bout | WS-00, tranche de WS-02 et WS-03 | Must | — | 🟡 En cours — ouvert le 2026-11-05, US-001 créée |
 | 2 | `epic-002-comptes-et-acces` | Vrais comptes et vrais rôles | WS-01 | Must | epic-001 | ⏳ Pas démarré |
 | 3 | `epic-003-demandes-et-traitement` | Le cœur métier complet : déposer, traiter, rejeter, remettre, être notifié | WS-02, WS-03, WS-04 | Must | epic-002 | ⏳ Pas démarré |
 | 4 | `epic-004-pilotage-et-delais` | Le pilotage du service et les délais | WS-05, WS-03, WS-04 | Should | epic-003 | ⏳ Pas démarré |
@@ -109,7 +109,7 @@ Les documents fondateurs sont terminés (PRD, NFR, SOLUTION_DESIGN, PLAN, GLOSSA
 
 **L'epic-001 est ouvert (2026-11-05).** Son affinage est dans `project-docs/execution/epic-001-socle-et-squelette/epic-001-refinement.md`.
 
-**Prochaine action** : faire valider par l'équipe le lot de user stories et les questions ouvertes de l'affinage, puis créer **US-001 — structure du dépôt, scaffolds et contrôles d'architecture** (compétence `user-story`).
+**Prochaine action** : affiner puis construire **US-001 — structure du dépôt, scaffolds et contrôles d'architecture** (issue #1), sur la branche `us-001-structure-et-scaffolds`.
 
 Au-delà de ce point, le statut courant vit dans `project-docs/execution/EPIC_EXECUTION.md` : cette section ne nomme que la prochaine action.
 

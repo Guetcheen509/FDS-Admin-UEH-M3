@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-05T18:29:42Z
+updated: 2026-11-05T18:32:48Z
 ---
 
 # EPIC_EXECUTION.md — FDS_ADMIN-UEH
@@ -19,7 +19,7 @@ updated: 2026-11-05T18:29:42Z
 ## Epic 1 — epic-001-socle-et-squelette
 
 **Workstream :** WS-00 Socle technique (plus une tranche de WS-02 Dépôt des demandes et de WS-03 Traitement et cycle de vie, pour le squelette ambulant)
-**Statut :** 🟡 En cours — ouvert le 2026-11-05 ; affinage en attente de validation par l'équipe
+**Statut :** 🟡 En cours — ouvert le 2026-11-05 ; lot validé, US-001 créée ; Q6 et Q7 de l'affinage restent à trancher
 **Milestone GitHub :** `epic-001-socle-et-squelette` (n° 1)
 
 Une application presque vide mais **déployée**, où une demande traverse tout le système : dépôt structuré, scaffolds, contrôles d'architecture, CI, déploiement sur Vercel, Render et Neon, puis le squelette ambulant (soumission, traitement, obtention) sans authentification réelle. Spécifications du Workstream : `functional-specs/ws-func-00-*.md` et `technical-specs/ws-tech-00-*.md`, écrites à la clôture.
@@ -30,7 +30,7 @@ Une application presque vide mais **déployée**, où une demande traverse tout 
 
 | User story | Titre | Statut | Spec |
 |---|---|---|---|
-| *(aucune créée — lot proposé dans l'affinage, en attente de validation)* | | | |
+| US-001 | Structure du dépôt, scaffolds et contrôles d'architecture | 🔲 À faire | [US-001.md](epic-001-socle-et-squelette/US-001.md) |
 
 ---
 

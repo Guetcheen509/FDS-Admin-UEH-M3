@@ -1,6 +1,6 @@
 ---
 created: 2026-11-05T18:30:00Z
-updated: 2026-11-05T18:29:42Z
+updated: 2026-11-05T18:32:48Z
 ---
 
 # Affinage de l'Epic 001 — epic-001-socle-et-squelette
@@ -46,6 +46,9 @@ Aucun code n'existe encore : les constats portent sur le poste de travail et sur
 | Q5 | Base de données en développement local ? | **PostgreSQL dans Docker** (déjà installé) ; Neon seulement en production. Évite de partager la chaîne de connexion de production. | À valider |
 | Q6 | Avec le dépôt demain soir, comment tenir le périmètre ? | **Ne rien retirer en silence** (`AGENTS.md` §1). Livrer dans l'ordre du plan, déployer à chaque story, et justifier dans le rapport (« prévu vs réalisé ») tout ce qui ne tient pas. L'équipe doit le décider explicitement. | **À trancher par l'équipe** |
 | Q7 | Qui relit les Pull Requests de cet Epic ? (définition du terminé, point 4) | Un membre autre que l'auteur, à nommer : JOSPEPH Wiycleph ou PIERRE Rose Sona Ediasqua. | **À trancher par l'équipe** |
+| Q8 | Les écrans suivent-ils les maquettes du cahier des charges ? | — | **Décidé (2026-11-05)** par l'équipe : oui, le PRD l'emporte en cas d'écart → `SOLUTION_DESIGN.md` ADR-011, `AGENTS.md` §4. Pour cet Epic : US-001 pose la charte (couleurs, typographie, coque de mise en page) ; US-004 et US-005 reprennent les maquettes A.2, A.3 et A.4 en version simplifiée. |
+
+**Lot validé (2026-11-05)** : l'équipe a demandé la création d'US-001. Q1 à Q5 restent des recommandations appliquées par défaut tant que l'équipe ne les contredit pas ; Q6 et Q7 restent à trancher.
 
 ## 4. Lot de user stories, dans l'ordre de construction
 
