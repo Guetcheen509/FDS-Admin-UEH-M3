@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-05T16:07:48Z
+updated: 2026-11-05T16:19:23Z
 ---
 
 # NFR.md — FDS_ADMIN-UEH
@@ -67,11 +67,35 @@ updated: 2026-11-05T16:07:48Z
 > 2. Qui ne doit jamais pouvoir y accéder ?
 > 3. Quel est le pire scénario de compromission, et est-il survivable ?
 
+**Le plus sensible** : les **cartes d'étudiant** et les **relevés de notes** — données personnelles et académiques.
+
+**Qui ne doit jamais y accéder** : les autres étudiants, le public, et le responsable (qui ne voit que des statistiques). **Aucun fichier n'est public** : un fichier n'est servi qu'après vérification, côté serveur, que le demandeur y a droit.
+
+**Pire scénario** : une fuite de la base et des fichiers. Les mots de passe y survivent (hachés avec bcrypt) ; les cartes et relevés non — d'où les mesures ci-dessous, qui visent à l'empêcher.
+
+**Règles chiffrées :**
+| Règle | Valeur |
+|---|---|
+| Fichiers acceptés | **PDF, JPG, PNG** uniquement, type réel vérifié, **4 Mo maximum** ; jamais exécutés, nom d'origine jamais utilisé comme chemin |
+| Mots de passe | **8 caractères minimum** ; hachés avec bcrypt |
+| Échecs de connexion | **Blocage de 15 minutes après 5 échecs** |
+| Session | **Un jeton JWT unique, valable 8 heures** (une journée de travail) ; à expiration, l'utilisateur se reconnecte. Pas de jeton de renouvellement en V1 *(simplification du cahier des charges, qui prévoyait 15 min + renouvellement de 7 jours avec rotation)* |
+| Transport | HTTPS obligatoire |
+| Erreurs | 401 sans jeton valide, 403 si le rôle est insuffisant ; aucune trace technique exposée en production |
+
+**Référence** : la checklist OWASP Top 10:2025 du cahier des charges (§11.2) est reprise, à l'exception de la rotation des jetons ci-dessus.
+
 ## Utilisabilité et accessibilité
 
 > 1. Qui pourrait avoir du mal à utiliser ceci tel que conçu — appareil, langue, capacités ?
 > 2. Y a-t-il une norme d'accessibilité minimale visée ?
 > 3. Quelle est la tâche la plus simple qu'un utilisateur novice doit pouvoir accomplir sans aide ?
+
+**Public à risque** : les étudiants qui n'ont qu'un téléphone et une connexion lente. L'interface est **conçue d'abord pour le mobile**, et **en français uniquement**.
+
+**Norme visée** : **WCAG 2.2 niveau AA** — contraste d'au moins 4,5:1, navigation complète au clavier, libellé sur chaque champ, statut jamais signalé par la seule couleur, messages d'erreur rattachés au champ concerné, cibles tactiles d'au moins 24 × 24 px.
+
+**Tâche de référence** : un étudiant novice **soumet une demande en moins de 3 minutes**, sans aide ni mode d'emploi.
 
 ## Compatibilité
 
@@ -79,11 +103,28 @@ updated: 2026-11-05T16:07:48Z
 > 2. Y a-t-il un environnement explicitement non pris en charge ?
 > 3. Faut-il interopérer avec un système existant ?
 
+- **Pris en charge** : les 2 dernières versions de Chrome, Firefox, Edge et Safari ; Chrome sur Android.
+- **Non pris en charge** : Internet Explorer, très anciens téléphones.
+- **Interopérabilité** : aucune — pas de système existant à connecter (PRD §13).
+
 ## Conformité et aspects juridiques
 
 > 1. Quelle réglementation s'applique à ces données ou à ce public ?
 > 2. Quel consentement ou quelle information est légalement exigé avant de collecter des données ?
 > 3. Qui est responsable si cela tourne mal ?
+
+**Cadre de référence : le RGPD** (Règlement général sur la protection des données, UE 2016/679). Il n'est pas juridiquement applicable à la FDS ; l'équipe l'adopte comme **référence de bonnes pratiques** faute de cadre local identifié. Principes appliqués :
+
+| Principe RGPD | Application dans FDS Admin |
+|---|---|
+| Minimisation | Seules les données nécessaires au traitement d'une demande sont collectées : nom, prénom, e-mail, pièces, carte d'étudiant |
+| Limitation des finalités | Ces données ne servent qu'à traiter les demandes ; jamais à autre chose |
+| Information | Un texte court, à l'inscription, dit quelles données sont collectées et pourquoi |
+| Limitation de la conservation | Les demandes clôturées sont archivées après 6 mois (PRD §6) |
+| Sécurité | Voir § Sécurité |
+| Droits de la personne | L'étudiant consulte toutes ses demandes ; une demande de suppression de compte est traitée par l'administrateur du système |
+
+**Responsable du traitement** : la **Faculté des Sciences**, qui exploite le service.
 
 ## Maintenabilité
 
