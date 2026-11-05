@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-05T15:00:26Z
+updated: 2026-11-05T15:02:25Z
 ---
 
 # PRD.md — FDS_ADMIN-UEH
@@ -142,21 +142,20 @@ Le problème de l'étudiant prime : c'est lui que l'entretien utilisateur a vér
 | 12 | E-mails enrichis | Système | Transition → e-mail qui ajoute à la notification de base : **un lien direct vers la demande**, et **le détail utile au statut** (Rejetée : le motif et un lien pour refaire une demande ; Prête : quoi apporter au secrétariat — ticket, carte — et le lien de téléchargement) | Should |
 | 13 | Tableau de bord : volumes, répartition par statut, délais, demandes bloquées | Agent, responsable | Ouvre le tableau → indicateurs | Should |
 | 14 | Filtrer et rechercher les demandes | Agent | Critères (statut, type, étudiant, dates, ticket) → liste filtrée | Should |
-| 15 | Délai de traitement : **expiration automatique** | Système | Une demande restée **Soumise 8 jours** après sa soumission, sans qu'aucun agent l'ait prise en charge, passe automatiquement au statut **Expirée** (état final) → e-mail à l'étudiant | Should |
+| 15 | Délai de traitement : **expiration automatique** | Système | Une demande restée **Soumise** au-delà du délai de son type de document, sans qu'aucun agent l'ait prise en charge, passe automatiquement au statut **Expirée** (état final) → e-mail à l'étudiant. Le délai vaut **8 jours par défaut** pour chaque type ; le responsable peut le modifier type par type. Une demande déjà Reçue n'expire jamais | Should |
 | 16 | Déposer le document final / le télécharger | Agent → étudiant | Dépôt (à Prête) → téléchargement par l'étudiant → Remise | Should |
 | 17 | **Gérer les types de documents** : ajouter, modifier, désactiver | Responsable | Formulaire → la liste proposée à la soumission change | Should |
 | 18 | Statistiques avancées et rapports | Responsable | Filtres **par période (dates) et par type de document** → statistiques : nombre de demandes, répartition par statut, délai moyen, demandes en retard | Could |
 | 19 | Échanger par messages sur une demande | Étudiant ↔ agent | Message sur une demande → fil de discussion | Could |
 | 20 | Évaluer sa satisfaction après traitement | Étudiant | Après la Remise → note et commentaire (mesure l'hypothèse du cahier des charges) | Could |
-| 21 | Archiver les demandes anciennes | *(à préciser)* | *(à préciser)* | Could |
+| 21 | Archiver les demandes anciennes | Système ; tous (consultation) | Une demande clôturée (Remise, Rejetée, Annulée, Expirée) depuis **plus de 6 mois** est archivée automatiquement → elle sort des listes courantes et reste consultable dans un onglet « Archives » | Could |
 
 **Capacités qu'on pourrait supposer, et ce qui est décidé :**
 - **Modifier ou annuler une demande** : oui, mais **seulement tant qu'elle est Soumise**. Dès qu'un agent l'a reçue, l'étudiant ne peut plus la changer ; après un rejet, il dépose une nouvelle demande.
 - **Mot de passe oublié** : oui, par e-mail.
 - **Types de documents** : la liste n'est pas figée dans le code ; le responsable la gère.
-- **Statuts d'une demande** : Soumise, Reçue, En traitement, Prête, Remise, Rejetée — plus **Annulée** (par l'étudiant, depuis Soumise) et **Expirée** (automatiquement, 8 jours après la soumission si la demande est toujours Soumise).
-
-*(À préciser par l'équipe : règle d'archivage (21) ; pour (15), le délai de 8 jours est-il le même pour tous les types de documents, et l'étudiant d'une demande expirée doit-il simplement en déposer une nouvelle ?)*
+- **Statuts d'une demande** : Soumise, Reçue, En traitement, Prête, Remise, Rejetée — plus **Annulée** (par l'étudiant, depuis Soumise) et **Expirée** (automatiquement, à la fin du délai de son type — 8 jours par défaut — si la demande est toujours Soumise).
+- **Après une expiration**, comme après un rejet, l'étudiant dépose une nouvelle demande.
 
 ## 7. Ce que le produit ne doit jamais faire
 
