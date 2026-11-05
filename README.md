@@ -1,6 +1,6 @@
 ---
 created: 2026-11-05T11:20:05Z
-updated: 2026-11-05T11:27:47Z
+updated: 2026-11-05T13:49:38Z
 ---
 
 # FDS_ADMIN-UEH — M3 FDS Admin (Neural Squad)
@@ -31,7 +31,7 @@ FDS_ADMIN-UEH/
 Prérequis : Git, Python 3.11+, Node 20+, VS Code.
 
 ```bash
-git clone <URL-du-depot-GitHub> FDS_ADMIN-UEH
+git clone https://github.com/Guetcheen509/FDS-Admin-UEH-M3.git FDS_ADMIN-UEH
 cd FDS_ADMIN-UEH
 git config core.hooksPath .githooks
 ```
