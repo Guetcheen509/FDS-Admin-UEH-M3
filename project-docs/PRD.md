@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-05T15:35:53Z
+updated: 2026-11-05T15:38:51Z
 ---
 
 # PRD.md — FDS_ADMIN-UEH
@@ -210,7 +210,18 @@ L'administrateur du système n'est pas un rôle de l'application : il n'a pas d'
 > 2. De quoi auriez-vous besoin d'être alerté rapidement si quelque chose commençait à mal tourner ?
 > 3. Qui regarde ces données, et à quelle fréquence ?
 
-*(À écrire)*
+**La première question : les demandes sont-elles traitées à temps ?** Elle se lit dans trois chiffres : le nombre de demandes par statut, le délai moyen entre la soumission et « Prête », et le nombre de demandes **expirées** (chacune signale qu'aucun agent n'a réagi dans le délai).
+
+**Ce qui doit alerter vite :**
+- **un e-mail qui ne part pas** — l'étudiant croit alors que rien ne bouge, ce qui détruit le suivi ;
+- **une hausse des demandes expirées** ;
+- **des erreurs serveur** ou une application inaccessible.
+
+**Qui regarde, et quand :**
+| Qui | Quoi | Fréquence |
+|---|---|---|
+| Responsable et agents | Le tableau de bord (§6) | Chaque jour |
+| Équipe technique | Les journaux du serveur API (échecs d'envoi d'e-mail, erreurs) | Quand un problème est signalé |
 
 ## 11. Critères de succès
 
