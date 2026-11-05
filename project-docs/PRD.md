@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-05T15:41:49Z
+updated: 2026-11-05T15:42:51Z
 ---
 
 # PRD.md — FDS_ADMIN-UEH
@@ -246,7 +246,18 @@ L'administrateur du système n'est pas un rôle de l'application : il n'a pas d'
 > 2. Qu'est-ce qui vous ferait le retirer après le lancement ?
 > 3. Y a-t-il ici une différence entre « pas encore parfait » et « réellement bloquant » ?
 
-*(À écrire)*
+**Bloquants de mise en service — non négociables :**
+- **aucune fuite entre étudiants** : un étudiant ne peut jamais voir la demande, les pièces ou la carte d'un autre ;
+- **la machine à états est respectée** : toute transition interdite est refusée, et le responsable ne peut modifier aucune demande ;
+- **les e-mails partent réellement** en production ;
+- **les mots de passe sont hachés**, et les comptes d'agent et de responsable existent dès le déploiement ;
+- **les contrôles d'architecture passent** : `pytest tests/unit/test_architecture.py` et `npx steiger`.
+
+**Ce qui ferait retirer l'application après le lancement** : une **fuite de données personnelles** (carte d'étudiant, relevé de notes), ou un **historique corrompu** — un statut qui change sans trace.
+
+**Bloquant ou simplement imparfait :**
+- **bloquant** : tout ce qui touche à la **sécurité**, à **l'exactitude du statut** ou à **l'envoi des e-mails** — si l'information affichée est fausse, le suivi ne vaut plus rien ;
+- **pas encore parfait** : mise en page, statistiques avancées, chat — cela se corrige après.
 
 ## 13. Hors périmètre — V1
 
