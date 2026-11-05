@@ -1,6 +1,6 @@
 ---
 created: 2026-11-05T11:20:05Z
-updated: 2026-11-05T18:49:59Z
+updated: 2026-11-05T18:57:34Z
 ---
 
 # FDS_ADMIN-UEH — M3 FDS Admin (Neural Squad)
@@ -28,7 +28,7 @@ FDS_ADMIN-UEH/
 
 ## Démarrer (chaque collaborateur, une seule fois)
 
-Prérequis : Git, Python 3.11+, Node 22+, VS Code. **Docker n'est pas nécessaire.**
+Prérequis : Git, Python 3.11+, Node 24+, VS Code. **Docker n'est pas nécessaire.**
 
 ```bash
 git clone https://github.com/Guetcheen509/FDS-Admin-UEH-M3.git FDS_ADMIN-UEH
