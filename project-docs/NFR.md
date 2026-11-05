@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-05T16:32:16Z
+updated: 2026-11-05T16:35:14Z
 ---
 
 # NFR.md — FDS_ADMIN-UEH
@@ -8,7 +8,7 @@ updated: 2026-11-05T16:32:16Z
 **Répond à :** quel niveau de qualité ce produit doit-il atteindre ?
 **Dépend de :** `PRD.md` (document compagnon, et non un sous-ensemble de celui-ci).
 
-> **Statut : structure de départ.** Modèle ISO 25010, générique — il y a peu à généraliser ici, mais chaque question mérite quand même une vraie réponse pour CE projet, et non une réponse générique qui conviendrait à n'importe quel projet.
+> **Statut : V1 (2026-11-05).** Rempli à partir des réponses de l'équipe et du cahier des charges du Projet 1 (§11). Quelques points sont marqués « à confirmer ».
 >
 > **Note sur le sigle.** `NFR` veut dire *Non-Functional Requirements* — les exigences non fonctionnelles. Le nom du fichier reste en anglais, comme tous les chemins de ce kit.
 
@@ -188,12 +188,38 @@ Les alertes et la fréquence de surveillance sont décidées dans le PRD §10. C
 > 2. Pour chaque risque, quel est le plan s'il se produit malgré tout ?
 > 3. De quel risque, s'il se produisait, serait-il le plus difficile de se relever ?
 
+| Risque | Plan s'il se produit |
+|---|---|
+| **Le délai** — dépôt définitif le 6 novembre 2026 à 23h59, soutenance du 10 au 13 | Livrer le Must d'abord, puis le Should, puis le Could ; justifier honnêtement dans le rapport ce qui n'est pas livré |
+| **Un déploiement qui échoue au dernier moment** | Déployer une version minimale le plus tôt possible, puis redéployer à chaque story terminée |
+| **Des e-mails qui n'arrivent pas** (spam, envoi bloqué) | Le changement de statut reste enregistré ; l'envoi réel est testé dès le premier déploiement |
+| **Le quota de stockage des fichiers dépassé** — *risque accepté* (§ Montée en charge) | Changer de fournisseur grâce à l'interface de stockage ; purger les fichiers des demandes archivées |
+| **L'API en veille pendant la démonstration** | La réveiller juste avant ; vidéo de secours de 3 minutes du parcours complet |
+| **Du code généré par l'agent sans tests suffisants** (CRAP > 30) | Une story n'est terminée qu'avec ses tests et un score CRAP vérifié |
+| **Un seul détenteur des comptes d'hébergement** (§ Dépendances) | Risque accepté ; les identifiants de connexion ne sont jamais partagés ni commités |
+
+**Le risque le plus difficile à rattraper : le délai.** Tous les autres ont une solution de repli ; une date de rendu manquée n'en a pas.
+
 ## Dépendances
 
 > 1. De quels services externes, bibliothèques ou personnes ceci dépend-il pour fonctionner ?
 > 2. Que se passe-t-il si l'un devient indisponible ou change son API ?
 > 3. Y a-t-il parmi eux un point de défaillance unique ?
 
+| Dépendance | Rôle | Si elle tombe ou change |
+|---|---|---|
+| Vercel | Héberge le frontend | Application inaccessible ; redéploiement possible ailleurs (site statique) |
+| Render ou Railway | Héberge l'API | Voir § Fiabilité |
+| Neon (PostgreSQL) | Base de données | Voir § Fiabilité et § Reprise |
+| Service d'e-mail *(choisi dans `SOLUTION_DESIGN.md`)* | Notifications | Statut enregistré quand même ; échec journalisé |
+| Service de stockage de fichiers *(choisi dans `SOLUTION_DESIGN.md`)* | Cartes, pièces, documents finaux | Changement de fournisseur par l'interface de stockage |
+| FastAPI, SQLAlchemy, React… | Bibliothèques | Versions figées par fichiers de verrouillage : aucune mise à jour n'arrive sans être décidée |
+| L'administrateur du système | Crée et retire les comptes du personnel | Aucun nouvel agent ne peut être ajouté |
+
+**Points de défaillance uniques :**
+- **la base de données** — sans elle, rien ne fonctionne ;
+- **le capitaine de l'équipe, CHARLES Jean Guetcheen, seul détenteur des comptes d'hébergement** (GitHub, Vercel, hébergeur de l'API, Neon) — choix assumé par l'équipe ; s'il est indisponible, personne d'autre ne peut redéployer.
+
 ---
 
-*NFR.md — FDS_ADMIN-UEH — structure de départ issue de `project-init-kit-fr/`.*
+*NFR.md — FDS_ADMIN-UEH — V1.*
