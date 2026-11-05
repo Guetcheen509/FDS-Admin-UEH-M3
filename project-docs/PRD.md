@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-05T14:53:27Z
+updated: 2026-11-05T14:56:50Z
 ---
 
 # PRD.md — FDS_ADMIN-UEH
@@ -142,10 +142,10 @@ Le problème de l'étudiant prime : c'est lui que l'entretien utilisateur a vér
 | 12 | E-mails enrichis | Système | *(contenu à préciser)* | Should |
 | 13 | Tableau de bord : volumes, répartition par statut, délais, demandes bloquées | Agent, responsable | Ouvre le tableau → indicateurs | Should |
 | 14 | Filtrer et rechercher les demandes | Agent | Critères (statut, type, étudiant, dates, ticket) → liste filtrée | Should |
-| 15 | Délai de traitement par type de demande | *(à préciser)* | *(à préciser)* | Should |
+| 15 | Délai de traitement par type de demande | Responsable (réglage) ; agent, étudiant (affichage) | Délai cible de **8 jours** par demande, fixé par type de document (8 jours par défaut, modifiable par le responsable) → date prévue calculée à la soumission ; une demande non clôturée après ce délai est signalée **en retard** | Should |
 | 16 | Déposer le document final / le télécharger | Agent → étudiant | Dépôt (à Prête) → téléchargement par l'étudiant → Remise | Should |
 | 17 | **Gérer les types de documents** : ajouter, modifier, désactiver | Responsable | Formulaire → la liste proposée à la soumission change | Should |
-| 18 | Statistiques avancées et rapports automatiques | Responsable | *(à préciser)* | Could |
+| 18 | Statistiques avancées et rapports | Responsable | Filtres **par période (dates) et par type de document** → statistiques : nombre de demandes, répartition par statut, délai moyen, demandes en retard | Could |
 | 19 | Échanger par messages sur une demande | Étudiant ↔ agent | Message sur une demande → fil de discussion | Could |
 | 20 | Évaluer sa satisfaction après traitement | Étudiant | Après la Remise → note et commentaire (mesure l'hypothèse du cahier des charges) | Could |
 | 21 | Archiver les demandes anciennes | *(à préciser)* | *(à préciser)* | Could |
@@ -155,7 +155,7 @@ Le problème de l'étudiant prime : c'est lui que l'entretien utilisateur a vér
 - **Mot de passe oublié** : oui, par e-mail.
 - **Types de documents** : la liste n'est pas figée dans le code ; le responsable la gère.
 
-*(À préciser par l'équipe : contenu des e-mails enrichis (12), règle des délais par type (15), forme des rapports automatiques (18), règle d'archivage (21).)*
+*(À préciser par l'équipe : contenu des e-mails enrichis (12) ; règle d'archivage (21) ; pour (15), confirmer que le délai est modifiable par type et ce que montre une demande en retard.)*
 
 ## 7. Ce que le produit ne doit jamais faire
 
