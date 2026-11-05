@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-05T11:29:32Z
+updated: 2026-11-05T17:04:36Z
 ---
 
 # SOLUTION_DESIGN.md — FDS_ADMIN-UEH
@@ -10,7 +10,7 @@ updated: 2026-11-05T11:29:32Z
 
 > **Statut : structure de départ.** Les sections marquées **Conditionnelle** sont des suppositions quant à leur pertinence — confirmez-les explicitement.
 
-*(À remplir avant de rédiger : la pile technique est-elle déjà décidée ? Un seul service ou plusieurs ? Une contrainte dure est-elle déjà fixée ?)*
+**En bref** : une application web en trois tiers — un frontend React, **une seule** API FastAPI (monolithe modulaire), une base PostgreSQL et un stockage de fichiers. Contraintes dures fixées par le cours : quatre couches côté backend, Feature-Sliced Design côté frontend, frontend sur Vercel, API sur Render / Railway / Fly, PostgreSQL managé.
 
 ---
 
@@ -19,7 +19,9 @@ updated: 2026-11-05T11:29:32Z
 > 1. De quoi ce document est-il responsable de décider, qu'aucun autre document ne décide ?
 > 2. Qu'est-ce qui est explicitement en dehors de l'autorité de ce document (par exemple, les décisions produit appartiennent au PRD) ?
 
-*(À écrire)*
+Ce document décide **comment** FDS Admin est construit : découpage en Workstreams, architecture, pile technique, données, authentification, déploiement, et les ADR qui justifient chaque choix.
+
+Il ne décide pas **quoi** construire ni pour qui (`PRD.md`), **quel niveau de qualité** atteindre (`NFR.md`), ni **dans quel ordre** construire (`PLAN.md`).
 
 ## 2. Workstreams — définition canonique de `WS-NN`
 
@@ -34,14 +36,38 @@ updated: 2026-11-05T11:29:32Z
 > 2. Deux Workstreams pourraient-ils être travaillés par des personnes différentes en même temps sans se gêner ?
 > 3. Y a-t-il un Workstream caché à l'intérieur d'un autre qui mériterait son propre identifiant ?
 
-*(À écrire)*
+| ID | Workstream | Ce qu'il couvre (capacités du PRD §6) |
+|---|---|---|
+| **WS-00** | Socle technique | Structure du dépôt, contrôles d'architecture (`test_architecture.py`, Steiger), configuration, déploiement, tâche planifiée |
+| **WS-01** | Comptes et accès | Inscription, connexion, mot de passe oublié, rôles, blocage après échecs — capacités 1, 2 |
+| **WS-02** | Dépôt des demandes | Soumission, carte d'étudiant, pièces, numéro de ticket, année du relevé, modification et annulation tant que Soumise, historique de l'étudiant — capacités 3 à 7 |
+| **WS-03** | Traitement et cycle de vie | Machine à états, rejet avec motif, remise, expiration, dépôt et téléchargement du document final, archivage — capacités 8 à 10, 15, 16, 21 |
+| **WS-04** | Notifications | E-mails de base et e-mails enrichis — capacités 11, 12 |
+| **WS-05** | Pilotage | Tableau de bord, filtres et recherche, statistiques et rapports, gestion des types de documents et de leurs délais — capacités 13, 14, 17, 18 |
+| **WS-06** | Échanges et satisfaction | Messages sur une demande, évaluation de satisfaction — capacités 19, 20 |
+
+**Travail en parallèle** : une fois WS-01 et WS-02 en place, WS-04, WS-05 et WS-06 peuvent avancer en même temps, par des personnes différentes : ils lisent les demandes sans modifier les règles de WS-03.
+
+**Le Workstream caché** était WS-00 : le socle (dépôt, contrôles, déploiement) n'appartient à aucun domaine fonctionnel mais conditionne tous les autres.
 
 ## 3. Vue d'ensemble du système
 
 > 1. En quelques phrases, comment les pièces principales s'articulent-elles de bout en bout ?
 > 2. Quel est le diagramme ou le flux unique qui expliquerait cela le plus vite à un nouvel ingénieur ?
 
-*(À écrire)*
+Trois tiers, une seule règle : **toute la logique métier vit dans l'API**.
+
+```text
+Navigateur (React, Vercel)  --HTTPS / JSON-->  API FastAPI (Render)  --->  PostgreSQL (Neon)
+   affiche et saisit                            règles métier,       --->  Stockage de fichiers (Supabase Storage)
+   aucune règle métier                          contrôle d'accès     --->  Envoi d'e-mails (SMTP)
+                                                        ^
+                                  GitHub Actions (tâche quotidienne : expiration, archivage)
+```
+
+Le flux qui explique tout : l'étudiant soumet → l'API vérifie, crée la demande (Soumise), enregistre l'historique, stocke les fichiers, envoie l'e-mail → l'agent fait avancer le statut, chaque transition étant contrôlée par la machine à états de la BLL → l'étudiant lit le statut et l'historique.
+
+Le diagramme de composants est la figure 7 du cahier des charges (`exploration/cahier-des-charges-projet1/images/image-07.png`).
 
 ## 4. Carte des composants
 
@@ -49,7 +75,20 @@ updated: 2026-11-05T11:29:32Z
 > 2. Quels ports, quelles URL, quels points d'entrée chacun expose-t-il ?
 > 3. Y a-t-il ici un composant qui est en réalité deux composants déguisés en un seul ?
 
-*(À écrire)*
+| Composant | Hébergement | Ce qu'il possède | Point d'entrée |
+|---|---|---|---|
+| `frontend/` | Vercel | Les écrans des trois rôles, en React + Vite, organisés en FSD | URL publique Vercel |
+| `backend/` | Render | Toutes les règles métier et le contrôle d'accès, en quatre couches | `https://<api>/api/v1/…` ; documentation OpenAPI désactivée en production |
+| Base de données | Neon (PostgreSQL) | Comptes, demandes, historique, types de documents, notifications | Chaîne de connexion en variable d'environnement |
+| Stockage des fichiers | **Supabase Storage**, compartiment privé | Cartes d'étudiant, pièces, documents finaux | Uniquement via l'API, jamais directement par le navigateur |
+| Envoi d'e-mails | **SMTP Gmail**, compte dédié au projet | Notifications | Uniquement via l'API |
+| Tâche quotidienne | **GitHub Actions** (planification) | Déclenchement de l'expiration et de l'archivage | Appelle une route protégée de l'API |
+
+**Le composant déguisé : la tâche planifiée.** L'expiration (PRD §6, capacité 15) et l'archivage (capacité 21) doivent se produire même si personne n'utilise l'application — or l'API gratuite se met en veille et ne peut pas planifier de tâche. D'où deux mécanismes complémentaires :
+- **à chaque lecture**, l'API passe d'abord en Expirée les demandes dont le délai est dépassé — l'affichage est donc toujours juste ;
+- **une fois par jour**, GitHub Actions appelle une route protégée par une clé secrète, qui rattrape les demandes que personne n'a consultées et déclenche leurs e-mails.
+
+**Organisation interne** : les deux moitiés suivent `project-docs/_ARCHITECTURE_EXPLAINED.md`, adopté tel quel — quatre couches `entities / dal / bll / api` (+ `core/`) côté backend, couches FSD `app / pages / widgets / features / entities / shared` côté frontend (ADR-002).
 
 **Avant de répondre à cette section, lisez `project-docs/_ARCHITECTURE_EXPLAINED.md`.** Il propose une structure interne établie pour les deux moitiés d'un projet — un backend en couches (entities / dal / bll / api, avec des DTO et le versionnage à la frontière) et un frontend en Feature-Sliced Design — accompagnée des conventions de nommage et d'une pile technique recommandée, chacune avec son raisonnement et son coût énoncés.
 
