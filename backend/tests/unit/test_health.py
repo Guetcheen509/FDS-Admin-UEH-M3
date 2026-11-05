@@ -34,3 +34,4 @@ def test_cors_rejects_an_unknown_origin():
         headers={"Origin": "https://inconnu.example", "Access-Control-Request-Method": "GET"},
     )
     assert "access-control-allow-origin" not in response.headers
+

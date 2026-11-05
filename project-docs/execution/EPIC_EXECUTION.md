@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-05T18:49:59Z
+updated: 2026-11-05T18:59:30Z
 ---
 
 # EPIC_EXECUTION.md — FDS_ADMIN-UEH
@@ -31,6 +31,7 @@ Une application presque vide mais **déployée**, où une demande traverse tout 
 | User story | Titre | Statut | Spec |
 |---|---|---|---|
 | US-001 | Structure du dépôt, scaffolds et contrôles d'architecture | 🔵 En revue | [US-001.md](epic-001-socle-et-squelette/US-001.md) |
+| US-002 | Intégration continue | 🔵 En revue | [US-002.md](epic-001-socle-et-squelette/US-002.md) |
 
 ---
 
