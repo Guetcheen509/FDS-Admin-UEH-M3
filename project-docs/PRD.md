@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-05T14:36:56Z
+updated: 2026-11-05T14:44:00Z
 ---
 
 # PRD.md — FDS_ADMIN-UEH
@@ -88,7 +88,13 @@ Le problème de l'étudiant prime : c'est lui que l'entretien utilisateur a vér
 > 2. Pour chaque tâche, que fait l'utilisateur aujourd'hui sans ce produit ?
 > 3. Quelle tâche, si elle reste non résolue, rend le produit entier sans objet ?
 
-*(À écrire)*
+| Persona | Job to Be Done | Ce qu'il fait aujourd'hui, sans FDS Admin |
+|---|---|---|
+| **Étudiant** *(principal)* | *Quand je dois obtenir un document administratif (relevé de notes, attestation, certificat), je veux pouvoir soumettre ma demande facilement et suivre son avancement en temps réel, afin d'éviter les déplacements répétés et l'incertitude sur l'état de mon dossier.* | Se déplace au secrétariat, relance plusieurs personnes, passe par WhatsApp ou e-mail ; obtient parfois son document grâce à l'intervention d'un professeur |
+| **Agent administratif** | *Quand je reçois en même temps les demandes de nombreux étudiants, je veux voir clairement ce qui reste à faire pour chacune, afin de traiter chaque dossier correctement et dans les délais, sans rien oublier.* | Reçoit les demandes par plusieurs canaux à la fois et suit les dossiers de mémoire ou à la main |
+| **Responsable administratif** | *Quand je dois rendre compte de la performance du service, je veux voir en un coup d'œil les volumes, les délais et les demandes bloquées, afin de corriger rapidement les retards.* | N'a aucune donnée consolidée ; découvre les blocages quand un étudiant se plaint |
+
+**Le job qui, non résolu, rend le produit sans objet : celui de l'étudiant — suivre sa demande sans se déplacer.** Il dépend directement de celui de l'agent : si l'agent ne met pas les statuts à jour dans l'application, l'étudiant suit une information fausse, et le suivi ne vaut plus rien.
 
 ## 5. Expérience produit par paliers *(Conditionnelle — à sauter s'il n'y a qu'un seul palier d'accès ou de capacité)*
 
