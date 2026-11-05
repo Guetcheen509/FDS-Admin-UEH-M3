@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-05T14:36:09Z
+updated: 2026-11-05T14:36:56Z
 ---
 
 # PRD.md — FDS_ADMIN-UEH
@@ -73,7 +73,7 @@ Le problème de l'étudiant prime : c'est lui que l'entretien utilisateur a vér
 5. Le document est prêt : statut **Prête** (e-mail).
 6. Joas **retire l'original au secrétariat** avec son numéro de ticket ; l'agent enregistre la **Remise**, qui clôt le dossier. Dès le statut **Prête**, il peut aussi **télécharger depuis la plateforme** le document que l'agent y a déposé (Should Have, voir §6).
 
-*(Question ouverte : le téléchargement fait-il passer la demande en « Remise », ou seul le retrait de l'original au secrétariat la clôt-il ?)*
+**Décidé (2026-11-05) — les deux voies clôturent la demande.** La demande passe en **Remise** soit quand l'étudiant télécharge le document (automatiquement, au premier téléchargement), soit quand l'agent enregistre le retrait au secrétariat — selon ce qui arrive en premier. Une demande en Remise reste consultable, et le document reste téléchargeable.
 7. À chaque instant, Joas voit le statut et l'historique de sa demande **sans se déplacer ni relancer personne**.
 
 **Ce qui doit être vrai pour que ce parcours se produise** *(à confirmer par l'équipe)* :
