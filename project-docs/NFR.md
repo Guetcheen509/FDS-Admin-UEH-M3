@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-05T17:12:39Z
+updated: 2026-11-05T17:29:13Z
 ---
 
 # NFR.md — FDS_ADMIN-UEH
@@ -197,7 +197,7 @@ Les alertes et la fréquence de surveillance sont décidées dans le PRD §10. C
 | **Des e-mails qui n'arrivent pas** (spam, envoi bloqué) | Le changement de statut reste enregistré ; l'envoi réel est testé dès le premier déploiement |
 | **Le quota de stockage des fichiers dépassé** — *risque accepté* (§ Montée en charge) | Purge manuelle des données inutiles par l'administrateur du système ; en dernier recours, changer de fournisseur grâce à l'interface de stockage |
 | **L'API en veille pendant la démonstration** | La réveiller juste avant ; vidéo de secours de 3 minutes du parcours complet |
-| **Du code généré par l'agent sans tests suffisants** (CRAP > 30) | Une story n'est terminée qu'avec ses tests et un score CRAP vérifié |
+| **Du code généré par l'agent IA sans tests suffisants** (CRAP > 30) | Une story n'est terminée qu'avec ses tests et un score CRAP vérifié |
 | **Un seul détenteur des comptes d'hébergement** (§ Dépendances) | Risque accepté ; les identifiants de connexion ne sont jamais partagés ni commités |
 
 **Le risque le plus difficile à rattraper : le délai.** Tous les autres ont une solution de repli ; une date de rendu manquée n'en a pas.

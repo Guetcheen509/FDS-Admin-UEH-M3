@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-05T17:12:39Z
+updated: 2026-11-05T17:29:13Z
 ---
 
 # GLOSSARY.md — FDS_ADMIN-UEH
@@ -8,7 +8,7 @@ updated: 2026-11-05T17:12:39Z
 **Répond à :** que veut dire ce terme ? — à consulter dès qu'un mot est ambigu, une fois rempli.
 **Dépend de :** rien pour la section « Workstream, Epic et Milestone » (générique, déjà présente) ; de `PRD.md`, et surtout de `PLAN.md`, pour tout le reste.
 
-> **Statut : structure de départ — le dernier document à finaliser, pas le premier.** Contre-intuitivement, ce n'est pas par là qu'on commence : sans savoir encore quel produit c'est, vous ne savez pas quel vocabulaire mérite une entrée. Le véritable ordre : `PRD.md` → `NFR.md` → `SOLUTION_DESIGN.md` → `PLAN.md` → **ici, en dernier**. Ce fichier peut commencer à se remplir dès qu'un premier brouillon de PRD existe (les premiers termes émergent), mais il ne se **finalise** qu'une fois `PLAN.md` terminé — c'est là qu'il y a assez de matière pour savoir vraiment quel produit c'est. Chaque section porte les questions de réflexion à se poser avant d'écrire — ne demandez pas à l'agent d'inventer les réponses.
+> **Statut : V1 (2026-11-05).** Finalisé après `PLAN.md`, à partir de toutes les décisions prises dans les documents fondateurs.
 
 ---
 
@@ -21,7 +21,17 @@ updated: 2026-11-05T17:12:39Z
 > 2. Y a-t-il un mot (comme « utilisateur » ou « agent ») qui pourrait désigner deux choses différentes selon le contexte, ici ? Faut-il le scinder en deux termes ?
 > 3. Y a-t-il des modes ou des intentions distincts dans lesquels un même acteur peut se trouver, et qui méritent d'être nommés séparément ?
 
-*(À écrire)*
+| Terme | Définition |
+|---|---|
+| **Étudiant** | Utilisateur qui crée lui-même son compte, soumet des demandes et les suit. Ne voit que ses propres demandes. |
+| **Agent administratif** | Membre du personnel du secrétariat qui **traite** les demandes ; voit aussi le tableau de bord. Compte fourni. |
+| **Responsable administratif** | Membre du personnel qui **supervise** (tableau de bord) et gère les types de documents. **Ne traite aucune demande.** Compte fourni. |
+| **Personnel administratif** | Les agents administratifs et le responsable administratif, ensemble — tous ceux dont le compte est fourni. |
+| **Administrateur du système** | La personne qui gère l'installation technique : crée les comptes du personnel, change leur mot de passe à leur départ, purge les données inutiles. **N'est pas un rôle de l'application** : il n'a aucun écran. |
+| **Visiteur** | Personne non connectée : ne voit que la connexion et l'inscription. |
+| **Système** | Auteur, dans l'historique, des changements automatiques : expiration, passage en Remise au téléchargement. |
+
+**« Agent » a deux sens dans ce dépôt** : la personne du secrétariat, et l'assistant de code à qui s'adresse `AGENTS.md`. Règle : **« agent » seul désigne toujours l'agent administratif** (la personne) ; l'assistant de code s'écrit toujours **« agent IA »**. Dans le code, le rôle s'appelle `agent`.
 
 ---
 
@@ -34,7 +44,9 @@ updated: 2026-11-05T17:12:39Z
 > 2. Deux composants portent-ils des noms assez proches pour être confondus ? Qu'est-ce qui distingue chacun en une phrase ?
 > 3. Y a-t-il un découpage naturel qui mérite d'être nommé comme catégorie (public contre privé, permanent contre à la demande) ?
 
-*(À écrire — probablement court ici s'il s'agit d'un projet à un seul backend et un seul frontend)*
+- **Frontend** — l'application React, dossier `frontend/`, déployée sur Vercel.
+- **API** (synonyme : **backend**) — l'application FastAPI, dossier `backend/`, déployée sur Render. Seule détentrice des règles métier.
+- **Tâche quotidienne** — l'exécution planifiée GitHub Actions qui déclenche l'expiration et l'archivage.
 
 ---
 
@@ -47,7 +59,8 @@ updated: 2026-11-05T17:12:39Z
 > 2. Un magasin détient-il plus d'une sorte de donnée qui mériterait d'être nommée séparément ?
 > 3. Quel magasin, s'il était perdu, causerait le plus de dommages ?
 
-*(À écrire)*
+- **Base de données** (PostgreSQL, Neon) — comptes, demandes, historique, types de documents, notifications. **La plus grave à perdre** : l'historique ne se reconstitue pas.
+- **Stockage des fichiers** (Supabase Storage) — cartes d'étudiant, pièces justificatives, documents finaux. La base n'en garde que la **clé de stockage**.
 
 ---
 
@@ -62,10 +75,24 @@ updated: 2026-11-05T17:12:39Z
 
 - **Année d'études** — l'année du cursus à laquelle se rapporte un relevé de notes. Liste fermée, dans cet ordre : MPC-I, MPC-II, EN-I, EN-II, EN-III, EM-I, EM-II, EM-III, GC-I, GC-II, GC-III, AR-I, AR-II, AR-III, LC-I, LC-II, LC-III, LC-IV, TOPO-I, TOPO-II. Le préfixe désigne la filière, le chiffre romain l'année dans cette filière.
 - **Relevé de notes** — document qui porte les notes d'**une** année d'études ; la demande doit toujours préciser laquelle.
-- **Matricule** — le code d'étudiant inscrit sur la carte d'étudiant. Saisi à l'inscription, unique ; l'agent le compare à la carte jointe à la demande.
+- **Matricule** — le code d'étudiant inscrit sur la carte d'étudiant. Saisi à l'inscription, unique ; l'agent administratif le compare à la carte jointe à la demande.
 - **Certificat MPC-II** — le seul certificat délivré par la Faculté. « Certificat » sans autre précision désigne toujours celui-ci.
 
-*(Reste du vocabulaire à écrire)*
+- **Demande** — une demande de document administratif faite par un étudiant ; l'objet central de l'application.
+- **Numéro de ticket** — identifiant unique d'une demande, attribué à la soumission ; l'étudiant le présente au secrétariat. Format : **`FDS-` + les 2 premières lettres du nom de famille de l'étudiant + `-` + l'année en cours + `-` + un numéro séquentiel sur 4 chiffres**, par exemple `FDS-PI-2026-0001`. Le numéro séquentiel, commun à toutes les demandes de l'année, garantit l'unicité (deux demandes du même étudiant, ou deux noms commençant pareil, ne donnent jamais le même ticket).
+- **Type de document** — ce qu'on peut demander (relevé de notes, attestation, Certificat MPC-II…). Liste gérée par le responsable administratif ; chaque type a son délai et indique si l'année d'études est requise.
+- **Statut** — l'état courant d'une demande, parmi huit : **Soumise, Reçue, En traitement, Prête, Remise, Rejetée, Annulée, Expirée**. Les quatre derniers sont finaux.
+- **Transition** — le passage d'un statut à un autre ; seules celles de la machine à états sont permises (`PRD.md` §6, `SOLUTION_DESIGN.md` §6).
+- **Historique** — la liste datée de toutes les transitions d'une demande, avec leur auteur. **Ajout seul** : rien n'y est jamais modifié ni effacé.
+- **Pièce justificative** — un fichier joint par l'étudiant à sa demande : PDF, JPG ou PNG, 4 Mo au maximum.
+- **Carte d'étudiant** — pièce **obligatoire** de chaque demande ; prouve que le demandeur est étudiant de la FDS.
+- **Document final** — le document demandé, déposé par l'agent administratif quand la demande est Prête, téléchargeable par l'étudiant.
+- **Motif de rejet** — texte obligatoire saisi par l'agent administratif pour rejeter une demande ; visible par l'étudiant et envoyé par e-mail.
+- **Remise** — statut final d'une demande dont l'étudiant a obtenu son document : retrait au secrétariat enregistré par l'agent administratif, ou premier téléchargement.
+- **Expiration** — passage automatique en Expirée d'une demande restée **Soumise** au-delà du délai de son type de document.
+- **Délai** — nombre de jours avant l'expiration, fixé par type de document ; 8 par défaut.
+- **Archivage** — retrait automatique des listes courantes des demandes clôturées depuis plus de 6 mois ; elles restent consultables dans « Archives ».
+- **Purge** — suppression **manuelle** des données inutiles par l'administrateur du système. À ne pas confondre avec l'archivage, qui ne supprime rien.
 
 ---
 
@@ -79,14 +106,16 @@ updated: 2026-11-05T17:12:39Z
 
 > **Question à se poser :** ce projet a-t-il véritablement besoin des trois axes, ou est-il assez petit pour que deux d'entre eux se confondent en un seul ? Quels sont les Workstreams réels de ce projet, indépendamment de l'ordre dans lequel ils seront construits ?
 
+**Ici, les trois axes servent** : 7 Workstreams (WS-00 à WS-06, `SOLUTION_DESIGN.md` §2) répartis en 5 Epics (`PLAN.md`), un Epic correspondant à un Milestone GitHub. Un même Workstream traverse plusieurs Epics (WS-03 est touché par les Epics 001, 003, 004 et 005).
+
 ---
 
 ## Documents du projet
 
 *Générique — simple renvoi.*
 
-Le document canonique listant tous les autres documents du projet : voir `PRD.md` § Documents liés.
+Le document canonique listant tous les autres documents du projet : `AGENTS.md` (voir aussi `PRD.md` §14).
 
 ---
 
-*GLOSSARY.md — FDS_ADMIN-UEH — structure de départ issue de `project-init-kit-fr/`.*
+*GLOSSARY.md — FDS_ADMIN-UEH — V1.*
