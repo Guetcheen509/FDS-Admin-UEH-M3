@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-05T11:29:32Z
+updated: 2026-11-05T15:04:41Z
 ---
 
 # GLOSSARY.md — FDS_ADMIN-UEH
@@ -60,7 +60,11 @@ updated: 2026-11-05T11:29:32Z
 > 2. Quels termes reviennent sans arrêt dans les conversations sur ce projet sans être évidents à partir du mot seul ?
 > 3. Y a-t-il un terme emprunté à un champ plus large qui signifie ici quelque chose de plus étroit ?
 
-*(À écrire)*
+- **Année d'études** — l'année du cursus à laquelle se rapporte un relevé de notes. Liste fermée, dans cet ordre : MPC-I, MPC-II, EN-I, EN-II, EN-III, EM-I, EM-II, EM-III, GC-I, GC-II, GC-III, AR-I, AR-II, AR-III, LC-I, LC-II, LC-III, LC-IV, TOPO-I, TOPO-II. Le préfixe désigne la filière, le chiffre romain l'année dans cette filière. *(Signification de chaque préfixe — MPC, EN, EM, GC, AR, LC, TOPO — à compléter par l'équipe.)*
+- **Relevé de notes** — document qui porte les notes d'**une** année d'études ; la demande doit toujours préciser laquelle.
+- **Certificat MPC-II** — le seul certificat délivré par la Faculté. « Certificat » sans autre précision désigne toujours celui-ci.
+
+*(Reste du vocabulaire à écrire)*
 
 ---
 

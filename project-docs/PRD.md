@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-05T15:02:25Z
+updated: 2026-11-05T15:04:41Z
 ---
 
 # PRD.md — FDS_ADMIN-UEH
@@ -154,6 +154,8 @@ Le problème de l'étudiant prime : c'est lui que l'entretien utilisateur a vér
 - **Modifier ou annuler une demande** : oui, mais **seulement tant qu'elle est Soumise**. Dès qu'un agent l'a reçue, l'étudiant ne peut plus la changer ; après un rejet, il dépose une nouvelle demande.
 - **Mot de passe oublié** : oui, par e-mail.
 - **Types de documents** : la liste n'est pas figée dans le code ; le responsable la gère.
+- **Relevé de notes : l'année est obligatoire.** L'étudiant choisit l'année d'études concernée dans une liste fermée (voir `GLOSSARY.md`, « Année d'études ») ; une demande de relevé sans année est refusée.
+- **Un seul certificat est délivré par la Faculté : le Certificat MPC-II.** Aucun autre certificat ne peut être demandé.
 - **Statuts d'une demande** : Soumise, Reçue, En traitement, Prête, Remise, Rejetée — plus **Annulée** (par l'étudiant, depuis Soumise) et **Expirée** (automatiquement, à la fin du délai de son type — 8 jours par défaut — si la demande est toujours Soumise).
 - **Après une expiration**, comme après un rejet, l'étudiant dépose une nouvelle demande.
 
