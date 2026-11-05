@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-05T11:29:32Z
+updated: 2026-11-05T16:07:48Z
 ---
 
 # NFR.md — FDS_ADMIN-UEH
@@ -20,17 +20,46 @@ updated: 2026-11-05T11:29:32Z
 > 2. Y a-t-il un moment de charge de pointe connu ?
 > 3. Que mesure-t-on réellement — le temps de chargement d'une page, la latence d'une API, autre chose ?
 
+| Mesure | Cible |
+|---|---|
+| Latence de l'API (95e centile) | **< 500 ms** |
+| Affichage d'une page sur téléphone en 4G | **< 3 s** |
+| Soumission d'une demande avec pièces (4 Mo max par fichier) | **< 10 s** |
+
+**Pics de charge** *(à confirmer)* : débuts de semestre et périodes de candidature (bourses, Campus France). Au volume de la FDS (§ Montée en charge), même un pic reste faible.
+
+**Moyens** (cahier des charges §11.3) : pagination des listes (20 par défaut, 100 au maximum), statistiques calculées en SQL agrégé, chargement des relations maîtrisé (pas de N+1), e-mails envoyés en arrière-plan, index sur les colonnes consultées. Pas de cache applicatif en V1.
+
 ## Fiabilité et disponibilité
 
 > 1. Que signifie « en panne » pour ce produit, précisément ?
 > 2. Une indisponibilité est-elle acceptable, et quand ?
 > 3. Quel est le plan si une dépendance dont ceci dépend tombe ?
 
+**« En panne » veut dire** : l'étudiant ne peut plus se connecter, soumettre une demande ou voir son statut — ou l'agent ne peut plus changer un statut.
+
+**Indisponibilité acceptée en V1** *(à confirmer)* : l'offre gratuite de l'hébergeur de l'API met le service en veille après 15 minutes sans activité ; la première requête suivante prend 30 à 60 s. C'est accepté pour un projet de cours, à deux conditions : l'interface affiche un message d'attente plutôt qu'une erreur, et l'API est réveillée avant chaque démonstration.
+
+**Si une dépendance tombe :**
+| Dépendance | Effet | Ce que fait l'application |
+|---|---|---|
+| Service d'envoi d'e-mails | Notifications non reçues | Le changement de statut est **quand même enregistré** ; l'échec d'envoi est journalisé |
+| Base de données | Application inutilisable | Message clair à l'utilisateur, sans détail technique |
+| Stockage des fichiers | Soumission et téléchargement impossibles | Message clair ; aucune demande n'est enregistrée à moitié (transaction annulée) |
+
 ## Capacité de montée en charge
 
 > 1. Que se passe-t-il si l'usage est multiplié par dix du jour au lendemain ?
 > 2. Quelle ressource s'épuise la première ?
 > 3. La montée en charge est-elle ici un risque réel à court terme, ou une hypothèse pour la V1 ?
+
+**Volume réel** : environ **400 étudiants** à la Faculté des Sciences, et **jusqu'à 30 demandes par mois**. Multiplié par dix, cela fait 300 demandes par mois — une dizaine par jour : aucune ressource de calcul n'est menacée.
+
+**La ressource qui s'épuise la première : le stockage des fichiers.** Chaque demande porte une carte d'étudiant, des pièces et, plus tard, le document final, jusqu'à 4 Mo chacun. Estimation : 30 demandes × environ 3 fichiers × 1 à 4 Mo ≈ **0,1 à 0,4 Go par mois**, soit **1 à 4 Go par an**. Deux conséquences :
+- les fichiers ne peuvent pas être stockés sur le disque du serveur de l'API (non persistant sur les offres gratuites) ;
+- les quotas gratuits des services de stockage ou de base de données (de l'ordre de 0,5 à 1 Go) seront atteints **en quelques mois** — le choix du stockage est une décision de `SOLUTION_DESIGN.md`, et l'archivage (PRD §6) devra aussi purger les fichiers anciens si nécessaire.
+
+**Conclusion** : la montée en charge du calcul est une hypothèse pour la V1 ; **le volume de stockage, lui, est un risque réel** dès la première année.
 
 ## Sécurité
 
