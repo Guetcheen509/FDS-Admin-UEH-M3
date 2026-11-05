@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-05T16:19:23Z
+updated: 2026-11-05T16:32:16Z
 ---
 
 # NFR.md — FDS_ADMIN-UEH
@@ -132,10 +132,26 @@ updated: 2026-11-05T16:19:23Z
 > 2. Quel est le plan pour maintenir la documentation en phase avec le code ?
 > 3. Y a-t-il une suite de tests, et que couvre-t-elle réellement ?
 
+**Modifier sans danger** : architecture en quatre couches côté backend et Feature-Sliced Design côté frontend, protégées par deux contrôles automatiques lancés à chaque modification : `pytest tests/unit/test_architecture.py` (aucune dépendance dans le mauvais sens) et `npx steiger src` (aucun import interdit entre couches FSD).
+
+**Documentation en phase avec le code** : un Epic n'est fermé qu'avec sa paire de specs fonctionnelle et technique à jour ; le hook `.githooks/pre-commit` estampille `updated:` sur chaque markdown commité.
+
+**Cibles de test :**
+| Mesure | Cible |
+|---|---|
+| Score CRAP de chaque fonction | **< 30** (recalculé à la correction) |
+| Couverture de la BLL (règles métier : machine à états, motif obligatoire, expiration, droits d'accès) | **≥ 80 %** |
+| Contrôles d'architecture backend et frontend | **0 violation** |
+
 ## Portabilité
 
 > 1. Ceci pourrait-il déménager chez un autre hébergeur sans réécriture complète ?
 > 2. Y a-t-il quelque chose de codé en dur pour un fournisseur unique qui ne devrait pas l'être ?
+
+- Toute la configuration passe par des **variables d'environnement** (URL de base, clés, origines CORS, service d'e-mail).
+- La base est un **PostgreSQL standard**, accédé par SQLAlchemy et migré par Alembic.
+- Le **stockage des fichiers est caché derrière une interface unique** : changer de fournisseur ne touche qu'une implémentation — utile vu le risque de quota (§ Montée en charge).
+- **Rien de propre à un fournisseur** (Vercel, l'hébergeur de l'API, Neon) n'est codé en dur.
 
 ## Observabilité et supervision
 
@@ -143,11 +159,28 @@ updated: 2026-11-05T16:19:23Z
 > 2. Qu'est-ce qui est journalisé aujourd'hui, par rapport à ce qui devrait l'être ?
 > 3. Qui surveille cela réellement ?
 
+Les alertes et la fréquence de surveillance sont décidées dans le PRD §10. Ce que le système **journalise**, en journaux structurés :
+- les connexions, réussies et échouées ;
+- chaque changement de statut, avec son auteur et sa date ;
+- les refus d'accès (403) ;
+- les échecs d'envoi d'e-mail.
+
+**Jamais dans les journaux** : mot de passe, jeton, contenu d'un fichier.
+
 ## Reprise après sinistre et sauvegardes
 
 > 1. Quel est le pire scénario de perte de données, et comment vous en remettriez-vous ?
 > 2. À quelle fréquence les données sont-elles sauvegardées, et une restauration a-t-elle déjà été réellement testée ?
 > 3. Quelle perte de données (RPO) et quelle indisponibilité (RTO) sont acceptables ?
+
+**Pire scénario** : la base effacée, et avec elle l'historique des demandes.
+
+**Sauvegardes** : la restauration intégrée de l'hébergeur de la base, plus un **export complet (`pg_dump`) chaque semaine**, conservé hors de l'hébergeur. **Une restauration est testée au moins une fois avant le rendu.**
+
+| Objectif | Cible |
+|---|---|
+| Perte de données maximale acceptable (RPO) | **24 heures** |
+| Durée maximale de remise en service (RTO) | **24 heures** |
 
 ## Risques et mesures d'atténuation
 
