@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-05T14:25:19Z
+updated: 2026-11-05T14:36:09Z
 ---
 
 # PRD.md — FDS_ADMIN-UEH
@@ -54,7 +54,7 @@ Le problème de l'étudiant prime : c'est lui que l'entretien utilisateur a vér
 
 **La logique d'accès.** Créer un compte ne prouve pas qu'on est étudiant de la FDS : **c'est la carte d'étudiant, jointe obligatoirement à chaque demande, qui le prouve**, et c'est l'agent qui la vérifie au traitement. Une demande dont la carte n'est pas valable est rejetée avec ce motif. L'inscription reste donc ouverte pour ne pas bloquer l'étudiant, et le contrôle se fait là où l'administration le faisait déjà : à l'examen du dossier. Les comptes du personnel, eux, ne s'obtiennent jamais par l'application : ils donnent le pouvoir de changer le statut d'une demande.
 
-**En cas de conflit**, l'étudiant prime (voir §1) : c'est son problème que le produit existe pour résoudre.
+**En cas de conflit, l'étudiant prime** (voir §1) : c'est son problème que le produit existe pour résoudre. Exemple concret : **un rejet sans motif est impossible.** L'agent dispose d'un champ « motif » obligatoire pour rejeter une demande, et l'étudiant voit ce motif dans le suivi de sa demande et dans l'e-mail de rejet — même si un rejet bref serait plus rapide pour l'agent.
 
 ## 3. Scénario idéal de bout en bout
 
@@ -62,8 +62,26 @@ Le problème de l'étudiant prime : c'est lui que l'entretien utilisateur a vér
 > 2. Que faut-il qui soit vrai à chaque étape pour que ce scénario se produise réellement ?
 > 3. À quel endroit de ce parcours l'expérience se briserait-elle aujourd'hui si rien de plus n'était construit ?
 
-*(À écrire)*
+**Le parcours idéal de Joas** — il doit fournir un relevé de notes pour une candidature, sous 7 jours :
 
+1. Il **crée son compte** et se connecte.
+2. Il **soumet sa demande** : type de document, pièces justificatives, **carte d'étudiant**. Il reçoit immédiatement un **numéro de ticket** ; statut **Soumise** (e-mail).
+3. Un agent ouvre la demande : statut **Reçue** (e-mail).
+4. L'agent **vérifie les pièces et la carte** :
+   - si tout est valable → **En traitement** ;
+   - sinon → **Rejetée**, avec un **motif obligatoire** saisi par l'agent ; Joas voit ce motif et le reçoit par e-mail, et peut déposer une nouvelle demande corrigée.
+5. Le document est prêt : statut **Prête** (e-mail).
+6. Joas **retire l'original au secrétariat** avec son numéro de ticket ; l'agent enregistre la **Remise**, qui clôt le dossier. Dès le statut **Prête**, il peut aussi **télécharger depuis la plateforme** le document que l'agent y a déposé (Should Have, voir §6).
+
+*(Question ouverte : le téléchargement fait-il passer la demande en « Remise », ou seul le retrait de l'original au secrétariat la clôt-il ?)*
+7. À chaque instant, Joas voit le statut et l'historique de sa demande **sans se déplacer ni relancer personne**.
+
+**Ce qui doit être vrai pour que ce parcours se produise** *(à confirmer par l'équipe)* :
+- les agents traitent **toutes** les demandes dans l'application, et non plus par WhatsApp ou au guichet — sinon les statuts ne bougent pas et le suivi ment ;
+- les e-mails partent à chaque changement de statut prévu et arrivent réellement ;
+- l'étudiant peut joindre une image lisible de sa carte d'étudiant.
+
+**Où le parcours se brise aujourd'hui** : pendant **l'attente entre le dépôt et le retrait**. L'étudiant ne sait ni où en est sa demande ni quand elle sera prête ; c'est le point le plus bas de son parcours (cahier des charges, Customer Journey Map) et c'est ce que le produit existe pour supprimer.
 ## 4. Tâches à accomplir (Jobs to Be Done)
 
 > 1. Qu'est-ce que l'utilisateur essaie d'accomplir, indépendamment de toute fonctionnalité que vous pourriez construire ?
