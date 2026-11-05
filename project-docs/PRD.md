@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-05T11:29:24Z
+updated: 2026-11-05T13:52:44Z
 ---
 
 # PRD.md — FDS_ADMIN-UEH
@@ -22,7 +22,21 @@ updated: 2026-11-05T11:29:24Z
 > 2. Quel problème réel résout-il ? En résout-il plus d'un, distinct, pour plus d'un public distinct ?
 > 3. Pourquoi a-t-il besoin d'exister maintenant, pour cette personne, plutôt que d'être résolu autrement ?
 
-*(À écrire)*
+**Ce que fait le produit.** FDS Admin est une application web de suivi des demandes administratives de la Faculté des Sciences (UEH). L'étudiant y soumet sa demande (relevé de notes, attestation, certificat…) avec ses pièces, reçoit un numéro de ticket et suit son avancement jusqu'à la remise ; les agents administratifs traitent les demandes dans un espace dédié ; le responsable administratif suit l'activité du service.
+
+**Le problème.** Personne ne sait, à un instant donné, où en est une demande. Ce manque de suivi touche trois publics :
+
+| Public | Problème vécu aujourd'hui |
+|---|---|
+| **Étudiant** — *public principal* | Aucune visibilité après le dépôt : déplacements et relances répétés, délais imprévisibles, sans garantie d'avoir son document à temps |
+| Agent administratif | Demandes reçues par plusieurs canaux à la fois (guichet, WhatsApp, e-mail) : dossiers difficiles à suivre, risque d'oubli, de retard ou de perte |
+| Responsable administratif | Aucune donnée consolidée sur les volumes et les délais : les blocages ne se voient que lorsqu'un étudiant se plaint |
+
+Le problème de l'étudiant prime : c'est lui que l'entretien utilisateur a vérifié, et c'est l'attente sans visibilité qui est le point le plus bas de son parcours. Les besoins de l'agent et du responsable découlent de la même cause et sont servis par le même suivi.
+
+**Pourquoi maintenant, et pourquoi un outil dédié.** Le retard a un coût réel : dans l'entretien, l'étudiant a failli manquer une candidature à l'étranger (Campus France) et n'a obtenu son relevé à temps que grâce à l'intervention personnelle d'un professeur. Le résultat dépend aujourd'hui de relations, pas d'un processus fiable. Les canaux informels actuels (WhatsApp, e-mail) sont précisément la cause du désordre côté agent : ils ne donnent ni numéro de suivi, ni statut partagé, ni historique.
+
+*(À confirmer par l'équipe : pourquoi pas un simple formulaire en ligne ou un affichage au secrétariat — le cahier des charges ne l'argumente pas.)*
 
 ## 2. Public
 
