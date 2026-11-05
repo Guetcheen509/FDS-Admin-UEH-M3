@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-05T18:07:17Z
+updated: 2026-11-05T18:59:30Z
 ---
 
 # PROJECT_WORKFLOW.md — FDS_ADMIN-UEH
@@ -68,6 +68,8 @@ updated: 2026-11-05T18:07:17Z
 **Pas de champ personnalisé** : la colonne du tableau, le Milestone et la ligne `**Statut :**` du fichier de la story suffisent.
 
 **Branches** : une branche par user story, nommée `us-NNN-<slug>` ; jamais de commit direct sur `main` une fois l'epic-001 commencé.
+
+**`main` est protégée sur GitHub** (US-002, 2026-11-05) : toute modification, documentation comprise, arrive par une Pull Request dont les contrôles `backend` et `frontend` sont verts ; aucun push direct ni forcé, administrateurs compris. La relecture par un autre membre sera aussi exigée par GitHub dès que les coéquipiers seront collaborateurs du dépôt.
 
 > **Cette section est celle que les compétences `epic` et `user-story` consultent.** Ces deux-là sont écrites GitHub d'abord ; `CLAUDE.md` porte la décision et dit comment appliquer celle des deux voies que vous retenez. Répondez ici, puis élaguez `CLAUDE.md` en conséquence.
 

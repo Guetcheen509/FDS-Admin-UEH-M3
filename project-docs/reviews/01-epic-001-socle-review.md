@@ -1,6 +1,6 @@
 ---
-created: 2026-11-05T19:00:00Z
-updated: 2026-11-05T18:58:26Z
+created: 2026-11-05T18:55:00Z
+updated: 2026-11-05T18:59:30Z
 ---
 
 # 01 — Revue de l'epic-001 (socle et squelette)
