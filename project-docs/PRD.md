@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-05T15:38:51Z
+updated: 2026-11-05T15:41:49Z
 ---
 
 # PRD.md — FDS_ADMIN-UEH
@@ -229,7 +229,16 @@ L'administrateur du système n'est pas un rôle de l'application : il n'a pas d'
 > 2. Le succès se mesure-t-il à l'usage, à un résultat pour l'utilisateur, ou à votre propre jugement ?
 > 3. Quelle est la plus petite version du « succès » qui vaudrait quand même d'avoir été livrée ?
 
-*(À écrire)*
+**Le succès se mesure au résultat pour l'étudiant**, pas à l'usage. Il reprend l'hypothèse du cahier des charges :
+
+| Indicateur | Avant | Cible après mise en service | Mesure |
+|---|---|---|---|
+| Étudiants satisfaits du suivi de leurs demandes | Non mesuré | **≥ 80 %** | Évaluation de satisfaction après traitement, dans l'application (§6, capacité 20) |
+| Demandes d'information adressées au secrétariat | Valeur de référence relevée avant la mise en service | **Baisse d'au moins 50 %** | Comptage sur une durée identique, avant et après |
+
+**La plus petite version du succès qui vaut d'être livrée** : un étudiant soumet une demande et la suit jusqu'à la remise **sans se déplacer une seule fois pour s'informer** — et, en production, les cas d'erreur fonctionnent aussi : rejet avec motif, annulation, expiration, refus d'accès.
+
+**Pour le cours** : le périmètre Must + Should + Could (§6) est livré et accessible en production.
 
 ## 12. Critères d'échec et bloquants de mise en service
 
