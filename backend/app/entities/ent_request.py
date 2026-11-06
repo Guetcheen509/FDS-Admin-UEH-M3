@@ -37,6 +37,16 @@ class DocumentType:
 
 
 @dataclass(frozen=True)
+class DocumentTypeChanges:
+    """Ce que le responsable crée ou change sur un type (US-016) ; None = inchangé."""
+
+    label: str | None = None
+    delay_days: int | None = None
+    requires_study_year: bool | None = None
+    active: bool | None = None
+
+
+@dataclass(frozen=True)
 class Request:
     id: int
     ticket: str
