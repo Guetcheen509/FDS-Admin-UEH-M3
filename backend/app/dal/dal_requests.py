@@ -129,7 +129,7 @@ class RequestRepository:
 
     def _views(self, *conditions) -> list[RequestView]:
         query = (
-            select(RequestRow, UserRow.first_name, UserRow.last_name, DocumentTypeRow.label)
+            select(RequestRow, UserRow.first_name, UserRow.last_name, DocumentTypeRow.label, UserRow.email)
             .join(UserRow, UserRow.id == RequestRow.student_id)
             .join(DocumentTypeRow, DocumentTypeRow.id == RequestRow.document_type_id)
             .where(*conditions)
@@ -141,8 +141,9 @@ class RequestRepository:
                 student_first_name=first_name,
                 student_last_name=last_name,
                 document_type_label=label,
+                student_email=email,
             )
-            for row, first_name, last_name, label in self._session.execute(query)
+            for row, first_name, last_name, label, email in self._session.execute(query)
         ]
 
     def list_views(self, status: RequestStatus | None = None) -> list[RequestView]:

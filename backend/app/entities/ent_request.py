@@ -69,6 +69,7 @@ class RequestView:
     student_first_name: str
     student_last_name: str
     document_type_label: str
+    student_email: str = ""
 
 
 @dataclass(frozen=True)

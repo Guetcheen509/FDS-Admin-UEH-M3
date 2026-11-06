@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, File, Form, Response, UploadFile, status
+from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, Response, UploadFile, status
 
 from app.api.v1.deps import get_current_user, get_request_repository
 from app.api.v1.dto.dto_requests import (
@@ -10,7 +10,8 @@ from app.api.v1.dto.dto_requests import (
     StatusChangeResponse,
     SubmittedRequestResponse,
 )
-from app.bll import bll_attachments, bll_lifecycle, bll_requests
+from app.bll import bll_attachments, bll_lifecycle, bll_notifications, bll_requests
+from app.dal.dal_email import get_email_sender
 from app.dal.dal_requests import RequestRepository
 
 router = APIRouter(tags=["demandes"])
@@ -31,6 +32,13 @@ def get_study_years():
     return bll_requests.list_study_years()
 
 
+def _notify(background: BackgroundTasks, sender, view, new_status, reason: str | None = None) -> None:
+    """Confie l'e-mail de suivi à une tâche d'arrière-plan (US-015) : la réponse n'attend pas."""
+    email = bll_notifications.status_email(view, new_status, reason)
+    if email is not None:
+        background.add_task(sender.send, email)
+
+
 async def _upload(file: UploadFile | None):
     if file is None:
         return None
@@ -40,17 +48,20 @@ async def _upload(file: UploadFile | None):
 
 @router.post("/requests", response_model=SubmittedRequestResponse, status_code=status.HTTP_201_CREATED)
 async def post_request(
+    background: BackgroundTasks,
     document_type_id: int = Form(...),
     study_year: str | None = Form(default=None, max_length=10),
     card: UploadFile | None = File(default=None),
     attachments: list[UploadFile] | None = File(default=None),
     repo: RequestRepository = Depends(get_request_repository),
     user=Depends(get_current_user),
+    sender=Depends(get_email_sender),
 ):
     others = [await _upload(f) for f in (attachments or [])]
     created = bll_requests.submit_request(
         repo, user, document_type_id, study_year or None, card=await _upload(card), attachments=others
     )
+    _notify(background, sender, bll_lifecycle.get_request_detail(repo, user, created.id).view, created.status)
     return SubmittedRequestResponse(
         id=created.id,
         ticket=created.ticket,
@@ -126,10 +137,14 @@ def get_request(request_id: int, repo: RequestRepository = Depends(get_request_r
 def patch_request_status(
     request_id: int,
     body: ChangeStatusBody,
+    background: BackgroundTasks,
     repo: RequestRepository = Depends(get_request_repository),
     user=Depends(get_current_user),
+    sender=Depends(get_email_sender),
 ):
-    return _detail(bll_lifecycle.advance_request(repo, user, request_id, body.status), user)
+    detail = bll_lifecycle.advance_request(repo, user, request_id, body.status)
+    _notify(background, sender, detail.view, detail.view.request.status)
+    return _detail(detail, user)
 
 
 @router.get("/requests/{request_id}/attachments/{attachment_id}")
