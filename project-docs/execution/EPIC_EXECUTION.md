@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-06T18:55:58Z
+updated: 2026-11-06T19:11:16Z
 ---
 
 # EPIC_EXECUTION.md — FDS_ADMIN-UEH
@@ -55,6 +55,27 @@ Chacun se connecte avec son vrai compte et ne voit que ce que son rôle permet :
 | US-008 | Comptes du personnel par l'administrateur du système | 🔵 En revue (en production) | [US-008.md](epic-002-comptes-et-acces/US-008.md) |
 | US-009 | Contrôle d'accès sur toutes les routes | 🔵 En revue (en production) | [US-009.md](epic-002-comptes-et-acces/US-009.md) |
 | US-010 | Mot de passe oublié | 🔵 En revue (en production) — **à faire : clé Brevo dans Render** (e-mail pas encore envoyé) | [US-010.md](epic-002-comptes-et-acces/US-010.md) |
+
+---
+
+## Epic 3 — epic-003-demandes-et-traitement
+
+**Workstream :** WS-02 Dépôt des demandes, WS-03 Traitement et cycle de vie, WS-04 Notifications
+**Statut :** 🟡 En cours — ouvert le 2026-11-06 ; affinage, décisions et répartition validés
+**Ordre de construction** : US-011, US-012 et US-015 en parallèle → US-013 et US-014. **Versions de secours** du capitaine en PR brouillon jusqu'à 21 h (heure d'Haïti) : voir l'affinage § 4.
+**Milestone GitHub :** `epic-003-demandes-et-traitement` (n° 3)
+
+Une demande réelle va de la soumission à la remise, avec tous ses cas d'erreur : carte d'étudiant et pièces jointes, modification et annulation tant qu'elle est Soumise, rejet avec motif obligatoire, suppression des pièces à tout statut final (ADR-010), e-mail à chaque changement de statut. Spécifications : `ws-func-02`, `ws-func-03`, `ws-func-04` et leurs pendants techniques, écrites à la clôture.
+
+**Affinage, règles, questions ouvertes et répartition** : [`epic-003-refinement.md`](epic-003-demandes-et-traitement/epic-003-refinement.md).
+
+| User story | Titre | Statut | Spec |
+|---|---|---|---|
+| US-011 | Carte d'étudiant et pièces jointes | 🔲 À faire — porteur : Guetcheen509 | [US-011.md](epic-003-demandes-et-traitement/US-011.md) |
+| US-012 | Rejet avec motif obligatoire | 🔲 À faire — porteur : EdiasP | [US-012.md](epic-003-demandes-et-traitement/US-012.md) |
+| US-013 | Modifier et annuler sa demande | 🔲 À faire — porteur : EdiasP | [US-013.md](epic-003-demandes-et-traitement/US-013.md) |
+| US-014 | Suppression des pièces à tout statut final | 🔲 À faire — porteur : wiycleph00 | [US-014.md](epic-003-demandes-et-traitement/US-014.md) |
+| US-015 | E-mail à chaque changement de statut | 🔲 À faire — porteur : wiycleph00 | [US-015.md](epic-003-demandes-et-traitement/US-015.md) |
 
 ---
 
