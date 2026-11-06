@@ -25,6 +25,10 @@ class Settings(BaseSettings):
     smtp_port: int = 587
     smtp_username: str | None = None
     smtp_password: str | None = None
+    # Envoi par l'API HTTPS de Brevo (ADR-013) : prioritaire sur SMTP, que Render
+    # bloque sur son offre gratuite. L'expéditeur est EMAIL_FROM, sinon SMTP_USERNAME.
+    brevo_api_key: str | None = None
+    email_from: str | None = None
     # Adresse publique du site, pour les liens envoyés par e-mail.
     frontend_url: str = "http://localhost:5173"
 

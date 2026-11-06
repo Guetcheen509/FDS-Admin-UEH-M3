@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-06T03:16:30Z
+updated: 2026-11-06T18:07:19Z
 ---
 
 # AGENTS.md — FDS_ADMIN-UEH
@@ -36,7 +36,7 @@ Les scaffolds ont été posés par US-001 ; comment le socle est construit (cont
 
 ## 3. Pile technique
 
-Voir `project-docs/SOLUTION_DESIGN.md` §5 (pile), §4 (composants), §11 (déploiement), §14 (ADR-001 à 012). Ne pas recopier ici.
+Voir `project-docs/SOLUTION_DESIGN.md` §5 (pile), §4 (composants), §11 (déploiement), §14 (ADR-001 à 013). Ne pas recopier ici.
 
 ## 4. Conventions
 
