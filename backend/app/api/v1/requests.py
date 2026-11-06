@@ -92,6 +92,7 @@ def _summary(view, actor) -> RequestSummaryResponse:
 
 
         can_edit=bll_requests.can_edit(actor, request.student_id, request.status),
+        can_upload_final=bll_attachments.can_upload_final(actor, request.status),
     )
 
 
@@ -220,3 +221,18 @@ def cancel_request(
     detail = bll_lifecycle.get_request_detail(repo, user, request_id)
     _notify(background, sender, detail.view, detail.view.request.status)
     return _detail(detail, user)
+
+
+@router.post(
+    "/requests/{request_id}/final-document", response_model=RequestDetailResponse, status_code=status.HTTP_201_CREATED
+)
+async def post_final_document(
+    request_id: int,
+    file: UploadFile | None = File(default=None),
+    repo: RequestRepository = Depends(get_request_repository),
+    user=Depends(get_current_user),
+):
+    """L'agent dépose le document final d'une demande Prête (US-019) ; il remplace le précédent."""
+    bll_attachments.upload_final_document(repo, user, request_id, await _upload(file))
+    return _detail(bll_lifecycle.get_request_detail(repo, user, request_id), user)
+

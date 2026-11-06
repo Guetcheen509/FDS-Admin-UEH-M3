@@ -202,3 +202,11 @@ class RequestLockedError(TransitionNotAllowedError):
 
     def __init__(self) -> None:
         super().__init__("Une demande ne se modifie ou ne s'annule que tant qu'elle est Soumise.")
+
+
+# --- Document final (US-019) ---
+
+
+class FinalDocumentNotPdfError(InvalidRequestError):
+    message = "Le document final doit être un fichier PDF."
+

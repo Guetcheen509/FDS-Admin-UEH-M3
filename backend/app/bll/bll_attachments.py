@@ -4,20 +4,25 @@ Le type d'un fichier est reconnu à sa **signature** (ses premiers octets), jama
 à son nom ni au type annoncé par le navigateur.
 """
 
+from datetime import UTC, datetime
 from pathlib import PurePath
 
 from app.bll import bll_lifecycle
+from app.bll.bll_access import require_role
 from app.core.exceptions import (
     AttachmentDeletedError,
     AttachmentNotFoundError,
     EmptyFileError,
     FileTooLargeError,
+    FinalDocumentNotPdfError,
+    RequestNotFoundError,
     StudentCardRequiredError,
     TooManyFilesError,
+    TransitionNotAllowedError,
     UnsupportedFileTypeError,
 )
 from app.dal.dal_requests import RequestRepository
-from app.entities.ent_reference import MAX_ATTACHMENT_BYTES, MAX_ATTACHMENTS_PER_REQUEST, AttachmentKind
+from app.entities.ent_reference import MAX_ATTACHMENT_BYTES, MAX_ATTACHMENTS_PER_REQUEST, AttachmentKind, RequestStatus, Role
 from app.entities.ent_request import AttachmentContent, NewAttachment, Upload, User
 
 SIGNATURES = (
@@ -79,3 +84,34 @@ def read_attachment(repo: RequestRepository, actor: User, request_id: int, attac
         deleted = found.attachment.deleted_at
         raise AttachmentDeletedError(deleted.strftime("%d/%m/%Y") if deleted else "—")
     return found
+
+
+# --- Document final (US-019, PRD capacité 16 ; epic-004-refinement.md Q5) ---
+
+
+def can_upload_final(actor: User, status: RequestStatus) -> bool:
+    """Seul l'agent dépose le document final, et seulement sur une demande Prête."""
+    return actor.role is Role.AGENT and status is RequestStatus.PRETE
+
+
+def upload_final_document(
+    repo: RequestRepository, actor: User, request_id: int, file: Upload | None, now: datetime | None = None
+) -> None:
+    """Dépôt facultatif d'un PDF par l'agent ; il remplace le précédent.
+
+    Ne change pas le statut : l'agent enregistre toujours la Remise lui-même (Q5).
+    Le document final n'est jamais effacé à un statut final (ADR-010).
+    """
+    require_role(actor, Role.AGENT)
+    view = repo.get_view(request_id)
+    if view is None:
+        raise RequestNotFoundError(request_id)
+    if view.request.status is not RequestStatus.PRETE:
+        raise TransitionNotAllowedError("Le document final se dépose quand la demande est Prête.")
+    if file is None:
+        raise EmptyFileError()
+    document = check_upload(file, AttachmentKind.DOCUMENT_FINAL)
+    if document.content_type != "application/pdf":
+        raise FinalDocumentNotPdfError()
+    repo.replace_final_document(request_id, document, (now or datetime.now(UTC)).astimezone(UTC))
+
