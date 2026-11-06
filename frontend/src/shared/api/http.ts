@@ -76,3 +76,9 @@ export async function apiGetBlob(path: string, fetchImpl: typeof fetch = fetch):
   if (!response.ok) throw await readError(response)
   return response.blob()
 }
+
+export async function apiPatchForm<T>(path: string, form: FormData, fetchImpl: typeof fetch = fetch): Promise<T> {
+  const response = await fetchImpl(url(path), { method: 'PATCH', headers: authHeaders(), body: form })
+  if (!response.ok) throw await readError(response)
+  return (await response.json()) as T
+}

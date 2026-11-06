@@ -34,6 +34,7 @@ class RequestSummaryResponse(BaseModel):
     next_status: str | None
     can_reject: bool = False
     rejection_reason: str | None = None
+    can_edit: bool = False
 
 
 class StatusChangeResponse(BaseModel):

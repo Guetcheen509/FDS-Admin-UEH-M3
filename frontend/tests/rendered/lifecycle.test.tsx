@@ -194,3 +194,33 @@ describe('rejet avec motif (US-012)', () => {
     expect(screen.getByRole('link', { name: 'Faire une nouvelle demande' })).toHaveAttribute('href', '/nouvelle-demande')
   })
 })
+
+describe('modifier et annuler (US-013)', () => {
+  beforeEach(() => {
+    sessionRole = 'etudiant'
+  })
+
+  it("propose Modifier et Annuler pour une demande Soumise, et annule après confirmation", async () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    const fetchMock = stubApi((url, init) => {
+      if (url.endsWith('/cancel')) return json({ ...SUMMARY, status: 'annulee', next_status: null, can_edit: false, history: HISTORY_SOUMISE })
+      if (url.endsWith('/my-requests')) return json([{ ...SUMMARY, can_edit: true }])
+      void init
+      return json({ ...SUMMARY, next_status: null, can_edit: true, history: HISTORY_SOUMISE })
+    })
+    renderWith(<MyRequestsPage />)
+    expect(await screen.findByRole('button', { name: 'Modifier' })).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Annuler la demande' }))
+    expect(fetchMock.mock.calls.some(([url, init]) => url.endsWith('/requests/1/cancel') && init?.method === 'POST')).toBe(true)
+  })
+
+  it("n'affiche rien pour une demande déjà reçue", async () => {
+    stubApi((url) =>
+      url.endsWith('/my-requests') ? json([{ ...SUMMARY, status: 'recue', can_edit: false }]) : json({ ...SUMMARY, status: 'recue', next_status: null, can_edit: false, history: HISTORY_SOUMISE }),
+    )
+    renderWith(<MyRequestsPage />)
+    await screen.findByText('Historique des statuts')
+    expect(screen.queryByRole('button', { name: 'Modifier' })).not.toBeInTheDocument()
+  })
+})
+

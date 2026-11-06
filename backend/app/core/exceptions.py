@@ -192,3 +192,13 @@ class RejectionReasonRequiredError(InvalidRequestError):
 
 class RejectionReasonTooLongError(InvalidRequestError):
     message = "Le motif du rejet compte 500 caractères au plus."
+
+
+# --- Modification et annulation (US-013) ---
+
+
+class RequestLockedError(TransitionNotAllowedError):
+    """La demande n'est plus Soumise : l'étudiant ne peut plus la changer (409)."""
+
+    def __init__(self) -> None:
+        super().__init__("Une demande ne se modifie ou ne s'annule que tant qu'elle est Soumise.")
