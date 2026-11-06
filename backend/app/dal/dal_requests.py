@@ -59,6 +59,7 @@ def _request(row: RequestRow) -> Request:
         study_year=row.study_year,
         submitted_at=as_utc(row.submitted_at),
         expected_expiry_at=as_utc(row.expected_expiry_at),
+        rejection_reason=row.rejection_reason,
     )
 
 
@@ -174,14 +175,20 @@ class RequestRepository:
         ]
 
     def change_status(
-        self, request_id: int, expected: RequestStatus, new: RequestStatus, author_id: int, at: datetime
+        self,
+        request_id: int,
+        expected: RequestStatus,
+        new: RequestStatus,
+        author_id: int,
+        at: datetime,
+        rejection_reason: str | None = None,
     ) -> bool:
         """Change le statut seulement s'il vaut encore `expected`, et ajoute la ligne
         d'historique dans la même transaction. Renvoie False si la demande a bougé."""
         result = self._session.execute(
             update(RequestRow)
             .where(RequestRow.id == request_id, RequestRow.status == expected.value)
-            .values(status=new.value)
+            .values(status=new.value, **({"rejection_reason": rejection_reason} if rejection_reason else {}))
         )
         if result.rowcount != 1:
             self._session.rollback()

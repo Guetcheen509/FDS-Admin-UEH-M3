@@ -46,6 +46,7 @@ class Request:
     study_year: str | None
     submitted_at: datetime
     expected_expiry_at: datetime
+    rejection_reason: str | None = None
 
 
 @dataclass(frozen=True)

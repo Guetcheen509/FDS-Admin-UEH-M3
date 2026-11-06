@@ -89,6 +89,20 @@ function RequestTracking({ requestId }: { requestId: number }) {
       <Card>
         <StatusTimeline status={r.status} history={r.history} />
       </Card>
+      {r.status === 'rejetee' && (
+        <section role="status" className="rounded-2xl border border-red-300 bg-red-50 p-6">
+          <p className="text-lg font-bold text-red-900">Votre demande a été rejetée.</p>
+          <p className="mt-1 text-red-900">
+            <strong>Motif :</strong> {r.rejectionReason ?? 'non précisé'}
+          </p>
+          <Link
+            to="/nouvelle-demande"
+            className="mt-4 inline-block rounded-lg bg-primary px-5 py-3 font-semibold text-white hover:bg-primary-dark"
+          >
+            Faire une nouvelle demande
+          </Link>
+        </section>
+      )}
       {r.status === 'prete' && (
         <section role="status" className="rounded-2xl border border-green-300 bg-green-50 p-6">
           <p className="text-lg font-bold text-green-900">Votre document est prêt.</p>
