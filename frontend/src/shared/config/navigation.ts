@@ -7,7 +7,10 @@ export const navigationByRole: Record<string, readonly NavigationEntry[]> = {
     { label: 'Nouvelle demande', href: '/nouvelle-demande' },
   ],
   agent: [{ label: 'File de demandes', href: '/agent' }],
-  responsable: [{ label: 'File de demandes', href: '/agent' }],
+  responsable: [
+    { label: 'File de demandes', href: '/agent' },
+    { label: 'Types de documents', href: '/types-de-documents' },
+  ],
 }
 
 /** Rafraîchissement des écrans de suivi (SOLUTION_DESIGN.md §8). */

@@ -210,3 +210,24 @@ class RequestLockedError(TransitionNotAllowedError):
 class FinalDocumentNotPdfError(InvalidRequestError):
     message = "Le document final doit être un fichier PDF."
 
+
+# --- Types de documents (US-016) ---
+
+
+class DocumentTypeLabelError(InvalidRequestError):
+    message = "Le libellé compte de 2 à 100 caractères."
+
+
+class DelayDaysError(InvalidRequestError):
+    message = "Le délai est un nombre entier de jours, de 1 à 365."
+
+
+class DocumentTypeLabelUsedError(ConflictError):
+    message = "Un type de document porte déjà ce libellé."
+
+
+class DocumentTypeMissingError(AppError):
+    """Type inconnu dans la gestion des types : traduite en 404."""
+
+    message = "Ce type de document n'existe pas."
+
