@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-06T23:11:27Z
+updated: 2026-11-06T23:12:51Z
 ---
 
 # EPIC_EXECUTION.md — FDS_ADMIN-UEH
@@ -82,7 +82,7 @@ Une demande réelle va de la soumission à la remise, avec tous ses cas d'erreur
 ## Epic 4 — epic-004-pilotage-et-delais
 
 **Workstream :** WS-05 Pilotage (principal), WS-03 Traitement et cycle de vie, WS-04 Notifications
-**Statut :** 🟡 En cours — ouvert le 2026-11-06 ; affinage en attente de validation
+**Statut :** 🟡 En cours — ouvert le 2026-11-06 ; affinage, décisions et répartition validés
 **Ordre de construction** : US-016, US-017, US-018 et US-019 en parallèle → US-020 → US-021.
 **Milestone GitHub :** `epic-004-pilotage-et-delais` (n° 4)
 
@@ -92,12 +92,12 @@ Le service se pilote et les délais se tiennent : gestion des types de documents
 
 | User story | Titre | Statut | Spec |
 |---|---|---|---|
-| US-016 | Gérer les types de documents | 🔲 À créer après validation de l'affinage | — |
-| US-017 | Expiration automatique | 🔲 À créer après validation de l'affinage | — |
-| US-018 | Filtres et recherche | 🔲 À créer après validation de l'affinage | — |
-| US-019 | Document final : dépôt et téléchargement | 🔲 À créer après validation de l'affinage | — |
-| US-020 | Tableau de bord | 🔲 À créer après validation de l'affinage | — |
-| US-021 | E-mails enrichis | 🔲 À créer après validation de l'affinage | — |
+| US-016 | Gérer les types de documents | 🔲 À créer | — |
+| US-017 | Expiration automatique | 🔲 À créer | — |
+| US-018 | Filtres et recherche | 🔲 À créer | — |
+| US-019 | Document final : dépôt et téléchargement | 🔲 À créer | — |
+| US-020 | Tableau de bord | 🔲 À créer | — |
+| US-021 | E-mails enrichis | 🔲 À créer | — |
 
 ---
 

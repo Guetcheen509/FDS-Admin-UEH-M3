@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-06T23:11:27Z
+updated: 2026-11-06T23:12:51Z
 ---
 
 # PLAN.md — FDS_ADMIN-UEH
@@ -92,7 +92,7 @@ Les Jobs to Be Done sont dans `PRD.md` §4. Le job de l'**étudiant** (soumettre
 - Tableau de bord (agent et responsable), filtres et recherche.
 - Gestion des types de documents et de leur délai par le responsable.
 - Expiration automatique (à la lecture + tâche quotidienne GitHub Actions).
-- Dépôt du document final par l'agent, téléchargement par l'étudiant (qui passe la demande en Remise).
+- Dépôt du document final par l'agent, téléchargement par l'étudiant ; l'agent enregistre toujours la Remise lui-même (`PRD.md` capacité 10 ; epic-004-refinement Q5).
 - E-mails enrichis.
 
 ### epic-005-complements — Could
@@ -117,7 +117,7 @@ Les documents fondateurs sont terminés (PRD, NFR, SOLUTION_DESIGN, PLAN, GLOSSA
 
 **L'epic-004 est ouvert (2026-11-06)**, avant la fermeture des epics 001 à 003 (même exception). Son affinage est dans `project-docs/execution/epic-004-pilotage-et-delais/epic-004-refinement.md`.
 
-**Prochaine action** : faire valider le lot de stories et les questions ouvertes de l'affinage de l'epic-004.
+**Prochaine action** : créer les user stories US-016 à US-021 de l'epic-004 (affinage validé le 2026-11-06), puis les construire dans l'ordre de l'affinage.
 
 Au-delà de ce point, le statut courant vit dans `project-docs/execution/EPIC_EXECUTION.md` : cette section ne nomme que la prochaine action.
 

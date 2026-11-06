@@ -1,12 +1,12 @@
 ---
 created: 2026-11-06T23:00:00Z
-updated: 2026-11-06T23:11:27Z
+updated: 2026-11-06T23:12:51Z
 ---
 
 # Affinage de l'Epic 004 — epic-004-pilotage-et-delais
 
 **Workstreams :** WS-05 Pilotage (principal), WS-03 Traitement et cycle de vie, WS-04 Notifications
-**Statut :** 🟡 Ouvert le 2026-11-06 — lot de stories et questions **en attente de validation par le capitaine**
+**Statut :** 🟡 Ouvert le 2026-11-06 — lot de stories, décisions Q1 à Q7 et répartition **validés par le capitaine le 2026-11-06**
 **Objectif** (`PLAN.md`) : le service se pilote et les délais se tiennent.
 
 Tant que l'Epic est ouvert, ce fichier porte ses règles et ses questions ouvertes (`AGENTS.md` §7). Ouvert avant la fermeture des epics 001 à 003, qui n'attendent que leurs relectures : même exception que pour les epics 002 et 003 (`PLAN.md`).
@@ -36,19 +36,19 @@ Tant que l'Epic est ouvert, ce fichier porte ses règles et ses questions ouvert
 | E4-4 | `RequestRepository.list_views` ne filtre que par statut ; la file filtre et compte côté navigateur. | Constaté |
 | E4-5 | `bll_notifications._details` couvre déjà le motif et « quoi apporter » ; le lien pointe vers `/mes-demandes`, pas vers une demande précise — il faut une URL par demande (`/mes-demandes?demande=<id>` ou `/mes-demandes/<id>`). | Constaté |
 | E4-6 | **Clé Brevo toujours absente en production** : les e-mails de cet Epic (expiration, enrichis) ne partiront qu'après. | Constaté — reporté par le capitaine |
-| E4-7 | Le PLAN dit que le téléchargement « passe la demande en Remise » ; le PRD (capacité 10) fait enregistrer la remise **par l'agent**, à la remise de l'original → Q5. | **Désaccord PLAN / PRD** |
+| E4-7 | Le PLAN dit que le téléchargement « passe la demande en Remise » ; le PRD (capacité 10) fait enregistrer la remise **par l'agent**, à la remise de l'original → Q5. | Désaccord PLAN / PRD — **résolu par Q5** (on suit le PRD ; `PLAN.md` corrigé) |
 
 ## 3. Questions ouvertes, avec recommandation
 
 | # | Question | Recommandation | Statut |
 |---|---|---|---|
-| Q1 | Comment la tâche quotidienne déclenche-t-elle l'expiration ? | Une route interne `POST /api/v1/internal/expire`, protégée par un **jeton partagé** (`CRON_TOKEN`, généré par Render et copié dans un secret GitHub), appelée par un workflow `cron` quotidien (`curl`). Elle réveille l'API et envoie les e-mails depuis l'API, comme les autres. Plutôt que de faire tourner un script avec la chaîne de connexion de Neon dans GitHub (un secret plus sensible, et un second chemin d'envoi d'e-mails). | À valider |
-| Q2 | Qu'est-ce qu'une demande « bloquée » au tableau de bord ? | Une demande **Reçue ou En traitement depuis plus que le délai de son type**, plus les demandes **Soumises qui expirent dans moins de 48 h** (« à prendre en charge »). | À valider |
-| Q3 | Qui voit le tableau de bord ? | Agent et responsable (PRD §6) ; mêmes chiffres pour les deux ; sur une page `/tableau-de-bord`, entrée de menu pour les deux rôles. | À valider |
-| Q4 | Changer le délai d'un type touche-t-il les demandes déjà Soumises ? | **Non** : le délai est figé à la soumission (`expected_expiry_at`), l'étudiant a vu une date ; seules les nouvelles demandes (et une demande Soumise **modifiée**, US-013) prennent le nouveau délai. Désactiver un type le retire du formulaire, sans toucher aux demandes existantes ; pas de suppression. | À valider |
-| Q5 | Le téléchargement du document final passe-t-il la demande en Remise ? | **Non** : on suit le PRD. L'agent dépose le document final à Prête (facultatif, un PDF) ; l'étudiant le télécharge depuis « Mes demandes » et par le lien de l'e-mail « Prête » ; l'agent enregistre toujours la Remise lui-même. Le document final reste téléchargeable après la Remise (il n'est pas effacé, ADR-010). Corriger la phrase du `PLAN.md`. | À valider |
-| Q6 | Filtres : côté serveur ou côté navigateur ? | **Côté serveur** (`GET /requests?status=&type=&q=&from=&to=`), `q` cherchant dans le ticket et le nom de l'étudiant ; dates de soumission, bornes incluses, en heure d'Haïti. Tient quand la file grossit, et le tableau de bord réutilise la même requête. | À valider |
-| Q7 | Répartition | Même règle que l'epic-003 : stories confiées aux coéquipiers, **versions du capitaine construites en parallèle**, la meilleure est retenue. | À valider |
+| Q1 | Comment la tâche quotidienne déclenche-t-elle l'expiration ? | Une route interne `POST /api/v1/internal/expire`, protégée par un **jeton partagé** (`CRON_TOKEN`, généré par Render et copié dans un secret GitHub), appelée par un workflow `cron` quotidien (`curl`). Elle réveille l'API et envoie les e-mails depuis l'API, comme les autres. Plutôt que de faire tourner un script avec la chaîne de connexion de Neon dans GitHub (un secret plus sensible, et un second chemin d'envoi d'e-mails). | **Décidé (2026-11-06)** — recommandation retenue |
+| Q2 | Qu'est-ce qu'une demande « bloquée » au tableau de bord ? | Une demande **Reçue ou En traitement depuis plus que le délai de son type**, plus les demandes **Soumises qui expirent dans moins de 48 h** (« à prendre en charge »). | **Décidé (2026-11-06)** — recommandation retenue |
+| Q3 | Qui voit le tableau de bord ? | Agent et responsable (PRD §6) ; mêmes chiffres pour les deux ; sur une page `/tableau-de-bord`, entrée de menu pour les deux rôles. | **Décidé (2026-11-06)** — recommandation retenue |
+| Q4 | Changer le délai d'un type touche-t-il les demandes déjà Soumises ? | **Non** : le délai est figé à la soumission (`expected_expiry_at`), l'étudiant a vu une date ; seules les nouvelles demandes (et une demande Soumise **modifiée**, US-013) prennent le nouveau délai. Désactiver un type le retire du formulaire, sans toucher aux demandes existantes ; pas de suppression. | **Décidé (2026-11-06)** — recommandation retenue |
+| Q5 | Le téléchargement du document final passe-t-il la demande en Remise ? | **Non** : on suit le PRD. L'agent dépose le document final à Prête (facultatif, un PDF) ; l'étudiant le télécharge depuis « Mes demandes » et par le lien de l'e-mail « Prête » ; l'agent enregistre toujours la Remise lui-même. Le document final reste téléchargeable après la Remise (il n'est pas effacé, ADR-010). Corriger la phrase du `PLAN.md`. | **Décidé (2026-11-06)** — recommandation retenue |
+| Q6 | Filtres : côté serveur ou côté navigateur ? | **Côté serveur** (`GET /requests?status=&type=&q=&from=&to=`), `q` cherchant dans le ticket et le nom de l'étudiant ; dates de soumission, bornes incluses, en heure d'Haïti. Tient quand la file grossit, et le tableau de bord réutilise la même requête. | **Décidé (2026-11-06)** — recommandation retenue |
+| Q7 | Répartition | Même règle que l'epic-003 : stories confiées aux coéquipiers, **versions du capitaine construites en parallèle**, la meilleure est retenue. | **Décidé (2026-11-06)** — recommandation retenue |
 
 ## 4. Lot de user stories, dans l'ordre de construction
 
@@ -62,3 +62,16 @@ Tant que l'Epic est ouvert, ce fichier porte ses règles et ses questions ouvert
 | **US-021** | E-mails enrichis | Lien vers la demande, lien « refaire une demande », lien de téléchargement à Prête, e-mail Expirée | WS-04 | US-017, US-019 |
 
 **Ordre** : US-016, US-017, US-018 et US-019 en parallèle (fichiers distincts) → US-020 → US-021.
+
+## 5. Répartition (Q7)
+
+Même règle que l'epic-003 : chaque story est confiée à un porteur, et le capitaine en construit une version en parallèle ; la meilleure est retenue.
+
+| User story | Porteur |
+|---|---|
+| US-016 Gérer les types de documents | EdiasP |
+| US-018 Filtres et recherche | EdiasP |
+| US-017 Expiration automatique | wiycleph00 |
+| US-021 E-mails enrichis | wiycleph00 |
+| US-019 Document final | Guetcheen509 |
+| US-020 Tableau de bord | Guetcheen509 |
