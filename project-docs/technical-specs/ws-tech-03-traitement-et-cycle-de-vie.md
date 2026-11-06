@@ -1,0 +1,42 @@
+---
+created: 2026-11-06T22:58:00Z
+updated: 2026-11-06T23:07:26Z
+---
+
+# WS-03 — Traitement et cycle de vie : spécification technique
+
+**Ce que couvre ce document.** Comment WS-03 est construit au 2026-11-06. Le comportement est dans `functional-specs/ws-func-03-traitement-et-cycle-de-vie.md`.
+
+## 1. La machine à états — `bll/bll_lifecycle.py`
+
+- `NEXT_STATUS` : la chaîne en avant ; `next_status_for(actor, statut)` ne renvoie un statut qu'à l'agent.
+- `REJECTABLE = {recue, en_traitement}`, `can_reject(actor, statut)`, `clean_reason` (obligatoire, 500 caractères), `reject_request`.
+- `erase_on_entering(statut)` : `PERSONAL_ATTACHMENT_KINDS` (carte, justificatif) si le statut est dans `FINAL_STATUSES`, sinon rien. **Tout chemin vers un statut final doit le passer** : aujourd'hui `advance_request` (Remise), `reject_request` (Rejetée), `bll_requests.cancel_request` (Annulée) ; demain l'expiration.
+- `get_request_detail` : 404 si la demande n'existe pas ou n'appartient pas à l'étudiant connecté.
+
+## 2. Écriture conditionnelle — `RequestRepository.change_status`
+
+`change_status(request_id, expected, new, author_id, at, erase_kinds=..., rejection_reason=None)` fait, **dans une seule transaction** : `UPDATE requests SET status = new WHERE id = ... AND status = expected` ; si aucune ligne n'a changé, `rollback` et `False` (la BLL lève 409) ; sinon une ligne `status_history`, l'effacement des pièces des natures demandées (`content = NULL`, `deleted_at = at`), puis `commit`.
+
+## 3. API — `api/v1/requests.py`
+
+| Route | Rôle |
+|---|---|
+| `GET /requests?status=` | file (personnel) ; statut inconnu → 422 |
+| `GET /requests/{id}` | détail : historique, pièces, `next_status`, `can_reject`, `can_edit`, `rejection_reason` |
+| `PATCH /requests/{id}/status` | avancer (`{"status": ...}`) |
+| `POST /requests/{id}/reject` | rejeter (`{"reason": ...}`) |
+
+Chaque route qui change un statut appelle ensuite `_notify` (WS-04).
+
+## 4. Données
+
+`status_history` (`old_status`, `new_status`, `changed_at`, `author_id`) ; `requests.rejection_reason` (migration `0006`). Horodatages en UTC.
+
+## 5. Frontend
+
+`pages/agent-queue` : filtres par statut avec compteurs, panneau de détail, bouton du prochain statut, formulaire de rejet (si `canReject`) ; rafraîchi toutes les `REFRESH_INTERVAL_MS`. `entities/request` : `StatusBadge`, `StatusTimeline`, `StatusHistory`.
+
+## 6. Tests
+
+`test_bll_lifecycle.py`, `test_api_lifecycle.py` (matrice des droits), `test_reject.py`, `test_erase_on_final.py`, `test_epic003_integration.py` (rejet et annulation : effacement et e-mail ; rien sur un refus).

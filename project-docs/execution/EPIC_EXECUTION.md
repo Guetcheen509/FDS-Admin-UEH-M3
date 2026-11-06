@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-06T22:56:22Z
+updated: 2026-11-06T23:07:10Z
 ---
 
 # EPIC_EXECUTION.md — FDS_ADMIN-UEH
@@ -61,7 +61,7 @@ Chacun se connecte avec son vrai compte et ne voit que ce que son rôle permet :
 ## Epic 3 — epic-003-demandes-et-traitement
 
 **Workstream :** WS-02 Dépôt des demandes, WS-03 Traitement et cycle de vie, WS-04 Notifications
-**Statut :** 🟡 En cours — ouvert le 2026-11-06 ; affinage, décisions et répartition validés
+**Statut :** 🟡 Livré le 2026-11-06 (PR #36 et #41, en production) — clôture préparée, en attente des relectures : [`epic-003-closeout.md`](epic-003-demandes-et-traitement/epic-003-closeout.md)
 **Ordre de construction** : US-011, US-012 et US-015 en parallèle → US-013 et US-014. **Versions de secours** du capitaine en PR brouillon jusqu'à 21 h (heure d'Haïti) : voir l'affinage § 4.
 **Milestone GitHub :** `epic-003-demandes-et-traitement` (n° 3)
 
@@ -71,11 +71,11 @@ Une demande réelle va de la soumission à la remise, avec tous ses cas d'erreur
 
 | User story | Titre | Statut | Spec |
 |---|---|---|---|
-| US-011 | Carte d'étudiant et pièces jointes | 🔵 En revue — porteur : Guetcheen509 | [US-011.md](epic-003-demandes-et-traitement/US-011.md) |
-| US-012 | Rejet avec motif obligatoire | 🔵 En revue (PR #41, version du capitaine) — porteur : EdiasP | [US-012.md](epic-003-demandes-et-traitement/US-012.md) |
-| US-013 | Modifier et annuler sa demande | 🔵 En revue (PR #41, version du capitaine) — porteur : EdiasP | [US-013.md](epic-003-demandes-et-traitement/US-013.md) |
-| US-014 | Suppression des pièces à tout statut final | 🔵 En revue (PR #41, version du capitaine) — porteur : wiycleph00 | [US-014.md](epic-003-demandes-et-traitement/US-014.md) |
-| US-015 | E-mail à chaque changement de statut | 🔵 En revue (PR #41, version du capitaine) — porteur : wiycleph00 | [US-015.md](epic-003-demandes-et-traitement/US-015.md) |
+| US-011 | Carte d'étudiant et pièces jointes | 🔵 Fusionnée, en attente de relecture (PR #36) — porteur : Guetcheen509 | [US-011.md](epic-003-demandes-et-traitement/US-011.md) |
+| US-012 | Rejet avec motif obligatoire | 🔵 Fusionnée, en attente de relecture (PR #41, version du capitaine) — porteur : EdiasP | [US-012.md](epic-003-demandes-et-traitement/US-012.md) |
+| US-013 | Modifier et annuler sa demande | 🔵 Fusionnée, en attente de relecture (PR #41, version du capitaine) — porteur : EdiasP | [US-013.md](epic-003-demandes-et-traitement/US-013.md) |
+| US-014 | Suppression des pièces à tout statut final | 🔵 Fusionnée, en attente de relecture (PR #41, version du capitaine) — porteur : wiycleph00 | [US-014.md](epic-003-demandes-et-traitement/US-014.md) |
+| US-015 | E-mail à chaque changement de statut | 🔵 Fusionnée, en attente de relecture (PR #41, version du capitaine) — porteur : wiycleph00 | [US-015.md](epic-003-demandes-et-traitement/US-015.md) |
 
 ---
 
