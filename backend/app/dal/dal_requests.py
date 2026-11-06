@@ -15,7 +15,7 @@ DEMO_STUDENT_NUMBER = "999"
 DEMO_AGENT_EMAIL = "agent.demo@fds-admin.invalid"
 
 
-def _utc(value: datetime) -> datetime:
+def as_utc(value: datetime) -> datetime:
     """SQLite rend des dates sans fuseau ; elles sont stockées en UTC."""
     return value if value.tzinfo else value.replace(tzinfo=UTC)
 
@@ -49,8 +49,8 @@ def _request(row: RequestRow) -> Request:
         document_type_id=row.document_type_id,
         status=RequestStatus(row.status),
         study_year=row.study_year,
-        submitted_at=_utc(row.submitted_at),
-        expected_expiry_at=_utc(row.expected_expiry_at),
+        submitted_at=as_utc(row.submitted_at),
+        expected_expiry_at=as_utc(row.expected_expiry_at),
     )
 
 
@@ -152,7 +152,7 @@ class RequestRepository:
             StatusChange(
                 old_status=RequestStatus(row.old_status) if row.old_status else None,
                 new_status=RequestStatus(row.new_status),
-                changed_at=_utc(row.changed_at),
+                changed_at=as_utc(row.changed_at),
                 author_id=row.author_id,
                 author_role=Role(role) if role else None,
             )

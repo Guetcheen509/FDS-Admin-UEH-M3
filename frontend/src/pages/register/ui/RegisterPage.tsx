@@ -110,7 +110,8 @@ function RegisterForm({ onCreated }: { onCreated: (account: Account) => void }) 
         {mutation.isPending ? 'Création…' : 'Créer mon compte'}
       </button>
       <p className="text-center text-muted">
-        <Link to="/" className="text-primary underline-offset-2 hover:underline">Retour à l'accueil</Link>
+        Déjà un compte ?{' '}
+        <Link to="/connexion" className="font-semibold text-primary underline-offset-2 hover:underline">Se connecter</Link>
       </p>
     </form>
   )
@@ -125,8 +126,8 @@ function Created({ account }: { account: Account }) {
       <p className="text-muted">
         Identifiant de connexion : <strong className="text-ink">{account.email}</strong>
       </p>
-      <Link to="/" className="inline-block rounded-lg bg-primary px-6 py-3 font-semibold text-white hover:bg-primary-dark">
-        Continuer
+      <Link to="/connexion" className="inline-block rounded-lg bg-primary px-6 py-3 font-semibold text-white hover:bg-primary-dark">
+        Se connecter
       </Link>
     </div>
   )

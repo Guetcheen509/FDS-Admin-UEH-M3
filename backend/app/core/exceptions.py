@@ -104,3 +104,25 @@ class EmailAlreadyUsedError(ConflictError):
 class StudentNumberAlreadyUsedError(ConflictError):
     message = "Ce matricule est déjà utilisé par un compte."
 
+
+class AuthenticationError(AppError):
+    """Pas de session valide : traduite en 401."""
+
+    message = "Connectez-vous pour continuer."
+
+
+class InvalidCredentialsError(AuthenticationError):
+    # Même message pour un e-mail inconnu et un mauvais mot de passe (epic-002 Q5).
+    message = "Adresse e-mail ou mot de passe incorrect."
+
+
+class AccountLockedError(AppError):
+    """Trop d'échecs : traduite en 423 avec le temps restant."""
+
+    def __init__(self, minutes_left: int) -> None:
+        self.message = (
+            "Trop de tentatives : ce compte est bloqué pour 15 minutes. "
+            f"Réessayez dans {minutes_left} minute{'s' if minutes_left > 1 else ''}."
+        )
+        super().__init__(self.message)
+

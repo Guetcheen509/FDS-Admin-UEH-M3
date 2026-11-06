@@ -1,5 +1,6 @@
 import { config } from '../config'
 import { joinUrl } from '../lib'
+import { clearToken, getToken } from './token'
 
 /** Erreur renvoyée par l'API ; `message` est lisible par l'utilisateur. */
 export class ApiError extends Error {
@@ -15,6 +16,8 @@ const GENERIC_MESSAGE = "Le service n'a pas pu traiter la demande. Réessayez da
 
 /** L'API renvoie `{ detail: "message en français" }` pour ses refus métier. */
 async function readError(response: Response): Promise<ApiError> {
+  // Session absente ou expirée : le jeton ne sert plus à rien.
+  if (response.status === 401) clearToken()
   try {
     const body: unknown = await response.json()
     const detail = (body as { detail?: unknown }).detail
@@ -28,9 +31,16 @@ function url(path: string): string {
   return joinUrl(config.apiUrl, joinUrl('/api/v1', path))
 }
 
+/** En-tête d'authentification, si une session est ouverte (ADR-012). */
+function authHeaders(): Record<string, string> {
+  const token = getToken()
+  return token ? { Authorization: `Bearer ${token}` } : {}
+}
+
 /** Client HTTP mince : toute requête vers l'API passe par ici. */
 export async function apiGet<T>(path: string, fetchImpl: typeof fetch = fetch): Promise<T> {
-  const response = await fetchImpl(url(path))
+  const headers = authHeaders()
+  const response = await (Object.keys(headers).length ? fetchImpl(url(path), { headers }) : fetchImpl(url(path)))
   if (!response.ok) throw await readError(response)
   return (await response.json()) as T
 }
@@ -38,7 +48,7 @@ export async function apiGet<T>(path: string, fetchImpl: typeof fetch = fetch): 
 async function sendJson<T>(method: string, path: string, body: unknown, fetchImpl: typeof fetch): Promise<T> {
   const response = await fetchImpl(url(path), {
     method,
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...authHeaders() },
     body: JSON.stringify(body),
   })
   if (!response.ok) throw await readError(response)

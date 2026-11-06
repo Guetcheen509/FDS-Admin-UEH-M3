@@ -10,6 +10,7 @@ import base64
 import hashlib
 
 import bcrypt
+import jwt
 
 
 def _prehash(password: str) -> bytes:
@@ -27,3 +28,27 @@ def verify_password(password: str, password_hash: str | None) -> bool:
         return bcrypt.checkpw(_prehash(password), password_hash.encode("ascii"))
     except ValueError:
         return False
+
+
+# --- Jetons de connexion (US-007, SOLUTION_DESIGN.md §7, ADR-009) ---
+
+JWT_ALGORITHM = "HS256"
+
+
+def create_access_token(user_id: int, role: str, issued_at, lifetime, secret: str) -> str:
+    """Jeton signé qui ne porte que l'identifiant, le rôle et les dates."""
+    payload = {
+        "sub": str(user_id),
+        "role": role,
+        "iat": int(issued_at.timestamp()),
+        "exp": int((issued_at + lifetime).timestamp()),
+    }
+    return jwt.encode(payload, secret, algorithm=JWT_ALGORITHM)
+
+
+def read_access_token(token: str, secret: str) -> dict | None:
+    """Le contenu d'un jeton valide, ou None s'il est absent, falsifié ou expiré."""
+    try:
+        return jwt.decode(token, secret, algorithms=[JWT_ALGORITHM], options={"require": ["sub", "exp", "iat"]})
+    except jwt.PyJWTError:
+        return None

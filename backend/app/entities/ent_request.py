@@ -80,3 +80,14 @@ class StatusChange:
     changed_at: datetime
     author_id: int | None
     author_role: Role | None
+
+
+@dataclass(frozen=True)
+class Credentials:
+    """Un compte avec ce qu'il faut pour vérifier une connexion. Ne quitte jamais la BLL."""
+
+    user: User
+    password_hash: str | None
+    failed_login_count: int
+    locked_until: datetime | None
+

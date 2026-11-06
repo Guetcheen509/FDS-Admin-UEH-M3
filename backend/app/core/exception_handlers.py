@@ -1,7 +1,14 @@
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
-from app.core.exceptions import ConflictError, InvalidRequestError, RequestNotFoundError, TransitionNotAllowedError
+from app.core.exceptions import (
+    AccountLockedError,
+    AuthenticationError,
+    ConflictError,
+    InvalidRequestError,
+    RequestNotFoundError,
+    TransitionNotAllowedError,
+)
 
 
 def register_exception_handlers(app: FastAPI) -> None:
@@ -23,4 +30,12 @@ def register_exception_handlers(app: FastAPI) -> None:
     @app.exception_handler(ConflictError)
     async def handle_conflict(request: Request, exc: ConflictError) -> JSONResponse:
         return JSONResponse(status_code=409, content={"detail": exc.message})
+
+    @app.exception_handler(AuthenticationError)
+    async def handle_authentication(request: Request, exc: AuthenticationError) -> JSONResponse:
+        return JSONResponse(status_code=401, content={"detail": exc.message}, headers={"WWW-Authenticate": "Bearer"})
+
+    @app.exception_handler(AccountLockedError)
+    async def handle_locked(request: Request, exc: AccountLockedError) -> JSONResponse:
+        return JSONResponse(status_code=423, content={"detail": exc.message})
 
