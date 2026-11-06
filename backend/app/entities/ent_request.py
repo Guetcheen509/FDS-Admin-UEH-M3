@@ -91,3 +91,14 @@ class Credentials:
     failed_login_count: int
     locked_until: datetime | None
 
+
+@dataclass(frozen=True)
+class NewUser:
+    """Un compte du personnel à créer (US-008), mot de passe déjà haché."""
+
+    first_name: str
+    last_name: str
+    email: str
+    role: Role
+    password_hash: str
+

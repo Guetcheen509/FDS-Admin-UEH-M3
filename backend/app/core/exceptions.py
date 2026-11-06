@@ -126,3 +126,14 @@ class AccountLockedError(AppError):
         )
         super().__init__(self.message)
 
+
+# --- Comptes du personnel (US-008) ---
+
+
+class InvalidStaffRoleError(InvalidAccountError):
+    message = "Le rôle d'un compte du personnel est « agent » ou « responsable »."
+
+
+class StaffAccountNotFoundError(InvalidAccountError):
+    message = "Aucun compte d'agent ou de responsable n'a cette adresse e-mail."
+

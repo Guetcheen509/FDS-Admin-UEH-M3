@@ -10,7 +10,7 @@ from app.core.exceptions import DuplicateKeyError
 from app.dal.dal_requests import as_utc, to_user
 from app.dal.dal_tables import UserRow
 from app.entities.ent_reference import Role
-from app.entities.ent_request import Credentials, NewStudent, User
+from app.entities.ent_request import Credentials, NewStudent, NewUser, User
 
 
 class UserRepository:
@@ -74,4 +74,37 @@ class UserRepository:
             row.failed_login_count = 0
             row.locked_until = None
             self._session.commit()
+
+    # --- Comptes du personnel (US-008) ---
+
+    def add_user(self, new: NewUser) -> User:
+        row = UserRow(
+            first_name=new.first_name,
+            last_name=new.last_name,
+            email=new.email,
+            student_number=None,
+            password_hash=new.password_hash,
+            role=new.role.value,
+            created_at=datetime.now(UTC),
+            failed_login_count=0,
+        )
+        self._session.add(row)
+        try:
+            self._session.commit()
+        except IntegrityError as error:
+            self._session.rollback()
+            raise DuplicateKeyError(new.email) from error
+        return to_user(row)
+
+    def get_user_by_email(self, email: str) -> User | None:
+        row = self._session.scalar(select(UserRow).where(func.lower(UserRow.email) == email.lower()))
+        return to_user(row) if row else None
+
+    def set_password(self, user_id: int, password_hash: str) -> None:
+        """Nouveau mot de passe ; le compte est aussi débloqué."""
+        row = self._session.get(UserRow, user_id)
+        row.password_hash = password_hash
+        row.failed_login_count = 0
+        row.locked_until = None
+        self._session.commit()
 

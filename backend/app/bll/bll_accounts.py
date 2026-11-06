@@ -7,6 +7,8 @@ from email_validator import EmailNotValidError, validate_email
 from app.core.exceptions import (
     DuplicateKeyError,
     EmailAlreadyUsedError,
+    InvalidStaffRoleError,
+    StaffAccountNotFoundError,
     InvalidEmailError,
     InvalidStudentNumberError,
     MissingNameError,
@@ -15,7 +17,8 @@ from app.core.exceptions import (
 )
 from app.core.security import hash_password
 from app.dal.dal_users import UserRepository
-from app.entities.ent_request import NewStudent, User
+from app.entities.ent_reference import Role
+from app.entities.ent_request import NewStudent, NewUser, User
 
 MIN_PASSWORD_LENGTH = 8
 MAX_NAME_LENGTH = 100
@@ -78,3 +81,45 @@ def register_student(
         return repo.add_student(new)
     except DuplicateKeyError as error:  # inscription simultanée avec la même adresse
         raise EmailAlreadyUsedError() from error
+
+
+# --- Comptes du personnel, par l'administrateur du système (US-008, PRD §9) ---
+
+STAFF_ROLES = (Role.AGENT, Role.RESPONSABLE)
+
+
+def parse_staff_role(value: str) -> Role:
+    try:
+        role = Role(value.strip().lower())
+    except ValueError as error:
+        raise InvalidStaffRoleError(value) from error
+    if role not in STAFF_ROLES:
+        raise InvalidStaffRoleError(value)
+    return role
+
+
+def create_staff(repo: UserRepository, role: str, first_name: str, last_name: str, email: str, password: str) -> User:
+    """Crée un compte d'agent ou de responsable. Jamais exposé par l'API."""
+    staff_role = parse_staff_role(role)
+    first = normalize_name(first_name)
+    last = normalize_name(last_name)
+    clean_email = normalize_email(email)
+    check_password(password)
+    if repo.email_exists(clean_email):
+        raise EmailAlreadyUsedError()
+    new = NewUser(first_name=first, last_name=last, email=clean_email, role=staff_role, password_hash=hash_password(password))
+    try:
+        return repo.add_user(new)
+    except DuplicateKeyError as error:
+        raise EmailAlreadyUsedError() from error
+
+
+def set_staff_password(repo: UserRepository, email: str, password: str) -> User:
+    """Change le mot de passe d'un agent ou d'un responsable, et débloque le compte."""
+    user = repo.get_user_by_email(normalize_email(email))
+    if user is None or user.role not in STAFF_ROLES:
+        raise StaffAccountNotFoundError(email)
+    check_password(password)
+    repo.set_password(user.id, hash_password(password))
+    return user
+
