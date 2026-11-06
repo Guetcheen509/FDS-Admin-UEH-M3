@@ -1,6 +1,6 @@
 ---
-created: 2026-11-06T02:05:00Z
-updated: 2026-11-06T01:59:32Z
+created: 2026-11-06T01:59:00Z
+updated: 2026-11-06T01:59:51Z
 ---
 
 # Clôture de l'Epic 001 — epic-001-socle-et-squelette
