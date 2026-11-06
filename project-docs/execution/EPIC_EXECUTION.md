@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-06T18:55:58Z
+updated: 2026-11-06T19:00:06Z
 ---
 
 # EPIC_EXECUTION.md — FDS_ADMIN-UEH
@@ -55,6 +55,22 @@ Chacun se connecte avec son vrai compte et ne voit que ce que son rôle permet :
 | US-008 | Comptes du personnel par l'administrateur du système | 🔵 En revue (en production) | [US-008.md](epic-002-comptes-et-acces/US-008.md) |
 | US-009 | Contrôle d'accès sur toutes les routes | 🔵 En revue (en production) | [US-009.md](epic-002-comptes-et-acces/US-009.md) |
 | US-010 | Mot de passe oublié | 🔵 En revue (en production) — **à faire : clé Brevo dans Render** (e-mail pas encore envoyé) | [US-010.md](epic-002-comptes-et-acces/US-010.md) |
+
+---
+
+## Epic 3 — epic-003-demandes-et-traitement
+
+**Workstream :** WS-02 Dépôt des demandes, WS-03 Traitement et cycle de vie, WS-04 Notifications
+**Statut :** 🟡 En cours — ouvert le 2026-11-06 ; affinage en attente de validation
+**Milestone GitHub :** `epic-003-demandes-et-traitement` (n° 3)
+
+Une demande réelle va de la soumission à la remise, avec tous ses cas d'erreur : carte d'étudiant et pièces jointes, modification et annulation tant qu'elle est Soumise, rejet avec motif obligatoire, suppression des pièces à tout statut final (ADR-010), e-mail à chaque changement de statut. Spécifications : `ws-func-02`, `ws-func-03`, `ws-func-04` et leurs pendants techniques, écrites à la clôture.
+
+**Affinage, règles, questions ouvertes et répartition** : [`epic-003-refinement.md`](epic-003-demandes-et-traitement/epic-003-refinement.md).
+
+| User story | Titre | Statut | Spec |
+|---|---|---|---|
+| *(aucune créée — lot proposé dans l'affinage, en attente de validation)* | | | |
 
 ---
 
