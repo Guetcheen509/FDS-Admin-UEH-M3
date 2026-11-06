@@ -1,6 +1,6 @@
 ---
 created: 2026-11-06T18:58:00Z
-updated: 2026-11-06T19:03:45Z
+updated: 2026-11-06T19:11:16Z
 ---
 
 # Affinage de l'Epic 003 — epic-003-demandes-et-traitement
@@ -57,13 +57,21 @@ Plus la règle **ADR-010** : à tout statut final (Remise, Rejetée, Annulée, E
 |---|---|---|---|---|
 | **US-011** | Carte d'étudiant et pièces jointes | Table `attachments`, dépôt multipart (carte obligatoire, PDF/JPG/PNG ≤ 4 Mo), consultation par l'agent et l'étudiant propriétaire, formulaire de la maquette A.2 | — | **Capitaine** (+ agent IA) |
 | **US-012** | Rejet avec motif obligatoire | Colonne `rejection_reason`, transition vers Rejetée depuis Q2, motif dans l'historique et sur « Mes demandes », champ et bouton de la maquette A.4 | — | **EdiasP** |
-| **US-013** | Modifier et annuler sa demande | Tant que Soumise : modifier (Q3) et annuler (Annulée) ; 409 ensuite ; boutons sur « Mes demandes » | US-011 (pour remplacer les pièces) | **Capitaine** (+ agent IA) |
-| **US-014** | Suppression des pièces à tout statut final | ADR-010 : à Remise, Rejetée, Annulée, les fichiers sont effacés dans la même opération, la trace « supprimée le … » reste | US-011, US-012 | **Capitaine** (+ agent IA) |
+| **US-013** | Modifier et annuler sa demande | Tant que Soumise : modifier (Q3) et annuler (Annulée) ; 409 ensuite ; boutons sur « Mes demandes » | US-011 (pour remplacer les pièces) | **EdiasP** |
+| **US-014** | Suppression des pièces à tout statut final | ADR-010 : à Remise, Rejetée, Annulée, les fichiers sont effacés dans la même opération, la trace « supprimée le … » reste | US-011, US-012 | **wiycleph00** |
 | **US-015** | E-mail à chaque changement de statut | Accusé de réception à la soumission et e-mail à chaque transition (Q5), en arrière-plan, contenu sans données sensibles | — | **wiycleph00** |
 
-**Pourquoi cette répartition.** US-012 et US-015 sont **autonomes** (elles ne touchent pas aux fichiers) et de taille raisonnable pour une première story : elles donnent à chaque coéquipier une contribution visible dans l'historique git et des questions auxquelles il saura répondre en soutenance (`exploration/consignes-prof/` Partie 7). US-011, US-013 et US-014 se suivent sur les mêmes fichiers : un seul porteur évite les conflits.
+**Répartition révisée et validée par le capitaine (2026-11-06).** Une story chacun ne faisait qu'environ 5 % du code du projet : trop peu pour une contribution individuelle visible (consignes, Partie 7). Chaque coéquipier porte donc **deux stories liées**, une **relecture** et une **part de documentation** :
 
-**Ordre de construction** : US-011 et US-012 et US-015 en parallèle → US-013 → US-014.
+| | EdiasP | wiycleph00 | Capitaine (+ agent IA) |
+|---|---|---|---|
+| Stories | US-012, US-013 | US-015, US-014 | US-011, coordination |
+| Relectures | stories de l'epic-001 | stories de l'epic-002 | PR des coéquipiers |
+| Documentation | rapport « ce que les revues ont révélé » + `learnings/04-…` | rapport « prévu vs réalisé » + `learnings/05-…` | le reste du rapport |
+
+**Règle de construction en parallèle (décidée par le capitaine le 2026-11-06).** Pour ne pas dépendre de l'avancement des coéquipiers à la veille du dépôt, le capitaine et l'agent IA construisent **aussi** US-012 à US-015, sur des branches `us-NNN-…-capitaine` ouvertes en **PR brouillon**, jamais fusionnées avant l'**heure limite : 21 h, heure d'Haïti, le 6 novembre** (02 h UTC le 7). Avant cette heure, la PR du coéquipier est prioritaire si elle est verte et correcte (relue par le capitaine) ; la version de secours est alors fermée sans être fusionnée. Après cette heure, la version de secours est fusionnée et la PR du coéquipier fermée avec un commentaire. **Le tableau des contributions du rapport dit qui a écrit la version retenue** ; une tentative non retenue y figure comme telle.
+
+**Ordre de construction** : US-011, US-012 et US-015 en parallèle → US-013 et US-014 (qui s'appuient sur US-011).
 
 **Comment un coéquipier construit sa story** : cloner le dépôt, `git config core.hooksPath .githooks`, suivre le `README.md` (démarrage local) ; branche `us-NNN-<slug>` ; lire `AGENTS.md`, puis sa `US-NNN.md` ; respecter les contrôles (`pytest`, `npx steiger ./src`) ; ouvrir une PR qui cite `Refs #N` ; le capitaine relit et fusionne.
 
