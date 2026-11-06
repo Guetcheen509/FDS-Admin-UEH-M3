@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-06T23:07:10Z
+updated: 2026-11-06T23:15:19Z
 ---
 
 # EPIC_EXECUTION.md — FDS_ADMIN-UEH
@@ -76,6 +76,28 @@ Une demande réelle va de la soumission à la remise, avec tous ses cas d'erreur
 | US-013 | Modifier et annuler sa demande | 🔵 Fusionnée, en attente de relecture (PR #41, version du capitaine) — porteur : EdiasP | [US-013.md](epic-003-demandes-et-traitement/US-013.md) |
 | US-014 | Suppression des pièces à tout statut final | 🔵 Fusionnée, en attente de relecture (PR #41, version du capitaine) — porteur : wiycleph00 | [US-014.md](epic-003-demandes-et-traitement/US-014.md) |
 | US-015 | E-mail à chaque changement de statut | 🔵 Fusionnée, en attente de relecture (PR #41, version du capitaine) — porteur : wiycleph00 | [US-015.md](epic-003-demandes-et-traitement/US-015.md) |
+
+---
+
+## Epic 4 — epic-004-pilotage-et-delais
+
+**Workstream :** WS-05 Pilotage (principal), WS-03 Traitement et cycle de vie, WS-04 Notifications
+**Statut :** 🟡 En cours — ouvert le 2026-11-06 ; affinage, décisions et répartition validés
+**Ordre de construction** : US-016, US-017, US-018 et US-019 en parallèle → US-020 → US-021.
+**Milestone GitHub :** `epic-004-pilotage-et-delais` (n° 4)
+
+Le service se pilote et les délais se tiennent : gestion des types de documents et de leurs délais, expiration automatique (ADR-007), filtres et recherche, document final, tableau de bord, e-mails enrichis. Spécifications : `ws-func-05` / `ws-tech-05` à écrire à la clôture ; mises à jour de `ws-func-03`, `ws-func-04` et de leurs pendants techniques.
+
+**Affinage, règles, questions ouvertes et répartition** : [`epic-004-refinement.md`](epic-004-pilotage-et-delais/epic-004-refinement.md).
+
+| User story | Titre | Statut | Spec |
+|---|---|---|---|
+| US-016 | Gérer les types de documents | 🔲 À faire — porteur : EdiasP | [US-016.md](epic-004-pilotage-et-delais/US-016.md) |
+| US-017 | Expiration automatique | 🔲 À faire — porteur : wiycleph00 | [US-017.md](epic-004-pilotage-et-delais/US-017.md) |
+| US-018 | Filtres et recherche | 🔲 À faire — porteur : EdiasP | [US-018.md](epic-004-pilotage-et-delais/US-018.md) |
+| US-019 | Document final : dépôt et téléchargement | 🔲 À faire — porteur : Guetcheen509 | [US-019.md](epic-004-pilotage-et-delais/US-019.md) |
+| US-020 | Tableau de bord | 🔲 À faire — porteur : Guetcheen509 | [US-020.md](epic-004-pilotage-et-delais/US-020.md) |
+| US-021 | E-mails enrichis | 🔲 À faire — porteur : wiycleph00 | [US-021.md](epic-004-pilotage-et-delais/US-021.md) |
 
 ---
 

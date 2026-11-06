@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-06T23:07:10Z
+updated: 2026-11-06T23:12:51Z
 ---
 
 # PLAN.md — FDS_ADMIN-UEH
@@ -28,7 +28,7 @@ updated: 2026-11-06T23:07:10Z
 | 1 | `epic-001-socle-et-squelette` | Dépôt structuré, contrôles d'architecture, CI, **premier déploiement** et squelette ambulant de bout en bout | WS-00, tranche de WS-02 et WS-03 | Must | — | 🟡 Livré et en production — clôture en attente des relectures (`epic-001-closeout.md`) |
 | 2 | `epic-002-comptes-et-acces` | Vrais comptes et vrais rôles | WS-01 | Must | epic-001 | 🟡 Livré et en production — clôture en attente des relectures (`epic-002-closeout.md`) |
 | 3 | `epic-003-demandes-et-traitement` | Le cœur métier complet : déposer, traiter, rejeter, remettre, être notifié | WS-02, WS-03, WS-04 | Must | epic-002 | 🟡 Livré le 2026-11-06 — clôture en attente des relectures |
-| 4 | `epic-004-pilotage-et-delais` | Le pilotage du service et les délais | WS-05, WS-03, WS-04 | Should | epic-003 | ⏳ Pas démarré |
+| 4 | `epic-004-pilotage-et-delais` | Le pilotage du service et les délais | WS-05, WS-03, WS-04 | Should | epic-003 | 🟡 En cours — ouvert le 2026-11-06, affinage en attente de validation |
 | 5 | `epic-005-complements` | Les compléments | WS-05, WS-06, WS-03 | Could | epic-003 | ⏳ Pas démarré |
 
 **Pourquoi cet ordre.** Must, puis Should, puis Could : c'est le contrat de périmètre du cours. L'epic-001 vient en premier parce qu'il **déploie tôt** — une application presque vide mais en ligne retire le plus gros risque du projet (NFR § Risques) — et qu'il prouve que la chaîne navigateur → API → base fonctionne avant d'y mettre les règles métier. L'epic-002 précède l'epic-003 parce qu'une demande appartient à un étudiant identifié.
@@ -92,7 +92,7 @@ Les Jobs to Be Done sont dans `PRD.md` §4. Le job de l'**étudiant** (soumettre
 - Tableau de bord (agent et responsable), filtres et recherche.
 - Gestion des types de documents et de leur délai par le responsable.
 - Expiration automatique (à la lecture + tâche quotidienne GitHub Actions).
-- Dépôt du document final par l'agent, téléchargement par l'étudiant (qui passe la demande en Remise).
+- Dépôt du document final par l'agent, téléchargement par l'étudiant ; l'agent enregistre toujours la Remise lui-même (`PRD.md` capacité 10 ; epic-004-refinement Q5).
 - E-mails enrichis.
 
 ### epic-005-complements — Could
@@ -115,7 +115,9 @@ Les documents fondateurs sont terminés (PRD, NFR, SOLUTION_DESIGN, PLAN, GLOSSA
 
 **L'epic-003 est livré (2026-11-06)** ; sa clôture attend aussi les relectures (`project-docs/execution/epic-003-demandes-et-traitement/epic-003-closeout.md`).
 
-**Prochaine action** : ouvrir l'epic-004 (`epic-004-pilotage-et-delais`, Should) et en affiner le lot de stories, pendant que les relectures des epics 001 à 003 avancent.
+**L'epic-004 est ouvert (2026-11-06)**, avant la fermeture des epics 001 à 003 (même exception). Son affinage est dans `project-docs/execution/epic-004-pilotage-et-delais/epic-004-refinement.md`.
+
+**Prochaine action** : créer les user stories US-016 à US-021 de l'epic-004 (affinage validé le 2026-11-06), puis les construire dans l'ordre de l'affinage.
 
 Au-delà de ce point, le statut courant vit dans `project-docs/execution/EPIC_EXECUTION.md` : cette section ne nomme que la prochaine action.
 
