@@ -1,6 +1,6 @@
 ---
 created: 2026-11-05T11:20:05Z
-updated: 2026-11-06T01:12:25Z
+updated: 2026-11-06T13:04:16Z
 ---
 
 # FDS_ADMIN-UEH — M3 FDS Admin (Neural Squad)
@@ -78,6 +78,20 @@ Frontend sur Vercel · API sur Render · PostgreSQL sur Neon — déploiement co
 | API (Render) | https://fds-admin-api.onrender.com — santé : `/api/v1/health` |
 
 L'API gratuite s'endort après 15 minutes sans visite : le premier chargement peut prendre jusqu'à une minute. **Avant une démonstration, ouvrir `/api/v1/health` pour la réveiller.**
+
+## Administrateur du système : comptes du personnel
+
+Aucun écran de l'application ne crée un compte d'agent ou de responsable (`project-docs/PRD.md` §9). L'administrateur du système le fait avec un script, depuis `backend/` :
+
+```bash
+.venv/Scripts/python -m tools.manage_staff create --role agent --first-name Marie --last-name Pierre --email marie@exemple.com
+.venv/Scripts/python -m tools.manage_staff create --role responsable --first-name Paul --last-name Jean --email paul@exemple.com
+.venv/Scripts/python -m tools.manage_staff set-password --email marie@exemple.com
+```
+
+- Le mot de passe est **demandé au clavier, deux fois, sans s'afficher** ; il n'est jamais passé en argument.
+- `set-password` sert au départ d'un agent : l'ancien mot de passe ne marche plus, et le compte est débloqué s'il l'était.
+- **En production**, le script agit sur la base désignée par `DATABASE_URL` : mettre la chaîne Neon de **production** dans `backend/.env` le temps de l'opération, puis remettre celle de développement. Ne jamais commiter `.env`.
 
 ## Méthode de travail
 

@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-06T12:55:14Z
+updated: 2026-11-06T13:04:16Z
 ---
 
 # EPIC_EXECUTION.md — FDS_ADMIN-UEH
@@ -51,7 +51,8 @@ Chacun se connecte avec son vrai compte et ne voit que ce que son rôle permet :
 | User story | Titre | Statut | Spec |
 |---|---|---|---|
 | US-006 | Inscription d'un étudiant | 🔵 En revue (en production) | [US-006.md](epic-002-comptes-et-acces/US-006.md) |
-| US-007 | Connexion, déconnexion et blocage | 🔵 En revue | [US-007.md](epic-002-comptes-et-acces/US-007.md) |
+| US-007 | Connexion, déconnexion et blocage | 🔵 En revue (en production) | [US-007.md](epic-002-comptes-et-acces/US-007.md) |
+| US-008 | Comptes du personnel par l'administrateur du système | 🔵 En revue | [US-008.md](epic-002-comptes-et-acces/US-008.md) |
 
 ---
 
