@@ -39,6 +39,10 @@ STUDY_YEARS: tuple[str, ...] = (
 
 DEFAULT_DELAY_DAYS = 8
 
+# Types de documents gérés par le responsable (US-016).
+DOCUMENT_TYPE_LABEL_MIN, DOCUMENT_TYPE_LABEL_MAX = 2, 100
+DELAY_DAYS_MIN, DELAY_DAYS_MAX = 1, 365
+
 
 class AttachmentKind(StrEnum):
     """Nature d'un fichier joint (SOLUTION_DESIGN.md §6, entité Piece)."""

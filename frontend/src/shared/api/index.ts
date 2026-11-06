@@ -3,6 +3,8 @@ export { forgotPassword, getMe, login, logout, registerStudent, resetPassword, t
 export type { Account, LoginResult, RegisterInput } from './auth'
 export { getToken } from './token'
 export { getApiHealth, toApiHealth } from './health'
+export { createDocumentType, getAdminDocumentTypes, toAdminDocumentType, updateDocumentType } from './documentTypes'
+export type { AdminDocumentType, DocumentTypeChanges, DocumentTypeInput } from './documentTypes'
 export type { ApiHealth } from './health'
 export {
   cancelRequest,
@@ -20,6 +22,7 @@ export {
   toRequestDetail,
   toRequestSummary,
   toSubmittedRequest,
+  uploadFinalDocument,
 } from './requests'
 export type {
   Attachment,

@@ -57,6 +57,7 @@ type RequestSummaryDto = {
   can_reject?: boolean
   rejection_reason?: string | null
   can_edit?: boolean
+  can_upload_final?: boolean
 }
 type StatusChangeDto = { old_status: string | null; new_status: string; changed_at: string; author_role: string }
 type AttachmentDto = { id: number; kind: string; filename: string; content_type: string; size: number; uploaded_at: string; deleted_at: string | null }
@@ -77,6 +78,8 @@ export type RequestSummary = {
   rejectionReason: string | null
   /** L'étudiant peut-il encore modifier ou annuler (US-013) ? Décidé par la BLL. */
   canEdit: boolean
+  /** L'agent peut-il déposer le document final (US-019) ? Décidé par la BLL. */
+  canUploadFinal: boolean
 }
 export type StatusChange = { oldStatus: string | null; newStatus: string; changedAt: Date; authorRole: string }
 export type Attachment = { id: number; kind: string; filename: string; size: number; deletedAt: Date | null }
@@ -95,6 +98,7 @@ export function toRequestSummary(dto: RequestSummaryDto): RequestSummary {
     canReject: dto.can_reject ?? false,
     rejectionReason: dto.rejection_reason ?? null,
     canEdit: dto.can_edit ?? false,
+    canUploadFinal: dto.can_upload_final ?? false,
   }
 }
 
@@ -158,4 +162,11 @@ export async function modifyRequest(id: number, input: ModifyRequestInput, fetch
 
 export async function cancelRequest(id: number, fetchImpl: typeof fetch = fetch): Promise<RequestDetail> {
   return toRequestDetail(await apiPost<RequestDetailDto>(`/requests/${id}/cancel`, {}, fetchImpl))
+}
+
+/** Dépôt du document final par l'agent, demande Prête (US-019). */
+export async function uploadFinalDocument(id: number, file: File, fetchImpl: typeof fetch = fetch): Promise<RequestDetail> {
+  const form = new FormData()
+  form.append('file', file)
+  return toRequestDetail(await apiPostForm<RequestDetailDto>(`/requests/${id}/final-document`, form, fetchImpl))
 }

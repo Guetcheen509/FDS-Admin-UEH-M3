@@ -1,5 +1,6 @@
 import { createBrowserRouter } from 'react-router-dom'
 import { AgentQueuePage } from '../pages/agent-queue'
+import { DocumentTypesPage } from '../pages/document-types'
 import { HomePage } from '../pages/home'
 import { LoginPage } from '../pages/login'
 import { MyRequestsPage } from '../pages/my-requests'
@@ -11,6 +12,7 @@ import { RequireRole } from './RequireRole'
 
 const STUDENT = ['etudiant']
 const STAFF = ['agent', 'responsable']
+const RESPONSABLE = ['responsable']
 
 export const router = createBrowserRouter([
   { path: '/', element: <HomePage /> },
@@ -39,6 +41,14 @@ export const router = createBrowserRouter([
     element: (
       <RequireRole roles={STAFF}>
         <AgentQueuePage />
+      </RequireRole>
+    ),
+  },
+  {
+    path: '/types-de-documents',
+    element: (
+      <RequireRole roles={RESPONSABLE}>
+        <DocumentTypesPage />
       </RequireRole>
     ),
   },

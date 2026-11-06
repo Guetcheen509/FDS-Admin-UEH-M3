@@ -57,6 +57,16 @@ def clean_requests():
         connection.execute(text("DELETE FROM requests"))
         # Tous les comptes : depuis US-009, la migration n'en crée plus aucun.
         connection.execute(text("DELETE FROM users"))
+        # Types de documents (US-016) : on retire ceux d'un test et on remet ceux de la migration.
+        connection.execute(text("DELETE FROM document_types WHERE id > 3"))
+        connection.execute(
+            text(
+                "UPDATE document_types SET delay_days = 8, active = :yes, requires_study_year = (id = 1), "
+                "label = CASE id WHEN 1 THEN 'Relevé de notes' WHEN 2 THEN 'Attestation' "
+                "ELSE 'Certificat MPC-II' END"
+            ),
+            {"yes": True},
+        )
 
 
 # --- Comptes réels pour les tests (US-009 : plus d'utilisateurs émulés) ---
