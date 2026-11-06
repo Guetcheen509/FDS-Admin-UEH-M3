@@ -32,6 +32,11 @@ class UserRow(Base):
     password_hash: Mapped[str | None] = mapped_column(String(255))
     role: Mapped[str] = mapped_column(String(20))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    # Sécurité des comptes (migration 0003, epic-002).
+    failed_login_count: Mapped[int] = mapped_column(Integer, default=0)
+    locked_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    reset_token_hash: Mapped[str | None] = mapped_column(String(128))
+    reset_token_expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class DocumentTypeRow(Base):

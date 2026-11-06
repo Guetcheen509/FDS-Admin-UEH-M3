@@ -66,3 +66,41 @@ class TransitionNotAllowedError(AppError):
 
 class DemoAgentMissingError(AppError):
     """L'agent émulé du squelette n'est pas en base : migration 0002 non appliquée."""
+
+
+# --- Comptes (epic-002) ---
+
+
+class InvalidAccountError(InvalidRequestError):
+    message = "Les informations du compte ne sont pas valides."
+
+
+class MissingNameError(InvalidAccountError):
+    message = "Indiquez votre prénom et votre nom."
+
+
+class InvalidEmailError(InvalidAccountError):
+    message = "Cette adresse e-mail n'est pas valide."
+
+
+class InvalidStudentNumberError(InvalidAccountError):
+    message = "Le matricule doit compter de 3 à 50 caractères : lettres, chiffres ou tirets."
+
+
+class PasswordTooShortError(InvalidAccountError):
+    message = "Le mot de passe doit compter au moins 8 caractères."
+
+
+class ConflictError(AppError):
+    """Une ressource qui existe déjà : traduite en 409."""
+
+    message = "Cette ressource existe déjà."
+
+
+class EmailAlreadyUsedError(ConflictError):
+    message = "Un compte existe déjà avec cette adresse e-mail."
+
+
+class StudentNumberAlreadyUsedError(ConflictError):
+    message = "Ce matricule est déjà utilisé par un compte."
+

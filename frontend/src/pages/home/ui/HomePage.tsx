@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+import { Link } from 'react-router-dom'
 import { getApiHealth } from '../../../shared/api'
 import { demoStudent, studentNavigation } from '../../../shared/config'
 import { AppShell, Card } from '../../../shared/ui'
@@ -19,6 +20,12 @@ export function HomePage() {
           <p className="mt-2 text-muted">
             Déposez vos demandes à la Faculté des Sciences et suivez leur avancement sans vous déplacer.
           </p>
+          <Link
+            to="/inscription"
+            className="mt-4 inline-block rounded-lg bg-primary px-5 py-3 font-semibold text-white hover:bg-primary-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          >
+            Créer un compte étudiant
+          </Link>
         </Card>
 
         <Card>

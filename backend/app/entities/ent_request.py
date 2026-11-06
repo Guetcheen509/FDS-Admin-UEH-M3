@@ -12,6 +12,19 @@ class User:
     first_name: str
     last_name: str
     role: Role
+    email: str = ""
+    student_number: str | None = None
+
+
+@dataclass(frozen=True)
+class NewStudent:
+    """Ce que la BLL demande à la DAL de créer à l'inscription (mot de passe déjà haché)."""
+
+    first_name: str
+    last_name: str
+    email: str
+    student_number: str
+    password_hash: str
 
 
 @dataclass(frozen=True)
