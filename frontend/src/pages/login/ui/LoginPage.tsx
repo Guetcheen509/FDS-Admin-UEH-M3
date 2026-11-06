@@ -57,6 +57,12 @@ export function LoginPage() {
           />
         </div>
 
+        <p className="-mt-3 text-right">
+          <Link to="/mot-de-passe-oublie" className="text-sm font-semibold text-primary underline-offset-2 hover:underline">
+            Mot de passe oublié ?
+          </Link>
+        </p>
+
         {mutation.isError && (
           <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-danger">
             {mutation.error.message}

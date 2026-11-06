@@ -1,6 +1,6 @@
 ---
 created: 2026-11-06T02:16:00Z
-updated: 2026-11-06T03:16:30Z
+updated: 2026-11-06T15:24:57Z
 ---
 
 # Affinage de l'Epic 002 — epic-002-comptes-et-acces
@@ -42,7 +42,7 @@ Capacités du PRD §6 : **1** (créer un compte, se connecter, se déconnecter) 
 | # | Question | Recommandation | Statut |
 |---|---|---|---|
 | Q1 | Où le navigateur garde-t-il le jeton ? | **`localStorage`, envoyé en `Authorization: Bearer`.** Le frontend (Vercel) et l'API (Render) sont sur deux domaines : un cookie `httpOnly` exigerait `SameSite=None`, des réglages CORS avec identifiants et une protection CSRF, pour un gain limité. Le risque (vol du jeton par XSS) est réduit par React, qui échappe le texte, et par la durée de 8 h. À consigner en ADR. | **Décidé (2026-11-06)** |
-| Q2 | Quel compte envoie les e-mails ? | **Un compte Gmail dédié au projet** (par exemple `fds.admin.ueh@gmail.com`), créé par le capitaine, avec la validation en deux étapes et un **mot de passe d'application** collé dans Render (`SMTP_PASSWORD`), jamais dans le dépôt. Si ce compte n'est pas prêt à temps, la story du mot de passe oublié passe en dernier. | **Décidé (2026-11-06)** — le capitaine crée le compte Gmail et son mot de passe d'application |
+| Q2 | Quel compte envoie les e-mails ? | ~~Un compte Gmail dédié au projet~~ | **Décidé autrement par le capitaine (2026-11-06)** : l'adresse **personnelle du capitaine** (`jeanguetcheencharles23@gmail.com`) envoie les e-mails, avec un **mot de passe d'application** Gmail (jamais son mot de passe) collé par lui dans Render (`SMTP_PASSWORD`). Conséquence : son adresse apparaît comme expéditeur des e-mails ; à remplacer par un compte dédié si l'application passe au service réel. |
 | Q3 | Que deviennent les données du squelette en production ? | **Une migration supprime l'étudiant et l'agent émulés, leurs demandes et leur historique.** Ce sont des données de test, jamais de vraies demandes. Suppression définitive : à confirmer. | **Décidé (2026-11-06)** — suppression par migration dans US-009 |
 | Q4 | À quoi ressemblent l'inscription et le mot de passe oublié, sans maquette ? | **Au même gabarit que la connexion (maquette A.1)** : panneau bleu à gauche, formulaire à droite. La connexion reçoit un lien « Créer un compte étudiant » et « Mot de passe oublié ? ». | **Décidé (2026-11-06)** |
 | Q5 | Le blocage après 5 échecs s'applique-t-il par compte ou par adresse IP ? | **Par compte** (`SOLUTION_DESIGN.md` §7). Message identique pour un e-mail inconnu et un mauvais mot de passe, pour ne pas révéler quels comptes existent. | **Décidé (2026-11-06)** |

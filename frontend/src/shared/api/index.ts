@@ -1,5 +1,5 @@
 export { ApiError, apiGet, apiPatch, apiPost } from './http'
-export { getMe, login, logout, registerStudent, toAccount } from './auth'
+export { forgotPassword, getMe, login, logout, registerStudent, resetPassword, toAccount } from './auth'
 export type { Account, LoginResult, RegisterInput } from './auth'
 export { getToken } from './token'
 export { getApiHealth, toApiHealth } from './health'

@@ -137,3 +137,12 @@ class ForbiddenError(AppError):
     """Connecté, mais le rôle ne permet pas cette action : traduite en 403."""
 
     message = "Votre rôle ne permet pas cette action."
+
+
+# --- Mot de passe oublié (US-010) ---
+
+
+class InvalidResetTokenError(AppError):
+    """Lien inconnu, déjà utilisé ou expiré : traduite en 400."""
+
+    message = "Ce lien n'est plus valable. Demandez-en un nouveau."

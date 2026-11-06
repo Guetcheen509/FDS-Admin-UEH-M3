@@ -55,3 +55,15 @@ export function logout(): void {
   clearToken()
 }
 
+// --- Mot de passe oublié (US-010) ---
+
+type MessageDto = { detail: string }
+
+/** Demande un lien de réinitialisation ; la réponse est la même que le compte existe ou non. */
+export async function forgotPassword(email: string, fetchImpl: typeof fetch = fetch): Promise<string> {
+  return (await apiPost<MessageDto>('/auth/forgot-password', { email }, fetchImpl)).detail
+}
+
+export async function resetPassword(token: string, password: string, fetchImpl: typeof fetch = fetch): Promise<string> {
+  return (await apiPost<MessageDto>('/auth/reset-password', { token, password }, fetchImpl)).detail
+}

@@ -20,6 +20,14 @@ class Settings(BaseSettings):
     jwt_secret: str
     jwt_lifetime_hours: int = 8
 
+    # E-mails (ADR-006). Sans SMTP_PASSWORD, rien n'est envoyé (poste local, tests).
+    smtp_host: str = "smtp.gmail.com"
+    smtp_port: int = 587
+    smtp_username: str | None = None
+    smtp_password: str | None = None
+    # Adresse publique du site, pour les liens envoyés par e-mail.
+    frontend_url: str = "http://localhost:5173"
+
     @field_validator("database_url")
     @classmethod
     def use_psycopg_driver(cls, value: str) -> str:

@@ -32,3 +32,16 @@ class LoginResponse(BaseModel):
     token_type: str = "bearer"
     expires_at: datetime
     account: AccountResponse
+
+
+class ForgotPasswordBody(BaseModel):
+    email: str = Field(max_length=320)
+
+
+class ResetPasswordBody(BaseModel):
+    token: str = Field(max_length=200)
+    password: str = Field(max_length=200)
+
+
+class MessageResponse(BaseModel):
+    detail: str

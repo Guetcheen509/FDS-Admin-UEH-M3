@@ -1,8 +1,17 @@
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, BackgroundTasks, Depends, status
 
 from app.api.v1.deps import get_current_user, get_user_repository
-from app.api.v1.dto.dto_auth import AccountResponse, LoginBody, LoginResponse, RegisterBody
-from app.bll import bll_accounts, bll_auth
+from app.api.v1.dto.dto_auth import (
+    AccountResponse,
+    ForgotPasswordBody,
+    LoginBody,
+    LoginResponse,
+    MessageResponse,
+    RegisterBody,
+    ResetPasswordBody,
+)
+from app.bll import bll_accounts, bll_auth, bll_password_reset
+from app.dal.dal_email import get_email_sender
 from app.dal.dal_users import UserRepository
 
 router = APIRouter(prefix="/auth", tags=["comptes"])
@@ -37,3 +46,27 @@ def login(body: LoginBody, repo: UserRepository = Depends(get_user_repository)):
 def me(user=Depends(get_current_user)):
     return _account(user)
 
+
+FORGOT_MESSAGE = (
+    "Si un compte existe avec cette adresse, un e-mail vient d'être envoyé avec un lien "
+    "pour choisir un nouveau mot de passe. Il est valable 1 heure."
+)
+
+
+@router.post("/forgot-password", response_model=MessageResponse, status_code=status.HTTP_202_ACCEPTED)
+def forgot_password(
+    body: ForgotPasswordBody,
+    background: BackgroundTasks,
+    repo: UserRepository = Depends(get_user_repository),
+    sender=Depends(get_email_sender),
+):
+    email = bll_password_reset.request_password_reset(repo, body.email)
+    if email is not None:
+        background.add_task(sender.send, email)
+    return MessageResponse(detail=FORGOT_MESSAGE)
+
+
+@router.post("/reset-password", response_model=MessageResponse)
+def reset_password(body: ResetPasswordBody, repo: UserRepository = Depends(get_user_repository)):
+    bll_password_reset.reset_password(repo, body.token, body.password)
+    return MessageResponse(detail="Votre mot de passe a été changé. Vous pouvez vous connecter.")

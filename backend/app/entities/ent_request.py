@@ -102,3 +102,11 @@ class NewUser:
     role: Role
     password_hash: str
 
+
+@dataclass(frozen=True)
+class OutgoingEmail:
+    """Un e-mail à envoyer. Son contenu ne doit jamais être journalisé."""
+
+    to: str
+    subject: str
+    body: str
