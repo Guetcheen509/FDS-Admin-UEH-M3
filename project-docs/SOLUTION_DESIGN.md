@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-06T03:16:30Z
+updated: 2026-11-06T18:07:19Z
 ---
 
 # SOLUTION_DESIGN.md — FDS_ADMIN-UEH
@@ -81,7 +81,7 @@ Le diagramme de composants est la figure 7 du cahier des charges (`exploration/c
 | `backend/` | Render | Toutes les règles métier et le contrôle d'accès, en quatre couches | `https://<api>/api/v1/…` ; documentation OpenAPI désactivée en production |
 | Base de données | Neon (PostgreSQL) | Comptes, demandes, historique, types de documents, notifications | Chaîne de connexion en variable d'environnement |
 | Stockage des fichiers | **Supabase Storage**, compartiment privé | Cartes d'étudiant, pièces, documents finaux | Uniquement via l'API, jamais directement par le navigateur |
-| Envoi d'e-mails | **SMTP Gmail**, compte dédié au projet | Notifications | Uniquement via l'API |
+| Envoi d'e-mails | **API Brevo (HTTPS)**, expéditeur : l'adresse Gmail du capitaine, vérifiée dans Brevo ; SMTP Gmail en repli hors de Render (ADR-013) | Notifications, mot de passe oublié | Uniquement via l'API (`dal/dal_email.py`) |
 | Tâche quotidienne | **GitHub Actions** (planification) | Déclenchement de l'expiration et de l'archivage | Appelle une route protégée de l'API |
 
 **Le composant déguisé : la tâche planifiée.** L'expiration (PRD §6, capacité 15) et l'archivage (capacité 21) doivent se produire même si personne n'utilise l'application — or l'API gratuite se met en veille et ne peut pas planifier de tâche. D'où deux mécanismes complémentaires :
@@ -112,11 +112,11 @@ Le diagramme de composants est la figure 7 du cahier des charges (`exploration/c
 | ORM et migrations | SQLAlchemy 2 + Alembic | Requêtes paramétrées ; migrations versionnées ; SQLAlchemy confiné à la DAL |
 | Authentification | JWT (8 h) + bcrypt | Sans état, suffisant pour trois rôles (NFR § Sécurité) |
 | Fichiers | Supabase Storage, compartiment privé | Le disque de l'API n'est pas persistant ; 1 Go gratuit (ADR-005) |
-| E-mails | SMTP Gmail, compte dédié, envoi en tâche d'arrière-plan | Gratuit et simple ; l'étudiant n'attend pas l'envoi (ADR-006) |
+| E-mails | API transactionnelle Brevo (HTTPS), envoi en tâche d'arrière-plan | Gratuit (300 par jour) ; Render bloque SMTP sur son offre gratuite ; l'utilisateur n'attend pas l'envoi (ADR-013) |
 | Tâche planifiée | GitHub Actions (cron quotidien) | L'API gratuite se met en veille et ne planifie rien (ADR-007) |
 | Tests backend | pytest, client de test FastAPI, coverage.py + radon (score CRAP) | Tests de la BLL sans serveur ; CRAP exigé par le cours |
 
-**Supposition plutôt que décision** : SMTP Gmail. S'il s'avère que les e-mails tombent en spam ou que l'envoi est bloqué, il sera remplacé par un service transactionnel (Resend) — seule l'implémentation d'envoi change.
+**Supposition qui s'est révélée fausse** : SMTP Gmail depuis Render — l'offre gratuite bloque les ports SMTP (`reviews/02-epic-002-comptes-review.md` F1). Remplacé par l'API Brevo (ADR-013) ; changer encore de fournisseur ne toucherait que `dal/dal_email.py`.
 
 ## 6. Couche de données
 
@@ -209,7 +209,7 @@ Le modèle part des 7 entités du cahier des charges (§9.1), adaptées aux déc
 > 2. Quelle hypothèse, si elle était fausse, imposerait une refonte plutôt qu'un correctif ?
 
 **Supposé sans avoir été vérifié :**
-- SMTP Gmail accepte nos envois et les e-mails n'arrivent pas en spam ;
+- ~~SMTP Gmail accepte nos envois~~ — **faux depuis Render** (`reviews/02` F1) ; Brevo accepte nos envois et les e-mails n'arrivent pas en spam (un expéditeur `@gmail.com` envoyé par Brevo peut y tomber) ;
 - l'offre gratuite de Supabase Storage (1 Go) tient jusqu'à la première purge manuelle (NFR § Montée en charge) ;
 - une exécution par jour de la tâche planifiée suffit pour l'expiration ;
 - les agents utilisent réellement l'application (PRD §3).
@@ -239,13 +239,14 @@ Le modèle part des 7 entités du cahier des charges (§9.1), adaptées aux déc
 | ADR-003 | API REST en JSON | GraphQL | Ressources et transitions d'état simples ; trois rôles aux vues bien définies (cahier des charges §11.6) | Acceptée |
 | ADR-004 | FastAPI | Django, Flask | Validation et OpenAPI intégrées ; laisse libre l'organisation en couches (cahier des charges §11.6) | Acceptée |
 | ADR-005 | Fichiers dans Supabase Storage, compartiment privé, servis uniquement par l'API | Disque du serveur de l'API | Le disque des offres gratuites n'est pas persistant ; un fichier ne doit jamais être public | Acceptée |
-| ADR-006 | E-mails par SMTP Gmail, compte dédié | Service transactionnel (Resend) | Gratuit et simple ; Resend reste le repli si les e-mails tombent en spam | Acceptée |
+| ADR-006 | E-mails par SMTP Gmail, compte dédié | Service transactionnel (Resend) | Gratuit et simple ; Resend reste le repli si les e-mails tombent en spam | **Dépréciée (2026-11-06)** : Render bloque SMTP sur son offre gratuite ; remplacée par ADR-013 |
 | ADR-007 | Expiration vérifiée à chaque lecture **et** tâche quotidienne GitHub Actions | Tâche planifiée dans l'API | L'API gratuite se met en veille et ne peut rien planifier ; la vérification à la lecture garantit un affichage juste, la tâche quotidienne déclenche les e-mails | Acceptée |
 | ADR-008 | Une seule table `Utilisateur` avec un rôle | Deux tables `Etudiant` et `PersonnelAdministratif` (cahier des charges) | Une seule connexion, un seul auteur possible dans l'historique, contrôle des rôles uniforme | Acceptée |
 | ADR-010 | Suppression des fichiers `carte` et `justificatif` dès l'entrée dans un statut final (Remise, Rejetée, Annulée, Expirée), dans la même opération BLL que la transition ; la ligne `Piece` est conservée avec une date de suppression | Conserver les fichiers jusqu'à l'archivage ou la purge | Données personnelles inutiles une fois le document obtenu (minimisation RGPD) ; libère le stockage (NFR § Montée en charge). Si la suppression du fichier échoue, la transition est quand même enregistrée et l'échec est journalisé pour une nouvelle tentative | Acceptée |
 | ADR-009 | Un jeton JWT unique, valable 8 heures | Jeton de 15 minutes + jeton de renouvellement de 7 jours avec rotation (cahier des charges) | Moins de code à écrire et à tester avant le rendu ; risque accepté (NFR § Sécurité) | Acceptée |
 | ADR-011 | Les écrans du frontend suivent les **maquettes de l'Annexe A du cahier des charges** (`exploration/cahier-des-charges-projet1/images/image-08.png` à `image-12.png`) : charte bleue, panneau latéral bleu nuit avec le logo « FA », contenu sur fond clair, libellés en capitales au-dessus des champs, bouton principal bleu. **Quand une maquette contredit une décision du PRD, le PRD l'emporte** ; écarts connus : bouton de téléchargement du document final présent (Should, PRD §6), fichiers PNG acceptés, délai de 8 jours par défaut affiché depuis le type de document, seule la carte d'étudiant est obligatoire (pas de pièce d'identité), lien d'inscription sur l'écran de connexion, numéro de ticket au format du `GLOSSARY.md` (et non `FDS-2026-0341`), Certificat MPC-II comme seul certificat. **Ajout de l'équipe (2026-11-05)** : une photo du campus (`frontend/public/images/campus-fds.webp`) sert d'**image de fond à toutes les pages**, sous un voile bleu nuit de la charte ; le contenu reste sur des cartes blanches opaques pour garder le contraste de 4,5:1 | Concevoir les écrans librement | Décision de l'équipe (2026-11-05) : les maquettes ont été validées au Projet 1 et donnent une interface cohérente sans débat de design ; elles respectent déjà les contrastes WCAG 2.2 AA | Acceptée |
 | ADR-012 | Le jeton JWT est gardé dans le `localStorage` du navigateur et envoyé dans l'en-tête `Authorization: Bearer` | Cookie `httpOnly` | Frontend (Vercel) et API (Render) sont sur deux domaines : un cookie exigerait `SameSite=None`, CORS avec identifiants et une protection CSRF. Risque accepté : un script injecté (XSS) pourrait lire le jeton ; réduit par React, qui échappe le texte, et par la durée de 8 h (`epic-002-refinement.md` Q1) | Acceptée |
+| ADR-013 | E-mails par l'**API transactionnelle de Brevo**, en HTTPS ; expéditeur : l'adresse Gmail du capitaine (vérifiée dans Brevo), clé `BREVO_API_KEY` dans Render ; SMTP Gmail gardé en repli hors de Render | SMTP Gmail depuis Render (ADR-006) ; Resend | Render bloque les ports SMTP sur son offre gratuite (`reviews/02` F1). Brevo : gratuit, 300 e-mails par jour, permet un expéditeur `@gmail.com` vérifié par simple code, alors que Resend exige un nom de domaine à soi pour écrire à d'autres que le titulaire du compte | Acceptée |
 
 > **Questions à se poser, pour chaque nouvelle entrée :**
 > 1. Qu'a-t-on décidé qui aurait plausiblement pu aller dans l'autre sens ?
