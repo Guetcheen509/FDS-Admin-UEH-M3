@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-06T02:15:54Z
+updated: 2026-11-06T19:03:45Z
 ---
 
 # GLOSSARY.md — FDS_ADMIN-UEH
@@ -60,7 +60,7 @@ updated: 2026-11-06T02:15:54Z
 > 3. Quel magasin, s'il était perdu, causerait le plus de dommages ?
 
 - **Base de données** (PostgreSQL, Neon) — comptes, demandes, historique, types de documents, notifications. **La plus grave à perdre** : l'historique ne se reconstitue pas.
-- **Stockage des fichiers** (Supabase Storage) — cartes d'étudiant, pièces justificatives, documents finaux. La base n'en garde que la **clé de stockage**.
+- **Stockage des fichiers** — cartes d'étudiant, pièces justificatives, documents finaux : depuis l'epic-003, une table de la même base PostgreSQL (`attachments`, ADR-014), jamais un dossier public.
 
 ---
 

@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-06T18:55:58Z
+updated: 2026-11-06T19:03:45Z
 ---
 
 # AGENTS.md — FDS_ADMIN-UEH
@@ -36,7 +36,7 @@ Les scaffolds ont été posés par US-001 ; comment le socle est construit (cont
 
 ## 3. Pile technique
 
-Voir `project-docs/SOLUTION_DESIGN.md` §5 (pile), §4 (composants), §11 (déploiement), §14 (ADR-001 à 013). Ne pas recopier ici.
+Voir `project-docs/SOLUTION_DESIGN.md` §5 (pile), §4 (composants), §11 (déploiement), §14 (ADR-001 à 014). Ne pas recopier ici.
 
 ## 4. Conventions
 
@@ -68,7 +68,7 @@ Voir `project-docs/SOLUTION_DESIGN.md` §5 (pile), §4 (composants), §11 (dépl
 ## 5. Confidentialité et secrets
 
 - Les cartes d'étudiant, relevés et documents finaux sont des **données personnelles** : jamais publics, jamais dans les journaux, jamais dans le dépôt, jamais servis sans vérification du droit d'accès (`NFR.md` § Sécurité, § Conformité — référence RGPD).
-- **Aucun secret dans le dépôt** : clés JWT, chaîne de connexion Neon, clés Supabase, mot de passe SMTP vivent dans les variables d'environnement (Vercel, Render, GitHub). `.env` est ignoré par git ; seul `.env.example` (sans valeurs) est commité.
+- **Aucun secret dans le dépôt** : clé JWT, chaîne de connexion Neon, clé Brevo, mot de passe SMTP vivent dans les variables d'environnement (Vercel, Render, GitHub). `.env` est ignoré par git ; seul `.env.example` (sans valeurs) est commité.
 - Ne jamais journaliser un mot de passe, un jeton ou le contenu d'un fichier.
 
 ## 6. Ordre de lecture

@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-06T02:15:54Z
+updated: 2026-11-06T19:03:45Z
 ---
 
 # PRD.md — FDS_ADMIN-UEH
@@ -140,7 +140,7 @@ Le problème de l'étudiant prime : c'est lui que l'entretien utilisateur a vér
 | 6 | Suivre une demande : statut, historique, motif de rejet | Étudiant | Ouvre la demande → état courant et toutes les transitions datées | Must |
 | 7 | Consulter l'historique de ses demandes | Étudiant | « Mes demandes » → liste de toutes ses demandes | Must |
 | 8 | Faire avancer une demande : Reçue → En traitement → Prête | Agent | Bouton de statut → transition enregistrée dans l'historique ; toute transition hors de la machine à états est refusée | Must |
-| 9 | Rejeter une demande, **motif obligatoire** | Agent | Motif saisi (depuis Reçue) → statut Rejetée, motif visible par l'étudiant | Must |
+| 9 | Rejeter une demande, **motif obligatoire** | Agent | Motif saisi (depuis Reçue **ou En traitement** — décidé le 2026-11-06, `epic-003-refinement.md` Q2) → statut Rejetée, motif visible par l'étudiant | Must |
 | 10 | Enregistrer la remise de l'original | Agent | « Remise » (depuis Prête) → dossier clôturé | Must |
 | 11 | Notifier l'étudiant par e-mail aux changements de statut | Système | Transition → e-mail | Must |
 | 12 | E-mails enrichis | Système | Transition → e-mail qui ajoute à la notification de base : **un lien direct vers la demande**, et **le détail utile au statut** (Rejetée : le motif et un lien pour refaire une demande ; Prête : quoi apporter au secrétariat — ticket, carte — et le lien de téléchargement) | Should |

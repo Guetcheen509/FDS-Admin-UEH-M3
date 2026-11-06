@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-06T18:07:19Z
+updated: 2026-11-06T19:03:45Z
 ---
 
 # SOLUTION_DESIGN.md — FDS_ADMIN-UEH
@@ -59,7 +59,7 @@ Trois tiers, une seule règle : **toute la logique métier vit dans l'API**.
 
 ```text
 Navigateur (React, Vercel)  --HTTPS / JSON-->  API FastAPI (Render)  --->  PostgreSQL (Neon)
-   affiche et saisit                            règles métier,       --->  Stockage de fichiers (Supabase Storage)
+   affiche et saisit                            règles métier,       --->  Fichiers (dans PostgreSQL, ADR-014)
    aucune règle métier                          contrôle d'accès     --->  Envoi d'e-mails (SMTP)
                                                         ^
                                   GitHub Actions (tâche quotidienne : expiration, archivage)
@@ -80,7 +80,7 @@ Le diagramme de composants est la figure 7 du cahier des charges (`exploration/c
 | `frontend/` | Vercel | Les écrans des trois rôles, en React + Vite, organisés en FSD | URL publique Vercel |
 | `backend/` | Render | Toutes les règles métier et le contrôle d'accès, en quatre couches | `https://<api>/api/v1/…` ; documentation OpenAPI désactivée en production |
 | Base de données | Neon (PostgreSQL) | Comptes, demandes, historique, types de documents, notifications | Chaîne de connexion en variable d'environnement |
-| Stockage des fichiers | **Supabase Storage**, compartiment privé | Cartes d'étudiant, pièces, documents finaux | Uniquement via l'API, jamais directement par le navigateur |
+| Stockage des fichiers | **PostgreSQL (Neon)**, table `attachments` (ADR-014) | Cartes d'étudiant, pièces, documents finaux | Uniquement via l'API, jamais directement par le navigateur |
 | Envoi d'e-mails | **API Brevo (HTTPS)**, expéditeur : l'adresse Gmail du capitaine, vérifiée dans Brevo ; SMTP Gmail en repli hors de Render (ADR-013) | Notifications, mot de passe oublié | Uniquement via l'API (`dal/dal_email.py`) |
 | Tâche quotidienne | **GitHub Actions** (planification) | Déclenchement de l'expiration et de l'archivage | Appelle une route protégée de l'API |
 
@@ -111,7 +111,7 @@ Le diagramme de composants est la figure 7 du cahier des charges (`exploration/c
 | Base de données | PostgreSQL (Neon) | Relationnelle, transactionnelle, contraintes FK et CHECK |
 | ORM et migrations | SQLAlchemy 2 + Alembic | Requêtes paramétrées ; migrations versionnées ; SQLAlchemy confiné à la DAL |
 | Authentification | JWT (8 h) + bcrypt | Sans état, suffisant pour trois rôles (NFR § Sécurité) |
-| Fichiers | Supabase Storage, compartiment privé | Le disque de l'API n'est pas persistant ; 1 Go gratuit (ADR-005) |
+| Fichiers | PostgreSQL (Neon), colonne binaire, derrière une seule classe de la DAL | Le disque de l'API n'est pas persistant ; aucun compte de plus ; volume tenu par la suppression à chaque statut final (ADR-014, ADR-010) |
 | E-mails | API transactionnelle Brevo (HTTPS), envoi en tâche d'arrière-plan | Gratuit (300 par jour) ; Render bloque SMTP sur son offre gratuite ; l'utilisateur n'attend pas l'envoi (ADR-013) |
 | Tâche planifiée | GitHub Actions (cron quotidien) | L'API gratuite se met en veille et ne planifie rien (ADR-007) |
 | Tests backend | pytest, client de test FastAPI, coverage.py + radon (score CRAP) | Tests de la BLL sans serveur ; CRAP exigé par le cours |
@@ -190,7 +190,7 @@ Le modèle part des 7 entités du cahier des charges (§9.1), adaptées aux déc
 | `frontend/` | Vercel | Production : déploiement automatique à chaque fusion sur `main`. **Aperçu** : un déploiement de prévisualisation par Pull Request, avec son URL commentée sur la PR |
 | `backend/` | Render | Déploiement automatique à chaque fusion sur `main`, **seulement une fois la CI passée** (réglage Render « After CI checks pass ») ; migrations Alembic appliquées au démarrage |
 | Base | Neon | Managée |
-| Fichiers | Supabase Storage | Managé |
+| Fichiers | Neon (table `attachments`) | Managé, avec la base |
 | Tâche quotidienne | GitHub Actions | Planification dans `.github/workflows/` |
 
 **Du poste local à la production** : branche par user story → Pull Request → la CI passe → fusion sur `main` → déploiement automatique.
@@ -210,7 +210,7 @@ Le modèle part des 7 entités du cahier des charges (§9.1), adaptées aux déc
 
 **Supposé sans avoir été vérifié :**
 - ~~SMTP Gmail accepte nos envois~~ — **faux depuis Render** (`reviews/02` F1) ; Brevo accepte nos envois et les e-mails n'arrivent pas en spam (un expéditeur `@gmail.com` envoyé par Brevo peut y tomber) ;
-- l'offre gratuite de Supabase Storage (1 Go) tient jusqu'à la première purge manuelle (NFR § Montée en charge) ;
+- les 0,5 Go de l'offre gratuite de Neon tiennent, fichiers compris, grâce à la suppression des pièces à chaque statut final (ADR-010, ADR-014) ;
 - une exécution par jour de la tâche planifiée suffit pour l'expiration ;
 - les agents utilisent réellement l'application (PRD §3).
 
@@ -238,7 +238,7 @@ Le modèle part des 7 entités du cahier des charges (§9.1), adaptées aux déc
 | ADR-002 | Quatre couches côté backend (entities / dal / bll / api), Feature-Sliced Design côté frontend | Organisation libre, ou un seul dossier `components/` | Exigé par le cours ; sens des dépendances vérifié automatiquement (cahier des charges §11.6) | Acceptée |
 | ADR-003 | API REST en JSON | GraphQL | Ressources et transitions d'état simples ; trois rôles aux vues bien définies (cahier des charges §11.6) | Acceptée |
 | ADR-004 | FastAPI | Django, Flask | Validation et OpenAPI intégrées ; laisse libre l'organisation en couches (cahier des charges §11.6) | Acceptée |
-| ADR-005 | Fichiers dans Supabase Storage, compartiment privé, servis uniquement par l'API | Disque du serveur de l'API | Le disque des offres gratuites n'est pas persistant ; un fichier ne doit jamais être public | Acceptée |
+| ADR-005 | Fichiers dans Supabase Storage, compartiment privé, servis uniquement par l'API | Disque du serveur de l'API | Le disque des offres gratuites n'est pas persistant ; un fichier ne doit jamais être public | **Dépréciée (2026-11-06)** : remplacée par ADR-014 |
 | ADR-006 | E-mails par SMTP Gmail, compte dédié | Service transactionnel (Resend) | Gratuit et simple ; Resend reste le repli si les e-mails tombent en spam | **Dépréciée (2026-11-06)** : Render bloque SMTP sur son offre gratuite ; remplacée par ADR-013 |
 | ADR-007 | Expiration vérifiée à chaque lecture **et** tâche quotidienne GitHub Actions | Tâche planifiée dans l'API | L'API gratuite se met en veille et ne peut rien planifier ; la vérification à la lecture garantit un affichage juste, la tâche quotidienne déclenche les e-mails | Acceptée |
 | ADR-008 | Une seule table `Utilisateur` avec un rôle | Deux tables `Etudiant` et `PersonnelAdministratif` (cahier des charges) | Une seule connexion, un seul auteur possible dans l'historique, contrôle des rôles uniforme | Acceptée |
@@ -247,6 +247,7 @@ Le modèle part des 7 entités du cahier des charges (§9.1), adaptées aux déc
 | ADR-011 | Les écrans du frontend suivent les **maquettes de l'Annexe A du cahier des charges** (`exploration/cahier-des-charges-projet1/images/image-08.png` à `image-12.png`) : charte bleue, panneau latéral bleu nuit avec le logo « FA », contenu sur fond clair, libellés en capitales au-dessus des champs, bouton principal bleu. **Quand une maquette contredit une décision du PRD, le PRD l'emporte** ; écarts connus : bouton de téléchargement du document final présent (Should, PRD §6), fichiers PNG acceptés, délai de 8 jours par défaut affiché depuis le type de document, seule la carte d'étudiant est obligatoire (pas de pièce d'identité), lien d'inscription sur l'écran de connexion, numéro de ticket au format du `GLOSSARY.md` (et non `FDS-2026-0341`), Certificat MPC-II comme seul certificat. **Ajout de l'équipe (2026-11-05)** : une photo du campus (`frontend/public/images/campus-fds.webp`) sert d'**image de fond à toutes les pages**, sous un voile bleu nuit de la charte ; le contenu reste sur des cartes blanches opaques pour garder le contraste de 4,5:1 | Concevoir les écrans librement | Décision de l'équipe (2026-11-05) : les maquettes ont été validées au Projet 1 et donnent une interface cohérente sans débat de design ; elles respectent déjà les contrastes WCAG 2.2 AA | Acceptée |
 | ADR-012 | Le jeton JWT est gardé dans le `localStorage` du navigateur et envoyé dans l'en-tête `Authorization: Bearer` | Cookie `httpOnly` | Frontend (Vercel) et API (Render) sont sur deux domaines : un cookie exigerait `SameSite=None`, CORS avec identifiants et une protection CSRF. Risque accepté : un script injecté (XSS) pourrait lire le jeton ; réduit par React, qui échappe le texte, et par la durée de 8 h (`epic-002-refinement.md` Q1) | Acceptée |
 | ADR-013 | E-mails par l'**API transactionnelle de Brevo**, en HTTPS ; expéditeur : l'adresse Gmail du capitaine (vérifiée dans Brevo), clé `BREVO_API_KEY` dans Render ; SMTP Gmail gardé en repli hors de Render | SMTP Gmail depuis Render (ADR-006) ; Resend | Render bloque les ports SMTP sur son offre gratuite (`reviews/02` F1). Brevo : gratuit, 300 e-mails par jour, permet un expéditeur `@gmail.com` vérifié par simple code, alors que Resend exige un nom de domaine à soi pour écrire à d'autres que le titulaire du compte | Acceptée |
+| ADR-014 | Carte, pièces et documents finaux stockés **dans PostgreSQL (Neon)**, table `attachments` (contenu binaire), servis uniquement par l'API après contrôle d'accès ; une seule classe de la DAL les lit et les écrit | Supabase Storage (ADR-005) | Décision du capitaine (2026-11-06, `epic-003-refinement.md` Q1) : aucun compte ni clé de plus à la veille du dépôt. Volume : 30 demandes par mois × 5 fichiers × 4 Mo au pire, ramené à presque rien par la suppression à tout statut final (ADR-010) ; l'offre gratuite de Neon donne 0,5 Go. Passer à Supabase ne changerait que cette classe | Acceptée |
 
 > **Questions à se poser, pour chaque nouvelle entrée :**
 > 1. Qu'a-t-on décidé qui aurait plausiblement pu aller dans l'autre sens ?

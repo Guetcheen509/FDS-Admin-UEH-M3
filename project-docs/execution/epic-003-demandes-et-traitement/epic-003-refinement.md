@@ -1,12 +1,12 @@
 ---
 created: 2026-11-06T18:58:00Z
-updated: 2026-11-06T19:00:06Z
+updated: 2026-11-06T19:03:45Z
 ---
 
 # Affinage de l'Epic 003 — epic-003-demandes-et-traitement
 
 **Workstreams :** WS-02 Dépôt des demandes, WS-03 Traitement et cycle de vie, WS-04 Notifications
-**Statut :** 🟡 Ouvert le 2026-11-06 — lot de stories et répartition proposés, **en attente de validation**
+**Statut :** 🟡 Ouvert le 2026-11-06 — lot de stories, décisions et **répartition validés par le capitaine le 2026-11-06**
 **Objectif** (`PLAN.md`) : une demande réelle va de la soumission à la remise, avec tous ses cas d'erreur.
 
 Tant que l'Epic est ouvert, ce fichier porte ses règles et ses questions ouvertes (`AGENTS.md` §7).
@@ -45,11 +45,11 @@ Plus la règle **ADR-010** : à tout statut final (Remise, Rejetée, Annulée, E
 
 | # | Question | Recommandation | Statut |
 |---|---|---|---|
-| Q1 | Où stocker la carte et les pièces ? | **Dans PostgreSQL (Neon)**, derrière une seule classe de la DAL, plutôt que Supabase : aucun compte ni clé de plus à créer ce soir. Volume tenable : 30 demandes par mois × 2 fichiers × 4 Mo au plus ≈ 240 Mo par mois au pire, ramenés à presque rien par la suppression à chaque statut final (ADR-010) ; l'offre gratuite de Neon donne 0,5 Go. Supabase reste possible plus tard en ne changeant que cette classe. **C'est un changement de l'ADR-005** : nouvel ADR-014 si validé. | **À trancher** |
-| Q2 | Depuis quels statuts l'agent peut-il rejeter ? | **Reçue et En traitement.** Le PRD §6 dit « depuis Reçue », mais le §3 fait vérifier les pièces pendant le traitement ; rejeter une demande En traitement évite de la bloquer. Jamais depuis Prête ni un statut final. | **À trancher** |
-| Q3 | Qu'est-ce qu'une modification permet ? | Changer le **type**, l'**année** et **remplacer des pièces** (dont la carte), tant que la demande est Soumise ; le **ticket ne change pas** ; une ligne « modifiée » s'ajoute à l'historique (statut inchangé). | À valider |
-| Q4 | Formats et tailles | PDF, JPG, PNG ; **4 Mo** par fichier (`NFR.md`) ; au plus **5 fichiers** par demande, dont une carte. Le type est vérifié sur le contenu (signature du fichier), pas sur le nom. | À valider |
-| Q5 | Qui reçoit un e-mail, et quand ? | L'**étudiant**, à chaque transition (Reçue, En traitement, Prête, Remise, Rejetée avec le motif, Annulée), en tâche d'arrière-plan. Pas d'e-mail à la soumission par l'étudiant lui-même ? **Si : un accusé de réception avec le ticket** (PRD §3, étape 2). | À valider |
+| Q1 | Où stocker la carte et les pièces ? | **Dans PostgreSQL (Neon)**, derrière une seule classe de la DAL, plutôt que Supabase : aucun compte ni clé de plus à créer ce soir. Volume tenable : 30 demandes par mois × 2 fichiers × 4 Mo au plus ≈ 240 Mo par mois au pire, ramenés à presque rien par la suppression à chaque statut final (ADR-010) ; l'offre gratuite de Neon donne 0,5 Go. Supabase reste possible plus tard en ne changeant que cette classe. **C'est un changement de l'ADR-005** : nouvel ADR-014 si validé. | **Décidé (2026-11-06)** — Neon → `SOLUTION_DESIGN.md` ADR-014 (ADR-005 dépréciée) |
+| Q2 | Depuis quels statuts l'agent peut-il rejeter ? | **Reçue et En traitement.** Le PRD §6 dit « depuis Reçue », mais le §3 fait vérifier les pièces pendant le traitement ; rejeter une demande En traitement évite de la bloquer. Jamais depuis Prête ni un statut final. | **Décidé (2026-11-06)** — Reçue et En traitement → `PRD.md` §6 capacité 9 |
+| Q3 | Qu'est-ce qu'une modification permet ? | Changer le **type**, l'**année** et **remplacer des pièces** (dont la carte), tant que la demande est Soumise ; le **ticket ne change pas** ; une ligne « modifiée » s'ajoute à l'historique (statut inchangé). | Retenu par défaut (2026-11-06), l'équipe peut le contredire |
+| Q4 | Formats et tailles | PDF, JPG, PNG ; **4 Mo** par fichier (`NFR.md`) ; au plus **5 fichiers** par demande, dont une carte. Le type est vérifié sur le contenu (signature du fichier), pas sur le nom. | Retenu par défaut (2026-11-06), l'équipe peut le contredire |
+| Q5 | Qui reçoit un e-mail, et quand ? | L'**étudiant**, à chaque transition (Reçue, En traitement, Prête, Remise, Rejetée avec le motif, Annulée), en tâche d'arrière-plan. Pas d'e-mail à la soumission par l'étudiant lui-même ? **Si : un accusé de réception avec le ticket** (PRD §3, étape 2). | Retenu par défaut (2026-11-06), l'équipe peut le contredire |
 
 ## 4. Lot de user stories et répartition proposée
 
