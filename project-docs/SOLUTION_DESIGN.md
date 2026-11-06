@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-05T18:49:59Z
+updated: 2026-11-06T02:15:54Z
 ---
 
 # SOLUTION_DESIGN.md — FDS_ADMIN-UEH
@@ -103,10 +103,10 @@ Le diagramme de composants est la figure 7 du cahier des charges (`exploration/c
 
 | Partie | Technologie | Pourquoi |
 |---|---|---|
-| Frontend | React + Vite + TypeScript, TailwindCSS | Écosystème mature, cohérent avec les maquettes ; FSD (ADR-002) |
+| Frontend | React + Vite + TypeScript, TailwindCSS, **Node 24** | Écosystème mature, cohérent avec les maquettes ; FSD (ADR-002). Node 24 partout (poste, CI, Vercel) : le fichier de verrouillage de npm 11 est refusé par npm 10 (`reviews/01` F1) |
 | Frontend — routage et données | React Router, TanStack Query, Zustand | Pile du kit (`_ARCHITECTURE_EXPLAINED.md`) : cache des requêtes, état partagé minimal |
 | Frontend — contrôles | Steiger (architecture FSD), Vitest | Exigés par le cours (`npx steiger src`, `npm test`) |
-| Backend | Python + FastAPI (Uvicorn) | Validation et documentation OpenAPI intégrées ; laisse libre l'organisation en couches (ADR-004) |
+| Backend | **Python 3.11** + FastAPI (Uvicorn) | Validation et documentation OpenAPI intégrées ; laisse libre l'organisation en couches (ADR-004) |
 | Validation | Pydantic | Entrées et sorties typées ; 422 automatique |
 | Base de données | PostgreSQL (Neon) | Relationnelle, transactionnelle, contraintes FK et CHECK |
 | ORM et migrations | SQLAlchemy 2 + Alembic | Requêtes paramétrées ; migrations versionnées ; SQLAlchemy confiné à la DAL |
@@ -142,6 +142,8 @@ Le modèle part des 7 entités du cahier des charges (§9.1), adaptées aux déc
 **Année d'études** : liste fermée de `GLOSSARY.md`, contrainte en base.
 
 **Sources de vérité** : celles du cahier des charges (§9.2) — `Demande.statut` pour l'état courant, `HistoriqueStatut` pour la trace, `Utilisateur` pour l'identité et les rôles, le stockage de fichiers pour le contenu binaire (la base ne garde que la clé), `TypeDocument` pour les types et leurs délais.
+
+**Noms dans le code** (epic-001) : les tables portent des noms anglais, comme tout identifiant de code — `users` (Utilisateur), `document_types` (TypeDocument), `requests` (Demande), `status_history` (HistoriqueStatut) ; les entités ci-dessus restent le vocabulaire du domaine. Schéma réel : `backend/app/dal/dal_tables.py` et les migrations `backend/alembic/versions/`.
 
 **Écarts avec le cahier des charges** : une seule table `Utilisateur` avec un rôle, au lieu de `Etudiant` + `PersonnelAdministratif` (ADR-008) ; la carte d'étudiant et le document final sont des `Piece` d'une nature particulière, pas des tables à part.
 
@@ -195,7 +197,7 @@ Le modèle part des 7 entités du cahier des charges (§9.1), adaptées aux déc
 
 **Décidé (2026-11-05) — déployer en continu pendant qu'on code (CI/CD).** La chaîne de déploiement est posée **dès la fin d'US-001**, avant tout code métier : chaque story est ensuite en ligne dès sa fusion, et chaque Pull Request a son aperçu Vercel pour être relue dans le navigateur. Le déploiement passe par les intégrations Git natives de Vercel et Render (pas de jeton de déploiement à gérer dans GitHub Actions) ; la protection de `main` (CI obligatoire) garantit que seul du code vérifié est déployé. L'aperçu par PR ne concerne que le frontend : il appelle l'API de production, les environnements d'aperçu de Render étant payants.
 
-**CI (GitHub Actions)** sur chaque Pull Request : `pytest` (dont `tests/unit/test_architecture.py`), `npx steiger src`, `npm test`. **Une Pull Request dont un contrôle échoue n'est pas fusionnée.**
+**CI (GitHub Actions, `.github/workflows/ci.yml`)** sur chaque Pull Request et chaque push sur `main` : job `backend` — `pytest` (dont `tests/unit/test_architecture.py`) sous couverture, puis le score CRAP, bloquant à 30 ; job `frontend` — `npx steiger ./src`, `npm test`, `npm run lint`, `npm run build`. **Une Pull Request dont un contrôle échoue, ou qui n'est pas à jour avec `main`, ne peut pas être fusionnée** (protection de `main`), et Render ne déploie qu'une fois la CI de `main` passée. Détail : `technical-specs/ws-tech-00-socle-technique.md`.
 
 **Développement local** *(décidé le 2026-11-05)* : pas de Docker ; la base locale est la branche `dev` du projet Neon, la production sa branche principale. Seuls Python et Node sont à installer.
 

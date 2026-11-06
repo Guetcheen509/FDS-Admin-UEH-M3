@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-05T18:26:52Z
+updated: 2026-11-06T02:15:54Z
 ---
 
 # PRD.md — FDS_ADMIN-UEH
@@ -295,7 +295,7 @@ L'administrateur du système n'est pas un rôle de l'application : il n'a pas d'
 
 **Source** : le cahier des charges du Projet 1, dans `exploration/cahier-des-charges-projet1/` — matière première, jamais citée comme décision.
 
-**Carte canonique de tous les documents** : `AGENTS.md` (une fois écrit) — cette liste-ci ne la recopie pas.
+**Carte canonique de tous les documents** : `AGENTS.md` — cette liste-ci ne la recopie pas.
 
 ---
 

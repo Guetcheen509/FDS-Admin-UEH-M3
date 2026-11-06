@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-05T18:32:48Z
+updated: 2026-11-06T02:15:54Z
 ---
 
 # AGENTS.md — FDS_ADMIN-UEH
@@ -24,14 +24,15 @@ FDS_ADMIN-UEH/
 │   ├── reviews/  learnings/ <- fichiers numérotés NN-nom.md
 │   ├── templates/user-story.md
 │   └── exploration/         <- cahier des charges du Projet 1 et consignes du cours : SOURCES BRUTES, jamais citées comme décision
-├── backend/                 <- API FastAPI : entities/ dal/ bll/ api/ core/ tests/
-├── frontend/                <- React + TS en FSD : app/ pages/ widgets/ features/ entities/ shared/
+├── backend/                 <- API FastAPI : app/{core,entities,dal,bll,api}/, alembic/, tests/, tools/crap_report.py
+├── frontend/                <- React + TS en FSD : src/{app,pages,entities,shared}/ (widgets/ et features/ naîtront au besoin), tests/{pure,rendered}/
 ├── .githooks/               <- estampille updated: (activer : git config core.hooksPath .githooks)
-├── .github/workflows/       <- CI et tâche quotidienne (créés par l'epic-001)
+├── .github/workflows/       <- ci.yml (contrôles de chaque PR) ; la tâche quotidienne viendra avec l'epic-004
+├── render.yaml              <- Blueprint Render de l'API (déploiement continu)
 └── .claude/skills/          <- les neuf compétences du kit
 ```
 
-`backend/` et `frontend/` ne contiennent qu'un README tant que l'epic-001 n'a pas posé les scaffolds (`scaffold-backend-service`, puis `scaffold-frontend-app`). Le frontend ne pré-crée pas `entities/`, `features/`, `widgets/` : une couche naît avec la première story qui en a besoin.
+Les scaffolds ont été posés par US-001 ; comment le socle est construit (contrôles, CI, déploiement, migrations) : `project-docs/technical-specs/ws-tech-00-socle-technique.md`. Le frontend ne pré-crée aucune couche FSD : une couche naît avec la première story qui en a besoin (`entities/` est née avec US-005).
 
 ## 3. Pile technique
 
