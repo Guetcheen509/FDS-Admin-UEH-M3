@@ -59,6 +59,7 @@ def _request(row: RequestRow) -> Request:
         study_year=row.study_year,
         submitted_at=as_utc(row.submitted_at),
         expected_expiry_at=as_utc(row.expected_expiry_at),
+        rejection_reason=row.rejection_reason,
     )
 
 
@@ -182,6 +183,7 @@ class RequestRepository:
         author_id: int,
         at: datetime,
         erase_kinds: frozenset[AttachmentKind] = frozenset(),
+        rejection_reason: str | None = None,
     ) -> bool:
         """Change le statut seulement s'il vaut encore `expected`, ajoute la ligne
         d'historique et efface le contenu des fichiers des natures `erase_kinds`
@@ -190,7 +192,7 @@ class RequestRepository:
         result = self._session.execute(
             update(RequestRow)
             .where(RequestRow.id == request_id, RequestRow.status == expected.value)
-            .values(status=new.value)
+            .values(status=new.value, **({"rejection_reason": rejection_reason} if rejection_reason else {}))
         )
         if result.rowcount != 1:
             self._session.rollback()

@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { AttachmentList, StatusBadge, StatusHistory, actionLabel, statusLabel } from '../../../entities/request'
-import { changeRequestStatus, getRequest, getRequests, type RequestSummary } from '../../../shared/api'
+import { changeRequestStatus, getRequest, getRequests, rejectRequest, type RequestSummary } from '../../../shared/api'
 import { REFRESH_INTERVAL_MS } from '../../../shared/config'
 import { useSession, useShellSession } from '../../../entities/session'
 import { formatDateTime } from '../../../shared/lib'
@@ -124,6 +124,15 @@ function RequestPanel({ requestId, readOnly }: { requestId: number; readOnly: bo
       void queryClient.invalidateQueries({ queryKey: ['requests'] })
     },
   })
+  const [reason, setReason] = useState('')
+  const reject = useMutation({
+    mutationFn: (text: string) => rejectRequest(requestId, text),
+    onSuccess: (updated) => {
+      setReason('')
+      queryClient.setQueryData(['request', requestId], updated)
+      void queryClient.invalidateQueries({ queryKey: ['requests'] })
+    },
+  })
 
   if (detail.isError) {
     return (
@@ -178,6 +187,41 @@ function RequestPanel({ requestId, readOnly }: { requestId: number; readOnly: bo
           </p>
         )}
       </div>
+      {r.canReject && (
+        <div>
+          <label htmlFor="reject-reason" className="text-sm font-semibold tracking-wide text-muted uppercase">
+            Rejeter la demande
+          </label>
+          <textarea
+            id="reject-reason"
+            value={reason}
+            maxLength={500}
+            rows={2}
+            placeholder="Motif obligatoire (ex. pièce illisible)"
+            onChange={(e) => setReason(e.target.value)}
+            className="mt-2 w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-ink focus:border-danger focus:outline-none focus-visible:ring-2 focus-visible:ring-danger"
+          />
+          <button
+            type="button"
+            disabled={!reason.trim() || reject.isPending}
+            onClick={() => reject.mutate(reason)}
+            className="mt-2 w-full rounded-lg border border-red-300 bg-white px-5 py-3 font-semibold text-danger hover:bg-red-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-danger disabled:opacity-60"
+          >
+            Rejeter avec ce motif
+          </button>
+          <p className="mt-1 text-sm text-muted">Le motif est communiqué à l'étudiant.</p>
+          {reject.isError && (
+            <p role="alert" className="mt-2 rounded-lg bg-red-50 px-4 py-3 text-danger">
+              {reject.error.message}
+            </p>
+          )}
+        </div>
+      )}
+      {r.rejectionReason && (
+        <p className="rounded-lg bg-red-50 px-4 py-3 text-danger">
+          <strong>Motif du rejet :</strong> {r.rejectionReason}
+        </p>
+      )}
       <div>
         <h3 className="mb-2 text-sm font-semibold tracking-wide text-muted uppercase">Pièces justificatives</h3>
         <AttachmentList requestId={r.id} attachments={r.attachments} />

@@ -4,6 +4,7 @@ from app.api.v1.deps import get_current_user, get_request_repository
 from app.api.v1.dto.dto_requests import (
     AttachmentResponse,
     ChangeStatusBody,
+    RejectBody,
     DocumentTypeResponse,
     RequestDetailResponse,
     RequestSummaryResponse,
@@ -86,6 +87,8 @@ def _summary(view, actor) -> RequestSummaryResponse:
         study_year=request.study_year,
         submitted_at=request.submitted_at,
         next_status=next_status.value if next_status else None,
+        can_reject=bll_lifecycle.can_reject(actor, request.status),
+        rejection_reason=request.rejection_reason,
     )
 
 
@@ -166,3 +169,13 @@ def get_attachment(
             "X-Content-Type-Options": "nosniff",
         },
     )
+
+
+@router.post("/requests/{request_id}/reject", response_model=RequestDetailResponse)
+def reject_request(
+    request_id: int,
+    body: RejectBody,
+    repo: RequestRepository = Depends(get_request_repository),
+    user=Depends(get_current_user),
+):
+    return _detail(bll_lifecycle.reject_request(repo, user, request_id, body.reason), user)

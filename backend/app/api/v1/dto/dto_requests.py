@@ -32,6 +32,8 @@ class RequestSummaryResponse(BaseModel):
     study_year: str | None
     submitted_at: datetime
     next_status: str | None
+    can_reject: bool = False
+    rejection_reason: str | None = None
 
 
 class StatusChangeResponse(BaseModel):
@@ -59,3 +61,7 @@ class RequestDetailResponse(RequestSummaryResponse):
 
 class ChangeStatusBody(BaseModel):
     status: str = Field(max_length=20)
+
+
+class RejectBody(BaseModel):
+    reason: str = Field(max_length=2000)

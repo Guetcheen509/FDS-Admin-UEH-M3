@@ -159,3 +159,38 @@ describe('frise des statuts', () => {
     expect(within(steps).queryByText(/étape en cours/)).not.toBeInTheDocument()
   })
 })
+
+describe('rejet avec motif (US-012)', () => {
+  it("l'agent rejette avec un motif obligatoire", async () => {
+    const fetchMock = stubApi((url, init) => {
+      if (url.endsWith('/reject')) {
+        return json({ ...SUMMARY, status: 'rejetee', next_status: null, can_reject: false, rejection_reason: 'Carte illisible', history: HISTORY_SOUMISE })
+      }
+      if (url.endsWith('/requests/1')) return json({ ...SUMMARY, status: 'recue', next_status: 'en_traitement', can_reject: true, history: HISTORY_SOUMISE })
+      void init
+      return json([{ ...SUMMARY, status: 'recue', can_reject: true }])
+    })
+    renderWith(<AgentQueuePage />)
+    await userEvent.click(await screen.findByRole('button', { name: 'FDS-ET-20261105-001' }))
+    const button = await screen.findByRole('button', { name: 'Rejeter avec ce motif' })
+    expect(button).toBeDisabled()
+    await userEvent.type(screen.getByLabelText('Rejeter la demande'), 'Carte illisible')
+    await userEvent.click(button)
+    expect(await screen.findByText('Carte illisible')).toBeInTheDocument()
+    const call = fetchMock.mock.calls.find(([url]) => url.endsWith('/reject'))
+    expect(JSON.parse(String(call?.[1]?.body))).toEqual({ reason: 'Carte illisible' })
+  })
+
+  it("l'étudiant voit le motif et peut refaire une demande", async () => {
+    sessionRole = 'etudiant'
+    stubApi((url) =>
+      url.endsWith('/my-requests')
+        ? json([{ ...SUMMARY, status: 'rejetee', rejection_reason: 'Carte illisible' }])
+        : json({ ...SUMMARY, status: 'rejetee', next_status: null, rejection_reason: 'Carte illisible', history: HISTORY_SOUMISE }),
+    )
+    renderWith(<MyRequestsPage />)
+    expect(await screen.findByText('Votre demande a été rejetée.')).toBeInTheDocument()
+    expect(screen.getByText('Carte illisible')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Faire une nouvelle demande' })).toHaveAttribute('href', '/nouvelle-demande')
+  })
+})

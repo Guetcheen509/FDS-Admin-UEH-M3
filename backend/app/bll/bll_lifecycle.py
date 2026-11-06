@@ -8,6 +8,8 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 
 from app.core.exceptions import (
+    RejectionReasonRequiredError,
+    RejectionReasonTooLongError,
     InvalidStatusFilterError,
     RequestNotFoundError,
     TransitionNotAllowedError,
@@ -23,6 +25,12 @@ NEXT_STATUS: dict[RequestStatus, RequestStatus] = {
     RequestStatus.EN_TRAITEMENT: RequestStatus.PRETE,
     RequestStatus.PRETE: RequestStatus.REMISE,
 }
+
+
+# Rejet (US-012) : depuis Reçue ou En traitement seulement (PRD §6 capacité 9,
+# epic-003-refinement.md Q2). Rejetée est un statut final.
+REJECTABLE = frozenset({RequestStatus.RECUE, RequestStatus.EN_TRAITEMENT})
+MAX_REASON_LENGTH = 500
 
 
 @dataclass(frozen=True)
@@ -51,6 +59,11 @@ def parse_status_filter(value: str | None) -> RequestStatus | None:
         return RequestStatus(value)
     except ValueError as error:
         raise InvalidStatusFilterError(value) from error
+
+
+def can_reject(actor: User, current: RequestStatus) -> bool:
+    """Seul l'agent rejette, et seulement une demande Reçue ou En traitement."""
+    return actor.role is Role.AGENT and current in REJECTABLE
 
 
 def next_status_for(actor: User, current: RequestStatus) -> RequestStatus | None:
@@ -105,6 +118,35 @@ def advance_request(
     at = (now or datetime.now(UTC)).astimezone(UTC)
     if not repo.change_status(
         request_id, current, allowed, author_id=actor.id, at=at, erase_kinds=erase_on_entering(allowed)
+    ):
+        raise TransitionNotAllowedError("Cette demande vient d'être modifiée par quelqu'un d'autre. Rechargez la page.")
+    return get_request_detail(repo, actor, request_id)
+
+
+def clean_reason(reason: str | None) -> str:
+    cleaned = " ".join((reason or "").split())
+    if not cleaned:
+        raise RejectionReasonRequiredError()
+    if len(cleaned) > MAX_REASON_LENGTH:
+        raise RejectionReasonTooLongError()
+    return cleaned
+
+
+def reject_request(
+    repo: RequestRepository, actor: User, request_id: int, reason: str | None, now: datetime | None = None
+) -> RequestDetail:
+    """L'agent rejette la demande avec un motif obligatoire, visible par l'étudiant (PRD §2)."""
+    require_role(actor, Role.AGENT)
+    cleaned = clean_reason(reason)
+    view = repo.get_view(request_id)
+    if view is None:
+        raise RequestNotFoundError(request_id)
+    current = view.request.status
+    if current not in REJECTABLE:
+        raise TransitionNotAllowedError("Seule une demande Reçue ou En traitement peut être rejetée.")
+    at = (now or datetime.now(UTC)).astimezone(UTC)
+    if not repo.change_status(
+        request_id, current, RequestStatus.REJETEE, author_id=actor.id, at=at, rejection_reason=cleaned
     ):
         raise TransitionNotAllowedError("Cette demande vient d'être modifiée par quelqu'un d'autre. Rechargez la page.")
     return get_request_detail(repo, actor, request_id)

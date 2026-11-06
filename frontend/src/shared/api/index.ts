@@ -12,6 +12,7 @@ export {
   getRequest,
   getRequests,
   getStudyYears,
+  rejectRequest,
   submitRequest,
   toDocumentType,
   toRequestDetail,
