@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-05T18:32:48Z
+updated: 2026-11-06T03:16:30Z
 ---
 
 # PLAN.md — FDS_ADMIN-UEH
@@ -25,8 +25,8 @@ updated: 2026-11-05T18:32:48Z
 
 | Ordre | Epic | Ce qu'il livre | Workstreams | Priorité | Bloqué par | Statut |
 |---|---|---|---|---|---|---|
-| 1 | `epic-001-socle-et-squelette` | Dépôt structuré, contrôles d'architecture, CI, **premier déploiement** et squelette ambulant de bout en bout | WS-00, tranche de WS-02 et WS-03 | Must | — | 🟡 En cours — ouvert le 2026-11-05, US-001 créée |
-| 2 | `epic-002-comptes-et-acces` | Vrais comptes et vrais rôles | WS-01 | Must | epic-001 | ⏳ Pas démarré |
+| 1 | `epic-001-socle-et-squelette` | Dépôt structuré, contrôles d'architecture, CI, **premier déploiement** et squelette ambulant de bout en bout | WS-00, tranche de WS-02 et WS-03 | Must | — | 🟡 Livré et en production — clôture en attente des relectures (`epic-001-closeout.md`) |
+| 2 | `epic-002-comptes-et-acces` | Vrais comptes et vrais rôles | WS-01 | Must | epic-001 | 🟡 En cours — ouvert le 2026-11-06, affinage validé |
 | 3 | `epic-003-demandes-et-traitement` | Le cœur métier complet : déposer, traiter, rejeter, remettre, être notifié | WS-02, WS-03, WS-04 | Must | epic-002 | ⏳ Pas démarré |
 | 4 | `epic-004-pilotage-et-delais` | Le pilotage du service et les délais | WS-05, WS-03, WS-04 | Should | epic-003 | ⏳ Pas démarré |
 | 5 | `epic-005-complements` | Les compléments | WS-05, WS-06, WS-03 | Could | epic-003 | ⏳ Pas démarré |
@@ -34,6 +34,8 @@ updated: 2026-11-05T18:32:48Z
 **Pourquoi cet ordre.** Must, puis Should, puis Could : c'est le contrat de périmètre du cours. L'epic-001 vient en premier parce qu'il **déploie tôt** — une application presque vide mais en ligne retire le plus gros risque du projet (NFR § Risques) — et qu'il prouve que la chaîne navigateur → API → base fonctionne avant d'y mettre les règles métier. L'epic-002 précède l'epic-003 parce qu'une demande appartient à un étudiant identifié.
 
 **Séquentiel : un Epic à la fois.** Un Epic n'est ouvert qu'une fois le précédent fermé. À l'intérieur d'un Epic, les membres de l'équipe prennent des stories différentes en parallèle dès qu'elles ne touchent pas les mêmes fichiers (par exemple, dans l'epic-004, le tableau de bord et les e-mails enrichis).
+
+**Exception décidée par l'équipe (2026-11-06) : l'epic-002 est ouvert avant la fermeture de l'epic-001.** L'epic-001 est entièrement livré et en production ; il n'attend plus que la relecture de ses cinq stories par les coéquipiers, invités le 2026-11-06. Avec le dépôt définitif le 6 novembre à 23 h 59, attendre ces relectures coûtait du temps de construction. L'exception est bornée : **un seul Epic est en construction à la fois** (l'epic-002) ; l'epic-001 ne reçoit plus de code, seulement sa clôture.
 
 ## Tâches à accomplir — référence
 
@@ -107,9 +109,11 @@ Les Jobs to Be Done sont dans `PRD.md` §4. Le job de l'**étudiant** (soumettre
 
 Les documents fondateurs sont terminés (PRD, NFR, SOLUTION_DESIGN, PLAN, GLOSSARY, PROJECT_WORKFLOW, AGENTS.md) et le suivi GitHub est en place (Milestones, tableau n° 3).
 
-**L'epic-001 est ouvert (2026-11-05).** Son affinage est dans `project-docs/execution/epic-001-socle-et-squelette/epic-001-refinement.md`.
+**L'epic-001 est livré** ; sa clôture attend les relectures (`project-docs/execution/epic-001-socle-et-squelette/epic-001-closeout.md`).
 
-**Prochaine action** : affiner puis construire **US-001 — structure du dépôt, scaffolds et contrôles d'architecture** (issue #1), sur la branche `us-001-structure-et-scaffolds`.
+**L'epic-002 est ouvert (2026-11-06)**, par exception (§ Vue d'ensemble). Son affinage est dans `project-docs/execution/epic-002-comptes-et-acces/epic-002-refinement.md`.
+
+**Prochaine action** : construire **US-006 — inscription d'un étudiant**, première story de l'epic-002.
 
 Au-delà de ce point, le statut courant vit dans `project-docs/execution/EPIC_EXECUTION.md` : cette section ne nomme que la prochaine action.
 

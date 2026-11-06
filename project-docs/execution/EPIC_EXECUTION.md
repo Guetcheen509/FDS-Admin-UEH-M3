@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-06T01:42:42Z
+updated: 2026-11-06T03:16:30Z
 ---
 
 # EPIC_EXECUTION.md — FDS_ADMIN-UEH
@@ -35,6 +35,22 @@ Une application presque vide mais **déployée**, où une demande traverse tout 
 | US-003 | Premier déploiement | 🔵 En revue (en production) | [US-003.md](epic-001-socle-et-squelette/US-003.md) |
 | US-004 | Squelette — soumission d'une demande | 🔵 En revue (en production) | [US-004.md](epic-001-socle-et-squelette/US-004.md) |
 | US-005 | Squelette — traitement et suivi | 🔵 En revue | [US-005.md](epic-001-socle-et-squelette/US-005.md) |
+
+---
+
+## Epic 2 — epic-002-comptes-et-acces
+
+**Workstream :** WS-01 Comptes et accès (et le contrôle d'accès des routes de WS-02 et WS-03 déjà construites)
+**Statut :** 🟡 En cours — ouvert le 2026-11-06 par exception, avant la fermeture de l'epic-001 (`PLAN.md`) ; affinage validé
+**Milestone GitHub :** `epic-002-comptes-et-acces` (n° 2)
+
+Chacun se connecte avec son vrai compte et ne voit que ce que son rôle permet : inscription de l'étudiant avec matricule, connexion par JWT de 8 h, blocage après 5 échecs, mot de passe oublié, comptes du personnel créés par l'administrateur du système, contrôle 401 / 403 / 404 sur toutes les routes, fin des utilisateurs émulés du squelette. Spécifications du Workstream : `functional-specs/ws-func-01-*.md` et `technical-specs/ws-tech-01-*.md`, écrites à la clôture.
+
+**Affinage, règles et questions ouvertes de l'Epic** : [`epic-002-refinement.md`](epic-002-comptes-et-acces/epic-002-refinement.md) — à lire avant toute story de cet Epic.
+
+| User story | Titre | Statut | Spec |
+|---|---|---|---|
+| *(aucune créée — lot proposé dans l'affinage, en attente de validation)* | | | |
 
 ---
 
