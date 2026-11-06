@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { Link } from 'react-router-dom'
 import { config } from '../config'
 
 export type NavItem = { label: string; href: string; active?: boolean }
@@ -35,15 +36,15 @@ export function AppShell({ title, navItems = [], user, children }: AppShellProps
               <ul className="space-y-1">
                 {navItems.map((item) => (
                   <li key={item.href}>
-                    <a
-                      href={item.href}
+                    <Link
+                      to={item.href}
                       aria-current={item.active ? 'page' : undefined}
                       className={`block rounded-lg px-4 py-3 text-base focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                         item.active ? 'bg-navy-600 font-semibold' : 'hover:bg-navy-600/60'
                       }`}
                     >
                       {item.label}
-                    </a>
+                    </Link>
                   </li>
                 ))}
               </ul>
@@ -75,12 +76,12 @@ export function AppShell({ title, navItems = [], user, children }: AppShellProps
 
 function Logo() {
   return (
-    <a href="/" className="flex items-center gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+    <Link to="/" className="flex items-center gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent">
       <span className="flex h-11 w-11 items-center justify-center rounded-lg bg-primary text-lg font-bold">FA</span>
       <span className="text-xl font-bold">
         FDS <span className="text-accent">ADMIN</span>
       </span>
-    </a>
+    </Link>
   )
 }
 
