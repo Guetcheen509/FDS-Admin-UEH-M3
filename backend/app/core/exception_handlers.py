@@ -6,6 +6,7 @@ from app.core.exceptions import (
     AuthenticationError,
     ConflictError,
     ForbiddenError,
+    InvalidResetTokenError,
     InvalidRequestError,
     RequestNotFoundError,
     TransitionNotAllowedError,
@@ -43,3 +44,7 @@ def register_exception_handlers(app: FastAPI) -> None:
     @app.exception_handler(ForbiddenError)
     async def handle_forbidden(request: Request, exc: ForbiddenError) -> JSONResponse:
         return JSONResponse(status_code=403, content={"detail": exc.message})
+
+    @app.exception_handler(InvalidResetTokenError)
+    async def handle_invalid_reset_token(request: Request, exc: InvalidResetTokenError) -> JSONResponse:
+        return JSONResponse(status_code=400, content={"detail": exc.message})

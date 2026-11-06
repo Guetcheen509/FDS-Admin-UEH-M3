@@ -29,3 +29,9 @@ services:
         sync: false
       - key: JWT_SECRET         # clé de signature des jetons (US-007), générée par Render, jamais visible dans le dépôt
         generateValue: true
+      - key: FRONTEND_URL       # adresse du site, pour les liens envoyés par e-mail (US-010)
+        value: https://fds-admin-ueh-m3.vercel.app
+      - key: SMTP_USERNAME      # adresse Gmail qui envoie les e-mails (US-010)
+        sync: false
+      - key: SMTP_PASSWORD      # mot de passe d'APPLICATION Gmail, collé par le capitaine
+        sync: false

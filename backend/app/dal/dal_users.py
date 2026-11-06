@@ -108,3 +108,22 @@ class UserRepository:
         row.locked_until = None
         self._session.commit()
 
+    # --- Mot de passe oublié (US-010) ---
+
+    def set_reset_token(self, user_id: int, token_hash: str, expires_at: datetime) -> None:
+        row = self._session.get(UserRow, user_id)
+        row.reset_token_hash = token_hash
+        row.reset_token_expires_at = expires_at
+        self._session.commit()
+
+    def find_by_reset_token(self, token_hash: str) -> tuple[User, datetime] | None:
+        row = self._session.scalar(select(UserRow).where(UserRow.reset_token_hash == token_hash))
+        if row is None or row.reset_token_expires_at is None:
+            return None
+        return to_user(row), as_utc(row.reset_token_expires_at)
+
+    def clear_reset_token(self, user_id: int) -> None:
+        row = self._session.get(UserRow, user_id)
+        row.reset_token_hash = None
+        row.reset_token_expires_at = None
+        self._session.commit()

@@ -5,6 +5,8 @@ import { LoginPage } from '../pages/login'
 import { MyRequestsPage } from '../pages/my-requests'
 import { NewRequestPage } from '../pages/new-request'
 import { RegisterPage } from '../pages/register'
+import { ForgotPasswordPage } from '../pages/forgot-password'
+import { ResetPasswordPage } from '../pages/reset-password'
 import { RequireRole } from './RequireRole'
 
 const STUDENT = ['etudiant']
@@ -14,6 +16,8 @@ export const router = createBrowserRouter([
   { path: '/', element: <HomePage /> },
   { path: '/connexion', element: <LoginPage /> },
   { path: '/inscription', element: <RegisterPage /> },
+  { path: '/mot-de-passe-oublie', element: <ForgotPasswordPage /> },
+  { path: '/reinitialiser-mot-de-passe', element: <ResetPasswordPage /> },
   {
     path: '/nouvelle-demande',
     element: (
