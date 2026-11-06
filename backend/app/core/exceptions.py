@@ -202,3 +202,25 @@ class RequestLockedError(TransitionNotAllowedError):
 
     def __init__(self) -> None:
         super().__init__("Une demande ne se modifie ou ne s'annule que tant qu'elle est Soumise.")
+
+
+# --- Types de documents (US-016) ---
+
+
+class DocumentTypeLabelError(InvalidRequestError):
+    message = "Le libellé compte de 2 à 100 caractères."
+
+
+class DelayDaysError(InvalidRequestError):
+    message = "Le délai est un nombre entier de jours, de 1 à 365."
+
+
+class DocumentTypeLabelUsedError(ConflictError):
+    message = "Un type de document porte déjà ce libellé."
+
+
+class DocumentTypeMissingError(AppError):
+    """Type inconnu dans la gestion des types : traduite en 404."""
+
+    message = "Ce type de document n'existe pas."
+

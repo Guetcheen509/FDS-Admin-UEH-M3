@@ -6,6 +6,7 @@ from fastapi import Depends
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from app.bll import bll_auth
+from app.dal.dal_document_types import DocumentTypeRepository
 from app.dal.dal_requests import RequestRepository
 from app.dal.dal_users import UserRepository
 from app.dal.database import get_db
@@ -13,6 +14,10 @@ from app.dal.database import get_db
 
 def get_request_repository(db=Depends(get_db)) -> Iterator[RequestRepository]:
     yield RequestRepository(db)
+
+
+def get_document_type_repository(db=Depends(get_db)) -> Iterator[DocumentTypeRepository]:
+    yield DocumentTypeRepository(db)
 
 
 def get_user_repository(db=Depends(get_db)) -> Iterator[UserRepository]:
