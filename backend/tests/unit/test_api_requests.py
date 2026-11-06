@@ -2,24 +2,27 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.main import app
+from tests.conftest import auth_headers
 
 client = TestClient(app)
 
 
-def test_document_types():
+def test_document_types_are_public():
     response = client.get("/api/v1/document-types")
     assert response.status_code == 200
     assert response.json()[0] == {"id": 1, "label": "Relevé de notes", "delay_days": 8, "requires_study_year": True}
 
 
-def test_study_years():
+def test_study_years_are_public():
     response = client.get("/api/v1/study-years")
     assert response.status_code == 200
     assert response.json()[:2] == ["MPC-I", "MPC-II"] and len(response.json()) == 20
 
 
-def test_submit_transcript_returns_201_and_ticket():
-    response = client.post("/api/v1/requests", json={"document_type_id": 1, "study_year": "MPC-II"})
+def test_submit_transcript_returns_201_and_ticket(student):
+    response = client.post(
+        "/api/v1/requests", json={"document_type_id": 1, "study_year": "MPC-II"}, headers=auth_headers(student)
+    )
     assert response.status_code == 201
     body = response.json()
     assert body["status"] == "soumise"
@@ -36,11 +39,12 @@ def test_submit_transcript_returns_201_and_ticket():
         ({"document_type_id": 2, "study_year": "MPC-I"}, "Ce type de document ne concerne pas une année d'études."),
     ],
 )
-def test_business_errors_are_422_with_french_message(payload, message):
-    response = client.post("/api/v1/requests", json=payload)
+def test_business_errors_are_422_with_french_message(student, payload, message):
+    response = client.post("/api/v1/requests", json=payload, headers=auth_headers(student))
     assert response.status_code == 422
     assert response.json() == {"detail": message}
 
 
-def test_malformed_body_is_422():
-    assert client.post("/api/v1/requests", json={"document_type_id": "abc"}).status_code == 422
+def test_malformed_body_is_422(student):
+    response = client.post("/api/v1/requests", json={"document_type_id": "abc"}, headers=auth_headers(student))
+    assert response.status_code == 422

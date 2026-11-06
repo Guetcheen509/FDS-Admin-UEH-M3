@@ -47,7 +47,7 @@ def test_unknown_email_and_wrong_password_give_the_same_error(repo, student, ema
     assert error.value.message == "Adresse e-mail ou mot de passe incorrect."
 
 
-def test_demo_users_without_password_cannot_log_in(repo):
+def test_accounts_without_password_cannot_log_in(repo):
     with pytest.raises(InvalidCredentialsError):
         bll_auth.authenticate(repo, "etudiant.demo@fds-admin.invalid", "", now=NOW)
 

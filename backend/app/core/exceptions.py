@@ -44,10 +44,6 @@ class StudyYearNotAllowedError(InvalidRequestError):
     message = "Ce type de document ne concerne pas une année d'études."
 
 
-class DemoStudentMissingError(AppError):
-    """L'étudiant émulé du squelette n'est pas en base : migration non appliquée."""
-
-
 class InvalidStatusFilterError(InvalidRequestError):
     message = "Ce statut n'existe pas."
 
@@ -62,10 +58,6 @@ class TransitionNotAllowedError(AppError):
     def __init__(self, message: str) -> None:
         super().__init__(message)
         self.message = message
-
-
-class DemoAgentMissingError(AppError):
-    """L'agent émulé du squelette n'est pas en base : migration 0002 non appliquée."""
 
 
 # --- Comptes (epic-002) ---
@@ -137,3 +129,11 @@ class InvalidStaffRoleError(InvalidAccountError):
 class StaffAccountNotFoundError(InvalidAccountError):
     message = "Aucun compte d'agent ou de responsable n'a cette adresse e-mail."
 
+
+# --- Contrôle d'accès (US-009) ---
+
+
+class ForbiddenError(AppError):
+    """Connecté, mais le rôle ne permet pas cette action : traduite en 403."""
+
+    message = "Votre rôle ne permet pas cette action."

@@ -5,6 +5,7 @@ from app.core.exceptions import (
     AccountLockedError,
     AuthenticationError,
     ConflictError,
+    ForbiddenError,
     InvalidRequestError,
     RequestNotFoundError,
     TransitionNotAllowedError,
@@ -39,3 +40,6 @@ def register_exception_handlers(app: FastAPI) -> None:
     async def handle_locked(request: Request, exc: AccountLockedError) -> JSONResponse:
         return JSONResponse(status_code=423, content={"detail": exc.message})
 
+    @app.exception_handler(ForbiddenError)
+    async def handle_forbidden(request: Request, exc: ForbiddenError) -> JSONResponse:
+        return JSONResponse(status_code=403, content={"detail": exc.message})

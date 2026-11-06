@@ -2,8 +2,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { StatusBadge, StatusHistory, actionLabel, statusLabel } from '../../../entities/request'
 import { changeRequestStatus, getRequest, getRequests, type RequestSummary } from '../../../shared/api'
-import { agentNavigation, demoAgent, REFRESH_INTERVAL_MS } from '../../../shared/config'
-import { useShellSession } from '../../../entities/session'
+import { REFRESH_INTERVAL_MS } from '../../../shared/config'
+import { useSession, useShellSession } from '../../../entities/session'
 import { formatDateTime } from '../../../shared/lib'
 import { AppShell, Card } from '../../../shared/ui'
 
@@ -11,7 +11,8 @@ const FILTERS = [null, 'soumise', 'recue', 'en_traitement', 'prete', 'remise'] a
 
 /** File des demandes de l'agent, d'après la maquette A.4 (US-005). */
 export function AgentQueuePage() {
-  const shell = useShellSession(demoAgent)
+  const shell = useShellSession('/agent')
+  const isAgent = useSession().account?.role === 'agent'
   const [filter, setFilter] = useState<string | null>(null)
   const [selectedId, setSelectedId] = useState<number | null>(null)
   const requests = useQuery({
@@ -24,8 +25,7 @@ export function AgentQueuePage() {
 
   return (
     <AppShell
-      title="Demandes à traiter"
-      navItems={agentNavigation.map((item) => ({ ...item, active: item.href === '/agent' }))}
+      title={isAgent ? 'Demandes à traiter' : 'Demandes du service'}
       {...shell}
     >
       <div className="mb-6 flex flex-wrap gap-2" role="group" aria-label="Filtrer par statut">
@@ -59,7 +59,7 @@ export function AgentQueuePage() {
           {shown.length > 0 && <RequestTable requests={shown} selectedId={selectedId} onSelect={setSelectedId} />}
         </Card>
         {selectedId !== null ? (
-          <RequestPanel requestId={selectedId} />
+          <RequestPanel requestId={selectedId} readOnly={!isAgent} />
         ) : (
           <Card className="h-fit text-muted">Choisissez une demande dans la liste pour la traiter.</Card>
         )}
@@ -114,7 +114,7 @@ function RequestTable({
   )
 }
 
-function RequestPanel({ requestId }: { requestId: number }) {
+function RequestPanel({ requestId, readOnly }: { requestId: number; readOnly: boolean }) {
   const queryClient = useQueryClient()
   const detail = useQuery({ queryKey: ['request', requestId], queryFn: () => getRequest(requestId) })
   const advance = useMutation({
@@ -166,7 +166,11 @@ function RequestPanel({ requestId }: { requestId: number }) {
             {actionLabel(r.nextStatus)}
           </button>
         ) : (
-          <p className="mt-2 text-muted">Demande terminée : aucune action possible.</p>
+          <p className="mt-2 text-muted">
+            {readOnly
+              ? 'Lecture seule : seul un agent administratif fait avancer une demande.'
+              : 'Demande terminée : aucune action possible.'}
+          </p>
         )}
         {advance.isError && (
           <p role="alert" className="mt-2 rounded-lg bg-red-50 px-4 py-3 text-danger">

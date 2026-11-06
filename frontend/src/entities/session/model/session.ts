@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from 'react-router-dom'
 import { getMe, getToken, logout as clearSession, type Account } from '../../../shared/api'
+import { navigationByRole } from '../../../shared/config'
 
 /** Libellés des rôles (GLOSSARY.md § Acteurs). */
 const ROLE_LABELS: Record<string, string> = {
@@ -40,17 +41,24 @@ export function useSession(): { account: Account | null; isLoading: boolean; log
 }
 
 type ShellUser = { name: string; role: string }
+type ShellNavItem = { label: string; href: string; active?: boolean }
 
 /**
- * Ce que l'en-tête de la coque affiche : le compte connecté avec « Se déconnecter »,
- * sinon l'utilisateur émulé du squelette avec « Se connecter » (jusqu'à US-009).
+ * Ce que la coque affiche pour la session : l'utilisateur, le menu de son rôle
+ * (l'entrée `activeHref` en surbrillance), « Se déconnecter » ou « Se connecter ».
  */
-export function useShellSession(fallback: ShellUser): { user: ShellUser; onLogout?: () => void; showLogin: boolean } {
+export function useShellSession(activeHref?: string): {
+  user?: ShellUser
+  navItems: ShellNavItem[]
+  onLogout?: () => void
+  showLogin: boolean
+} {
   const navigate = useNavigate()
   const { account, logout } = useSession()
-  if (!account) return { user: fallback, showLogin: true }
+  if (!account) return { navItems: [], showLogin: true }
   return {
     user: headerUser(account),
+    navItems: (navigationByRole[account.role] ?? []).map((item) => ({ ...item, active: item.href === activeHref })),
     onLogout: () => {
       logout()
       navigate('/connexion')
@@ -58,4 +66,3 @@ export function useShellSession(fallback: ShellUser): { user: ShellUser; onLogou
     showLogin: false,
   }
 }
-

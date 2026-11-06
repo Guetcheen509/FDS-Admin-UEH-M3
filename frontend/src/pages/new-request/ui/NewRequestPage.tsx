@@ -2,7 +2,6 @@ import { useMutation, useQuery } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { getDocumentTypes, getStudyYears, submitRequest, type SubmitRequestInput, type SubmittedRequest } from '../../../shared/api'
-import { demoStudent, studentNavigation } from '../../../shared/config'
 import { useShellSession } from '../../../entities/session'
 import { AppShell, Card } from '../../../shared/ui'
 
@@ -12,13 +11,12 @@ const fieldInput =
 
 /** Soumission d'une demande, d'après la maquette A.2 (US-004, squelette sans fichiers). */
 export function NewRequestPage() {
-  const shell = useShellSession(demoStudent)
+  const shell = useShellSession('/nouvelle-demande')
   const [submitted, setSubmitted] = useState<SubmittedRequest | null>(null)
 
   return (
     <AppShell
       title="Nouvelle demande"
-      navItems={studentNavigation.map((item) => ({ ...item, active: item.href === '/nouvelle-demande' }))}
       {...shell}
     >
       {submitted ? (

@@ -8,15 +8,14 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 
 from app.core.exceptions import (
-    DemoAgentMissingError,
-    DemoStudentMissingError,
     InvalidStatusFilterError,
     RequestNotFoundError,
     TransitionNotAllowedError,
 )
+from app.bll.bll_access import STAFF, require_role
 from app.dal.dal_requests import RequestRepository
-from app.entities.ent_reference import RequestStatus
-from app.entities.ent_request import RequestView, StatusChange
+from app.entities.ent_reference import RequestStatus, Role
+from app.entities.ent_request import RequestView, StatusChange, User
 
 NEXT_STATUS: dict[RequestStatus, RequestStatus] = {
     RequestStatus.SOUMISE: RequestStatus.RECUE,
@@ -47,33 +46,41 @@ def parse_status_filter(value: str | None) -> RequestStatus | None:
         raise InvalidStatusFilterError(value) from error
 
 
-def list_requests(repo: RequestRepository, status: str | None = None) -> list[RequestView]:
+def next_status_for(actor: User, current: RequestStatus) -> RequestStatus | None:
+    """Le prochain statut que CET utilisateur peut donner : seul l'agent fait avancer (PRD §5)."""
+    return next_status(current) if actor.role is Role.AGENT else None
+
+
+def list_requests(repo: RequestRepository, actor: User, status: str | None = None) -> list[RequestView]:
+    """La file : réservée au personnel administratif."""
+    require_role(actor, *STAFF)
     return repo.list_views(parse_status_filter(status))
 
 
-def list_my_requests(repo: RequestRepository) -> list[RequestView]:
-    """Demandes de l'étudiant émulé ; l'epic-002 passera l'étudiant connecté."""
-    student = repo.get_demo_student()
-    if student is None:
-        raise DemoStudentMissingError()
-    return repo.list_views_for_student(student.id)
+def list_my_requests(repo: RequestRepository, actor: User) -> list[RequestView]:
+    require_role(actor, Role.ETUDIANT)
+    return repo.list_views_for_student(actor.id)
 
 
-def get_request_detail(repo: RequestRepository, request_id: int) -> RequestDetail:
+def get_request_detail(repo: RequestRepository, actor: User, request_id: int) -> RequestDetail:
+    """Le personnel lit toute demande ; un étudiant, seulement la sienne (404 sinon)."""
     view = repo.get_view(request_id)
     if view is None:
+        raise RequestNotFoundError(request_id)
+    if actor.role is Role.ETUDIANT and view.request.student_id != actor.id:
         raise RequestNotFoundError(request_id)
     return RequestDetail(
         view=view,
         history=repo.history(request_id),
-        next_status=next_status(view.request.status),
+        next_status=next_status_for(actor, view.request.status),
     )
 
 
 def advance_request(
-    repo: RequestRepository, request_id: int, target: str, now: datetime | None = None
+    repo: RequestRepository, actor: User, request_id: int, target: str, now: datetime | None = None
 ) -> RequestDetail:
-    """Fait passer la demande à `target`, qui doit être son prochain statut."""
+    """L'agent connecté fait passer la demande à `target`, qui doit être son prochain statut."""
+    require_role(actor, Role.AGENT)
     target_status = parse_status_filter(target)
     view = repo.get_view(request_id)
     if view is None:
@@ -87,10 +94,7 @@ def advance_request(
             "Une demande ne peut avancer que d'une étape à la fois, dans l'ordre : "
             "Soumise, Reçue, En traitement, Prête, Remise."
         )
-    agent = repo.get_demo_agent()
-    if agent is None:
-        raise DemoAgentMissingError()
     at = (now or datetime.now(UTC)).astimezone(UTC)
-    if not repo.change_status(request_id, current, allowed, author_id=agent.id, at=at):
+    if not repo.change_status(request_id, current, allowed, author_id=actor.id, at=at):
         raise TransitionNotAllowedError("Cette demande vient d'être modifiée par quelqu'un d'autre. Rechargez la page.")
-    return get_request_detail(repo, request_id)
+    return get_request_detail(repo, actor, request_id)

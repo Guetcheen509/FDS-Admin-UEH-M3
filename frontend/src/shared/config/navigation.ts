@@ -1,18 +1,14 @@
-/** Entrées du panneau latéral (maquettes A.2 à A.4). Les rôles sont émulés jusqu'à l'epic-002. */
-export const studentNavigation = [
-  { label: 'Accueil', href: '/' },
-  { label: 'Mes demandes', href: '/mes-demandes' },
-  { label: 'Nouvelle demande', href: '/nouvelle-demande' },
-  { label: 'Espace agent (démo)', href: '/agent' },
-] as const
+/** Entrées du panneau latéral, par rôle (maquettes A.2 à A.4 ; PRD §5). */
+export type NavigationEntry = { label: string; href: string }
 
-export const agentNavigation = [
-  { label: 'File de demandes', href: '/agent' },
-  { label: 'Espace étudiant (démo)', href: '/mes-demandes' },
-] as const
-
-export const demoStudent = { name: 'Étudiant Démo', role: 'Étudiant (démonstration)' } as const
-export const demoAgent = { name: 'Agent Démo', role: 'Agent administratif (démonstration)' } as const
+export const navigationByRole: Record<string, readonly NavigationEntry[]> = {
+  etudiant: [
+    { label: 'Mes demandes', href: '/mes-demandes' },
+    { label: 'Nouvelle demande', href: '/nouvelle-demande' },
+  ],
+  agent: [{ label: 'File de demandes', href: '/agent' }],
+  responsable: [{ label: 'File de demandes', href: '/agent' }],
+}
 
 /** Rafraîchissement des écrans de suivi (SOLUTION_DESIGN.md §8). */
 export const REFRESH_INTERVAL_MS = 30_000
