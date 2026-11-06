@@ -46,3 +46,24 @@ class NewRequest:
     study_year: str | None
     submitted_at: datetime
     expected_expiry_at: datetime
+
+
+@dataclass(frozen=True)
+class RequestView:
+    """Une demande telle qu'on la liste et l'affiche : avec l'étudiant et le type."""
+
+    request: Request
+    student_first_name: str
+    student_last_name: str
+    document_type_label: str
+
+
+@dataclass(frozen=True)
+class StatusChange:
+    """Une ligne de l'historique. `author_role` vaut None pour le Système."""
+
+    old_status: RequestStatus | None
+    new_status: RequestStatus
+    changed_at: datetime
+    author_id: int | None
+    author_role: Role | None

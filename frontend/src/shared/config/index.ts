@@ -8,4 +8,4 @@ export const config = {
   backgroundImage: '/images/campus-fds.webp',
 } as const
 
-export { demoStudent, studentNavigation } from './navigation'
+export { agentNavigation, demoAgent, demoStudent, REFRESH_INTERVAL_MS, studentNavigation } from './navigation'

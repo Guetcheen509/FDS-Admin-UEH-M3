@@ -1,0 +1,127 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import type { ReactNode } from 'react'
+import { MemoryRouter } from 'react-router-dom'
+import { AgentQueuePage } from '../../src/pages/agent-queue'
+import { MyRequestsPage } from '../../src/pages/my-requests'
+
+const SUMMARY = {
+  id: 1,
+  ticket: 'FDS-ET-20261105-001',
+  student_name: 'Étudiant Démo',
+  document_type: 'Relevé de notes',
+  status: 'soumise',
+  study_year: 'MPC-II',
+  submitted_at: '2026-11-05T17:00:00Z',
+  next_status: 'recue',
+}
+const HISTORY_SOUMISE = [{ old_status: null, new_status: 'soumise', changed_at: '2026-11-05T17:00:00Z', author_role: 'etudiant' }]
+
+type Handler = (url: string, init?: RequestInit) => Response
+function stubApi(handler: Handler) {
+  const fetchMock = vi.fn(async (url: string, init?: RequestInit) => handler(url, init))
+  vi.stubGlobal('fetch', fetchMock)
+  return fetchMock
+}
+const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status })
+
+function renderWith(page: ReactNode) {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  return render(
+    <QueryClientProvider client={client}>
+      <MemoryRouter>{page}</MemoryRouter>
+    </QueryClientProvider>,
+  )
+}
+
+afterEach(() => vi.unstubAllGlobals())
+
+describe("file de l'agent", () => {
+  it('filtre par statut avec les compteurs', async () => {
+    stubApi(() => json([SUMMARY, { ...SUMMARY, id: 2, ticket: 'FDS-ET-20261105-002', status: 'prete', next_status: 'remise' }]))
+    renderWith(<AgentQueuePage />)
+    expect(await screen.findByRole('button', { name: 'Toutes (2)' })).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Prête (1)' }))
+    expect(screen.queryByText('FDS-ET-20261105-001')).not.toBeInTheDocument()
+    expect(screen.getByText('FDS-ET-20261105-002')).toBeInTheDocument()
+  })
+
+  it("propose l'action du prochain statut et l'applique", async () => {
+    const fetchMock = stubApi((url, init) => {
+      if (init?.method === 'PATCH') {
+        return json({ ...SUMMARY, status: 'recue', next_status: 'en_traitement', history: [...HISTORY_SOUMISE, { old_status: 'soumise', new_status: 'recue', changed_at: '2026-11-05T18:00:00Z', author_role: 'agent' }] })
+      }
+      if (url.endsWith('/requests/1')) return json({ ...SUMMARY, history: HISTORY_SOUMISE })
+      return json([SUMMARY])
+    })
+    renderWith(<AgentQueuePage />)
+    await userEvent.click(await screen.findByRole('button', { name: 'FDS-ET-20261105-001' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Accuser réception' }))
+    expect(await screen.findByRole('button', { name: 'Démarrer le traitement' })).toBeInTheDocument()
+    const patch = fetchMock.mock.calls.find((call) => call[1]?.method === 'PATCH')
+    expect(patch?.[0]).toBe('http://localhost:8000/api/v1/requests/1/status')
+    expect(JSON.parse(String(patch?.[1]?.body))).toEqual({ status: 'recue' })
+  })
+
+  it("affiche le refus de l'API", async () => {
+    stubApi((url, init) => {
+      if (init?.method === 'PATCH') return json({ detail: "Cette demande vient d'être modifiée par quelqu'un d'autre. Rechargez la page." }, 409)
+      if (url.endsWith('/requests/1')) return json({ ...SUMMARY, history: HISTORY_SOUMISE })
+      return json([SUMMARY])
+    })
+    renderWith(<AgentQueuePage />)
+    await userEvent.click(await screen.findByRole('button', { name: 'FDS-ET-20261105-001' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Accuser réception' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent("modifiée par quelqu'un d'autre")
+  })
+
+  it('ne propose aucune action pour une demande remise', async () => {
+    stubApi((url) =>
+      url.endsWith('/requests/1') ? json({ ...SUMMARY, status: 'remise', next_status: null, history: HISTORY_SOUMISE }) : json([{ ...SUMMARY, status: 'remise', next_status: null }]),
+    )
+    renderWith(<AgentQueuePage />)
+    await userEvent.click(await screen.findByRole('button', { name: 'FDS-ET-20261105-001' }))
+    expect(await screen.findByText('Demande terminée : aucune action possible.')).toBeInTheDocument()
+  })
+})
+
+describe('Mes demandes', () => {
+  it('montre la frise, le message « prêt » et l’historique avec « Vous »', async () => {
+    const history = [
+      ...HISTORY_SOUMISE,
+      { old_status: 'soumise', new_status: 'recue', changed_at: '2026-11-05T18:00:00Z', author_role: 'agent' },
+      { old_status: 'recue', new_status: 'en_traitement', changed_at: '2026-11-05T19:00:00Z', author_role: 'agent' },
+      { old_status: 'en_traitement', new_status: 'prete', changed_at: '2026-11-05T20:00:00Z', author_role: 'agent' },
+    ]
+    stubApi((url) =>
+      url.endsWith('/my-requests') ? json([{ ...SUMMARY, status: 'prete' }]) : json({ ...SUMMARY, status: 'prete', next_status: 'remise', history }),
+    )
+    renderWith(<MyRequestsPage />)
+    expect(await screen.findByText('Votre document est prêt.')).toBeInTheDocument()
+    const steps = screen.getByRole('list', { name: 'Étapes de la demande' })
+    expect(within(steps).getByText(/étape en cours/)).toBeInTheDocument()
+    expect(within(steps).getAllByText(/étape faite/)).toHaveLength(3)
+    expect(screen.getByText('Vous')).toBeInTheDocument()
+    expect(screen.getAllByText('Agent administratif')).toHaveLength(3)
+  })
+
+  it("invite à faire une demande quand il n'y en a aucune", async () => {
+    stubApi(() => json([]))
+    renderWith(<MyRequestsPage />)
+    expect(await screen.findByRole('link', { name: 'Faire une demande' })).toBeInTheDocument()
+  })
+})
+
+describe('frise des statuts', () => {
+  it('marque Remise comme faite, sans étape en cours', async () => {
+    const history = [{ old_status: 'prete', new_status: 'remise', changed_at: '2026-11-05T21:00:00Z', author_role: 'agent' }]
+    stubApi((url) =>
+      url.endsWith('/my-requests') ? json([{ ...SUMMARY, status: 'remise' }]) : json({ ...SUMMARY, status: 'remise', next_status: null, history }),
+    )
+    renderWith(<MyRequestsPage />)
+    const steps = await screen.findByRole('list', { name: 'Étapes de la demande' })
+    expect(within(steps).getAllByText(/étape faite/)).toHaveLength(5)
+    expect(within(steps).queryByText(/étape en cours/)).not.toBeInTheDocument()
+  })
+})

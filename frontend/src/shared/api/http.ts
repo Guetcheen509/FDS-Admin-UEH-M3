@@ -35,12 +35,21 @@ export async function apiGet<T>(path: string, fetchImpl: typeof fetch = fetch): 
   return (await response.json()) as T
 }
 
-export async function apiPost<T>(path: string, body: unknown, fetchImpl: typeof fetch = fetch): Promise<T> {
+async function sendJson<T>(method: string, path: string, body: unknown, fetchImpl: typeof fetch): Promise<T> {
   const response = await fetchImpl(url(path), {
-    method: 'POST',
+    method,
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
   })
   if (!response.ok) throw await readError(response)
   return (await response.json()) as T
 }
+
+export async function apiPost<T>(path: string, body: unknown, fetchImpl: typeof fetch = fetch): Promise<T> {
+  return sendJson<T>('POST', path, body, fetchImpl)
+}
+
+export async function apiPatch<T>(path: string, body: unknown, fetchImpl: typeof fetch = fetch): Promise<T> {
+  return sendJson<T>('PATCH', path, body, fetchImpl)
+}
+
