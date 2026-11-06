@@ -11,8 +11,6 @@ from app.dal.dal_tables import DocumentTypeRow, RequestRow, StatusHistoryRow, Us
 from app.entities.ent_reference import RequestStatus, Role
 from app.entities.ent_request import DocumentType, NewRequest, Request, RequestView, StatusChange, User
 
-DEMO_STUDENT_NUMBER = "999"
-DEMO_AGENT_EMAIL = "agent.demo@fds-admin.invalid"
 
 
 def as_utc(value: datetime) -> datetime:
@@ -58,9 +56,6 @@ class RequestRepository:
     def __init__(self, session: Session) -> None:
         self._session = session
 
-    def get_demo_student(self) -> User | None:
-        row = self._session.scalar(select(UserRow).where(UserRow.student_number == DEMO_STUDENT_NUMBER))
-        return to_user(row) if row else None
 
     def list_active_document_types(self) -> list[DocumentType]:
         rows = self._session.scalars(
@@ -109,9 +104,6 @@ class RequestRepository:
 
     # --- Lectures et transitions (US-005) ---
 
-    def get_demo_agent(self) -> User | None:
-        row = self._session.scalar(select(UserRow).where(UserRow.email == DEMO_AGENT_EMAIL))
-        return to_user(row) if row else None
 
     def _views(self, *conditions) -> list[RequestView]:
         query = (

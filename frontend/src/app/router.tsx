@@ -5,12 +5,37 @@ import { LoginPage } from '../pages/login'
 import { MyRequestsPage } from '../pages/my-requests'
 import { NewRequestPage } from '../pages/new-request'
 import { RegisterPage } from '../pages/register'
+import { RequireRole } from './RequireRole'
+
+const STUDENT = ['etudiant']
+const STAFF = ['agent', 'responsable']
 
 export const router = createBrowserRouter([
   { path: '/', element: <HomePage /> },
-  { path: '/nouvelle-demande', element: <NewRequestPage /> },
-  { path: '/mes-demandes', element: <MyRequestsPage /> },
-  { path: '/agent', element: <AgentQueuePage /> },
-  { path: '/inscription', element: <RegisterPage /> },
   { path: '/connexion', element: <LoginPage /> },
+  { path: '/inscription', element: <RegisterPage /> },
+  {
+    path: '/nouvelle-demande',
+    element: (
+      <RequireRole roles={STUDENT}>
+        <NewRequestPage />
+      </RequireRole>
+    ),
+  },
+  {
+    path: '/mes-demandes',
+    element: (
+      <RequireRole roles={STUDENT}>
+        <MyRequestsPage />
+      </RequireRole>
+    ),
+  },
+  {
+    path: '/agent',
+    element: (
+      <RequireRole roles={STAFF}>
+        <AgentQueuePage />
+      </RequireRole>
+    ),
+  },
 ])

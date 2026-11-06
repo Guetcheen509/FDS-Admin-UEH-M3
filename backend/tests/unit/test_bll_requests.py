@@ -1,19 +1,20 @@
 from datetime import UTC, datetime
 
 import pytest
+from sqlalchemy import text
 
 from app.bll import bll_requests
 from app.core.exceptions import (
-    DemoStudentMissingError,
     DocumentTypeNotFoundError,
     DuplicateKeyError,
+    ForbiddenError,
     InvalidStudyYearError,
     StudyYearNotAllowedError,
     StudyYearRequiredError,
 )
 from app.dal.dal_requests import RequestRepository
-from app.entities.ent_reference import STUDY_YEARS, RequestStatus
-from app.entities.ent_request import DocumentType
+from app.entities.ent_reference import STUDY_YEARS, RequestStatus, Role
+from app.entities.ent_request import DocumentType, User
 
 RELEVE, ATTESTATION = 1, 2  # identifiants posés par la migration 0001
 NOON_UTC = datetime(2026, 11, 5, 17, 0, tzinfo=UTC)  # 12 h en Haïti
@@ -71,9 +72,10 @@ def test_document_types_seeded(db_session):
     assert labels == ["Relevé de notes", "Attestation", "Certificat MPC-II"]
 
 
-def test_submit_creates_soumise_request_with_ticket(db_session):
+def test_submit_belongs_to_the_connected_student(db_session, student):
     repo = RequestRepository(db_session)
-    created = bll_requests.submit_request(repo, RELEVE, "MPC-II", now=NOON_UTC)
+    created = bll_requests.submit_request(repo, student, RELEVE, "MPC-II", now=NOON_UTC)
+    assert created.student_id == student.id
     assert created.ticket == "FDS-ET-20261105-001"
     assert created.status is RequestStatus.SOUMISE
     assert created.study_year == "MPC-II"
@@ -81,49 +83,55 @@ def test_submit_creates_soumise_request_with_ticket(db_session):
     assert (created.expected_expiry_at - created.submitted_at).days == 8
 
 
-def test_submit_writes_first_history_line(db_session):
-    from sqlalchemy import text
+def test_ticket_uses_the_student_first_name(db_session, other_student):
+    created = bll_requests.submit_request(RequestRepository(db_session), other_student, ATTESTATION, None, now=NOON_UTC)
+    assert created.ticket == "FDS-PA-20261105-001"
 
-    created = bll_requests.submit_request(RequestRepository(db_session), ATTESTATION, None, now=NOON_UTC)
+
+@pytest.mark.parametrize("role", ["agent", "responsable"])
+def test_only_students_submit(db_session, agent, responsable, role):
+    actor = agent if role == "agent" else responsable
+    with pytest.raises(ForbiddenError):
+        bll_requests.submit_request(RequestRepository(db_session), actor, ATTESTATION, None)
+
+
+def test_submit_writes_first_history_line(db_session, student):
+    created = bll_requests.submit_request(RequestRepository(db_session), student, ATTESTATION, None, now=NOON_UTC)
     rows = db_session.execute(
         text("SELECT old_status, new_status, author_id FROM status_history WHERE request_id = :id"),
         {"id": created.id},
     ).all()
     assert len(rows) == 1
-    assert rows[0][0] is None and rows[0][1] == "soumise" and rows[0][2] == created.student_id
+    assert rows[0][0] is None and rows[0][1] == "soumise" and rows[0][2] == student.id
 
 
-def test_sequence_counts_requests_of_the_day_and_restarts(db_session):
+def test_sequence_counts_requests_of_the_day_and_restarts(db_session, student, other_student):
     repo = RequestRepository(db_session)
-    first = bll_requests.submit_request(repo, ATTESTATION, None, now=NOON_UTC)
-    second = bll_requests.submit_request(repo, ATTESTATION, None, now=NOON_UTC)
-    next_day = bll_requests.submit_request(repo, ATTESTATION, None, now=datetime(2026, 11, 6, 17, tzinfo=UTC))
+    first = bll_requests.submit_request(repo, student, ATTESTATION, None, now=NOON_UTC)
+    second = bll_requests.submit_request(repo, other_student, ATTESTATION, None, now=NOON_UTC)
+    next_day = bll_requests.submit_request(repo, student, ATTESTATION, None, now=datetime(2026, 11, 6, 17, tzinfo=UTC))
     assert [first.ticket, second.ticket, next_day.ticket] == [
         "FDS-ET-20261105-001",
-        "FDS-ET-20261105-002",
+        "FDS-PA-20261105-002",
         "FDS-ET-20261106-001",
     ]
 
 
-def test_submit_unknown_type(db_session):
+def test_submit_unknown_type(db_session, student):
     with pytest.raises(DocumentTypeNotFoundError):
-        bll_requests.submit_request(RequestRepository(db_session), 999, None)
+        bll_requests.submit_request(RequestRepository(db_session), student, 999, None)
+
+
+JOAS = User(id=1, first_name="Joas", last_name="N", role=Role.ETUDIANT)
 
 
 class _FakeRepo:
     """Dépôt minimal pour les cas que la vraie base ne produit pas facilement."""
 
-    def __init__(self, student=True, active=True, collisions=0):
-        from app.entities.ent_reference import Role
-        from app.entities.ent_request import User
-
-        self.student = User(id=1, first_name="Joas", last_name="N", role=Role.ETUDIANT) if student else None
+    def __init__(self, active=True, collisions=0):
         self.type = DocumentType(id=1, label="A", delay_days=8, requires_study_year=False, active=active)
         self.collisions = collisions
         self.calls = 0
-
-    def get_demo_student(self):
-        return self.student
 
     def get_document_type(self, _):
         return self.type
@@ -140,19 +148,14 @@ class _FakeRepo:
 
 def test_inactive_type_is_refused():
     with pytest.raises(DocumentTypeNotFoundError):
-        bll_requests.submit_request(_FakeRepo(active=False), 1, None)
-
-
-def test_missing_demo_student():
-    with pytest.raises(DemoStudentMissingError):
-        bll_requests.submit_request(_FakeRepo(student=False), 1, None)
+        bll_requests.submit_request(_FakeRepo(active=False), JOAS, 1, None)
 
 
 def test_ticket_collision_is_retried():
-    created = bll_requests.submit_request(_FakeRepo(collisions=1), 1, None, now=NOON_UTC)
+    created = bll_requests.submit_request(_FakeRepo(collisions=1), JOAS, 1, None, now=NOON_UTC)
     assert created.ticket == "FDS-JO-20261105-002"
 
 
 def test_ticket_collision_gives_up_after_three_attempts():
     with pytest.raises(DuplicateKeyError):
-        bll_requests.submit_request(_FakeRepo(collisions=3), 1, None, now=NOON_UTC)
+        bll_requests.submit_request(_FakeRepo(collisions=3), JOAS, 1, None, now=NOON_UTC)

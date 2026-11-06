@@ -54,5 +54,60 @@ def clean_requests():
     with engine.begin() as connection:
         connection.execute(text("DELETE FROM status_history"))
         connection.execute(text("DELETE FROM requests"))
-        # Comptes créés par un test ; les utilisateurs émulés (adresses .invalid) restent.
-        connection.execute(text("DELETE FROM users WHERE email NOT LIKE '%.invalid'"))
+        # Tous les comptes : depuis US-009, la migration n'en crée plus aucun.
+        connection.execute(text("DELETE FROM users"))
+
+
+# --- Comptes réels pour les tests (US-009 : plus d'utilisateurs émulés) ---
+
+
+def make_user(role: str, email: str, first_name: str = "Joas", student_number: str | None = None):
+    """Crée un compte avec le mot de passe « motdepasse8 » et le renvoie (entity User)."""
+    from app.core.security import hash_password
+    from app.dal.dal_users import UserRepository
+    from app.dal.database import SessionLocal
+    from app.entities.ent_reference import Role
+    from app.entities.ent_request import NewUser
+
+    session = SessionLocal()
+    try:
+        repo = UserRepository(session)
+        user = repo.add_user(NewUser(first_name=first_name, last_name="Test", email=email, role=Role(role), password_hash=hash_password("motdepasse8")))
+        if student_number:
+            from sqlalchemy import text
+
+            session.execute(text("UPDATE users SET student_number = :n WHERE id = :id"), {"n": student_number, "id": user.id})
+            session.commit()
+        return user
+    finally:
+        session.close()
+
+
+def auth_headers(user) -> dict[str, str]:
+    from datetime import UTC, datetime, timedelta
+
+    from app.core.config import settings
+    from app.core.security import create_access_token
+
+    token = create_access_token(user.id, user.role.value, datetime.now(UTC), timedelta(hours=8), settings.jwt_secret)
+    return {"Authorization": f"Bearer {token}"}
+
+
+@pytest.fixture
+def student():
+    return make_user("etudiant", "etudiant@exemple.com", "Étudiant", "EN-2024-001")
+
+
+@pytest.fixture
+def other_student():
+    return make_user("etudiant", "autre@exemple.com", "Paul", "EN-2024-002")
+
+
+@pytest.fixture
+def agent():
+    return make_user("agent", "agent@exemple.com", "Marie")
+
+
+@pytest.fixture
+def responsable():
+    return make_user("responsable", "responsable@exemple.com", "Rose")

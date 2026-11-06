@@ -5,16 +5,16 @@ from datetime import UTC, datetime, timedelta
 from zoneinfo import ZoneInfo
 
 from app.core.exceptions import (
-    DemoStudentMissingError,
     DocumentTypeNotFoundError,
     DuplicateKeyError,
     InvalidStudyYearError,
     StudyYearNotAllowedError,
     StudyYearRequiredError,
 )
+from app.bll.bll_access import require_role
 from app.dal.dal_requests import RequestRepository
-from app.entities.ent_reference import STUDY_YEARS, RequestStatus
-from app.entities.ent_request import DocumentType, NewRequest, Request
+from app.entities.ent_reference import STUDY_YEARS, RequestStatus, Role
+from app.entities.ent_request import DocumentType, NewRequest, Request, User
 
 # La date du ticket est celle vécue par l'étudiant, en Haïti.
 HAITI = ZoneInfo("America/Port-au-Prince")
@@ -58,17 +58,13 @@ def list_study_years() -> list[str]:
 
 def submit_request(
     repo: RequestRepository,
+    student: User,
     document_type_id: int,
     study_year: str | None,
     now: datetime | None = None,
 ) -> Request:
-    """Soumet une demande pour l'étudiant émulé du squelette (US-004).
-
-    L'authentification (epic-002) remplacera l'étudiant émulé par l'étudiant connecté.
-    """
-    student = repo.get_demo_student()
-    if student is None:
-        raise DemoStudentMissingError()
+    """Soumet une demande au nom de l'étudiant connecté — et de lui seul (PRD §5)."""
+    require_role(student, Role.ETUDIANT)
 
     document_type = repo.get_document_type(document_type_id)
     if document_type is None or not document_type.active:

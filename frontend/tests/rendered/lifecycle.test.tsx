@@ -19,8 +19,15 @@ const SUMMARY = {
 const HISTORY_SOUMISE = [{ old_status: null, new_status: 'soumise', changed_at: '2026-11-05T17:00:00Z', author_role: 'etudiant' }]
 
 type Handler = (url: string, init?: RequestInit) => Response
+/** Rôle de la session simulée ; `/auth/me` répond avec ce compte (US-009). */
+let sessionRole = 'agent'
+
 function stubApi(handler: Handler) {
-  const fetchMock = vi.fn(async (url: string, init?: RequestInit) => handler(url, init))
+  const fetchMock = vi.fn(async (url: string, init?: RequestInit) =>
+    url.endsWith('/auth/me')
+      ? json({ id: 9, first_name: 'Marie', last_name: 'Test', email: 'm@exemple.com', student_number: null, role: sessionRole })
+      : handler(url, init),
+  )
   vi.stubGlobal('fetch', fetchMock)
   return fetchMock
 }
@@ -35,7 +42,14 @@ function renderWith(page: ReactNode) {
   )
 }
 
-afterEach(() => vi.unstubAllGlobals())
+beforeEach(() => {
+  sessionRole = 'agent'
+  localStorage.setItem('fds-admin.token', 'jeton-de-test')
+})
+afterEach(() => {
+  vi.unstubAllGlobals()
+  localStorage.clear()
+})
 
 describe("file de l'agent", () => {
   it('filtre par statut avec les compteurs', async () => {
@@ -86,7 +100,23 @@ describe("file de l'agent", () => {
   })
 })
 
+describe('file en lecture seule pour le responsable', () => {
+  it("n'offre aucune action au responsable", async () => {
+    sessionRole = 'responsable'
+    stubApi((url) => (url.endsWith('/requests/1') ? json({ ...SUMMARY, next_status: null, history: HISTORY_SOUMISE }) : json([{ ...SUMMARY, next_status: null }])))
+    renderWith(<AgentQueuePage />)
+    expect(await screen.findByRole('heading', { level: 1, name: 'Demandes du service' })).toBeInTheDocument()
+    await userEvent.click(await screen.findByRole('button', { name: 'FDS-ET-20261105-001' }))
+    expect(await screen.findByText(/Lecture seule/)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Accuser réception' })).not.toBeInTheDocument()
+  })
+})
+
 describe('Mes demandes', () => {
+  beforeEach(() => {
+    sessionRole = 'etudiant'
+  })
+
   it('montre la frise, le message « prêt » et l’historique avec « Vous »', async () => {
     const history = [
       ...HISTORY_SOUMISE,
@@ -114,6 +144,10 @@ describe('Mes demandes', () => {
 })
 
 describe('frise des statuts', () => {
+  beforeEach(() => {
+    sessionRole = 'etudiant'
+  })
+
   it('marque Remise comme faite, sans étape en cours', async () => {
     const history = [{ old_status: 'prete', new_status: 'remise', changed_at: '2026-11-05T21:00:00Z', author_role: 'agent' }]
     stubApi((url) =>
