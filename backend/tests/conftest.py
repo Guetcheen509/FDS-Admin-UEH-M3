@@ -11,6 +11,7 @@ from pathlib import Path
 _DB_FILE = Path(tempfile.mkdtemp(prefix="fds-tests-")) / "test.db"
 os.environ["DATABASE_URL"] = f"sqlite:///{_DB_FILE.as_posix()}"
 os.environ.setdefault("ENVIRONMENT", "test")
+os.environ["JWT_SECRET"] = "cle-de-test-uniquement-jamais-en-production"
 
 import pytest  # noqa: E402
 from alembic import command  # noqa: E402

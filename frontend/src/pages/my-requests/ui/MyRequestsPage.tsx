@@ -4,11 +4,13 @@ import { Link } from 'react-router-dom'
 import { StatusBadge, StatusHistory, StatusTimeline } from '../../../entities/request'
 import { getMyRequests, getRequest } from '../../../shared/api'
 import { demoStudent, REFRESH_INTERVAL_MS, studentNavigation } from '../../../shared/config'
+import { useShellSession } from '../../../entities/session'
 import { formatDateTime } from '../../../shared/lib'
 import { AppShell, Card } from '../../../shared/ui'
 
 /** Suivi des demandes de l'étudiant, d'après la maquette A.3 (US-005). */
 export function MyRequestsPage() {
+  const shell = useShellSession(demoStudent)
   const [chosenId, setChosenId] = useState<number | null>(null)
   const mine = useQuery({ queryKey: ['my-requests'], queryFn: () => getMyRequests(), refetchInterval: REFRESH_INTERVAL_MS })
   const requests = mine.data ?? []
@@ -18,7 +20,7 @@ export function MyRequestsPage() {
     <AppShell
       title="Mes demandes"
       navItems={studentNavigation.map((item) => ({ ...item, active: item.href === '/mes-demandes' }))}
-      user={demoStudent}
+      {...shell}
     >
       {mine.isError && (
         <Card className="text-danger">

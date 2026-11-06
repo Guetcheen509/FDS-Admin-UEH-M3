@@ -1,4 +1,5 @@
-import { apiPost } from './http'
+import { apiGet, apiPost } from './http'
+import { clearToken, setToken } from './token'
 
 // --- Formes du serveur : ne quittent jamais ce segment. ---
 
@@ -31,3 +32,26 @@ export async function registerStudent(input: RegisterInput, fetchImpl: typeof fe
   }
   return toAccount(await apiPost<AccountDto>('/auth/register', body, fetchImpl))
 }
+
+// --- Connexion (US-007) ---
+
+type LoginDto = { access_token: string; token_type: string; expires_at: string; account: AccountDto }
+
+export type LoginResult = { account: Account; expiresAt: Date }
+
+/** Ouvre la session : le jeton est rangé ici et ne sort jamais de `shared/api`. */
+export async function login(email: string, password: string, fetchImpl: typeof fetch = fetch): Promise<LoginResult> {
+  const dto = await apiPost<LoginDto>('/auth/login', { email, password }, fetchImpl)
+  setToken(dto.access_token)
+  return { account: toAccount(dto.account), expiresAt: new Date(dto.expires_at) }
+}
+
+export async function getMe(fetchImpl: typeof fetch = fetch): Promise<Account> {
+  return toAccount(await apiGet<AccountDto>('/auth/me', fetchImpl))
+}
+
+/** Ferme la session : le jeton est sans état (ADR-009), l'effacer suffit. */
+export function logout(): void {
+  clearToken()
+}
+

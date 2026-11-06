@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { StatusBadge, StatusHistory, actionLabel, statusLabel } from '../../../entities/request'
 import { changeRequestStatus, getRequest, getRequests, type RequestSummary } from '../../../shared/api'
 import { agentNavigation, demoAgent, REFRESH_INTERVAL_MS } from '../../../shared/config'
+import { useShellSession } from '../../../entities/session'
 import { formatDateTime } from '../../../shared/lib'
 import { AppShell, Card } from '../../../shared/ui'
 
@@ -10,6 +11,7 @@ const FILTERS = [null, 'soumise', 'recue', 'en_traitement', 'prete', 'remise'] a
 
 /** File des demandes de l'agent, d'après la maquette A.4 (US-005). */
 export function AgentQueuePage() {
+  const shell = useShellSession(demoAgent)
   const [filter, setFilter] = useState<string | null>(null)
   const [selectedId, setSelectedId] = useState<number | null>(null)
   const requests = useQuery({
@@ -24,7 +26,7 @@ export function AgentQueuePage() {
     <AppShell
       title="Demandes à traiter"
       navItems={agentNavigation.map((item) => ({ ...item, active: item.href === '/agent' }))}
-      user={demoAgent}
+      {...shell}
     >
       <div className="mb-6 flex flex-wrap gap-2" role="group" aria-label="Filtrer par statut">
         {FILTERS.map((f) => {

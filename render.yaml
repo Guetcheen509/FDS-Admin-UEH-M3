@@ -27,3 +27,5 @@ services:
         sync: false
       - key: CORS_ORIGINS       # URL Vercel de production, ex. https://fds-admin-ueh.vercel.app
         sync: false
+      - key: JWT_SECRET         # clé de signature des jetons (US-007), générée par Render, jamais visible dans le dépôt
+        generateValue: true

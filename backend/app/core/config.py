@@ -1,9 +1,12 @@
+from pathlib import Path
+
 from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+    # backend/.env, quel que soit le dossier d'où l'API est lancée.
+    model_config = SettingsConfigDict(env_file=Path(__file__).resolve().parents[2] / ".env", extra="ignore")
 
     database_url: str = "postgresql+psycopg://fds:fds@localhost:5432/fds_admin"
     environment: str = "development"
@@ -12,10 +15,10 @@ class Settings(BaseSettings):
     # virgules (par exemple l'URL Vercel de production).
     cors_origins: str = "http://localhost:5173"
 
-    # Les secrets (clé de signature JWT, clés Supabase, mot de passe SMTP)
-    # n'ont AUCUNE valeur par défaut : ils arrivent avec les stories qui en
-    # ont besoin, et une variable manquante doit alors faire échouer le
-    # démarrage.
+    # Les secrets n'ont AUCUNE valeur par défaut : une variable manquante fait
+    # échouer le démarrage plutôt que de tourner sans sécurité.
+    jwt_secret: str
+    jwt_lifetime_hours: int = 8
 
     @field_validator("database_url")
     @classmethod

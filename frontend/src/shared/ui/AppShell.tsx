@@ -8,6 +8,10 @@ type AppShellProps = {
   title: string
   navItems?: NavItem[]
   user?: { name: string; role: string }
+  /** Affiche « Se déconnecter » quand une session est ouverte. */
+  onLogout?: () => void
+  /** Affiche « Se connecter » quand aucune session n'est ouverte. */
+  showLogin?: boolean
   children: ReactNode
 }
 
@@ -16,7 +20,7 @@ type AppShellProps = {
  * photo du campus en fond sous un voile bleu nuit, panneau latéral avec le
  * logo, en-tête avec le titre, contenu sur cartes blanches (ADR-011).
  */
-export function AppShell({ title, navItems = [], user, children }: AppShellProps) {
+export function AppShell({ title, navItems = [], user, onLogout, showLogin = false, children }: AppShellProps) {
   return (
     <div className="relative min-h-screen">
       <div
@@ -55,17 +59,36 @@ export function AppShell({ title, navItems = [], user, children }: AppShellProps
         <div className="flex flex-1 flex-col">
           <header className="flex items-center justify-between border-b border-slate-200 bg-white px-6 py-5 md:px-10">
             <h1 className="text-2xl font-bold text-ink">{title}</h1>
-            {user && (
-              <div className="flex items-center gap-3 text-right">
-                <div>
-                  <p className="font-semibold text-ink">{user.name}</p>
-                  <p className="text-sm text-muted">{user.role}</p>
+            <div className="flex items-center gap-4">
+              {user && (
+                <div className="flex items-center gap-3 text-right">
+                  <div>
+                    <p className="font-semibold text-ink">{user.name}</p>
+                    <p className="text-sm text-muted">{user.role}</p>
+                  </div>
+                  <span className="flex h-11 w-11 items-center justify-center rounded-full bg-navy-900 font-semibold text-white">
+                    {initials(user.name)}
+                  </span>
                 </div>
-                <span className="flex h-11 w-11 items-center justify-center rounded-full bg-navy-900 font-semibold text-white">
-                  {initials(user.name)}
-                </span>
-              </div>
-            )}
+              )}
+              {onLogout && (
+                <button
+                  type="button"
+                  onClick={onLogout}
+                  className="rounded-lg border border-slate-300 px-4 py-2 font-semibold text-ink hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                >
+                  Se déconnecter
+                </button>
+              )}
+              {showLogin && (
+                <Link
+                  to="/connexion"
+                  className="rounded-lg bg-primary px-4 py-2 font-semibold text-white hover:bg-primary-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                >
+                  Se connecter
+                </Link>
+              )}
+            </div>
           </header>
           <main className="flex-1 p-6 md:p-10">{children}</main>
         </div>
