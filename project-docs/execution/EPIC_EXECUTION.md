@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-06T15:24:57Z
+updated: 2026-11-06T17:47:43Z
 ---
 
 # EPIC_EXECUTION.md — FDS_ADMIN-UEH
@@ -41,7 +41,7 @@ Une application presque vide mais **déployée**, où une demande traverse tout 
 ## Epic 2 — epic-002-comptes-et-acces
 
 **Workstream :** WS-01 Comptes et accès (et le contrôle d'accès des routes de WS-02 et WS-03 déjà construites)
-**Statut :** 🟡 En cours — ouvert le 2026-11-06 par exception, avant la fermeture de l'epic-001 (`PLAN.md`) ; affinage validé
+**Statut :** 🟡 En cours — ouvert le 2026-11-06 par exception (`PLAN.md`) ; **les cinq stories sont livrées et en production** ; clôture préparée (`epic-002-comptes-et-acces/epic-002-closeout.md`), en attente des relectures
 **Milestone GitHub :** `epic-002-comptes-et-acces` (n° 2)
 
 Chacun se connecte avec son vrai compte et ne voit que ce que son rôle permet : inscription de l'étudiant avec matricule, connexion par JWT de 8 h, blocage après 5 échecs, mot de passe oublié, comptes du personnel créés par l'administrateur du système, contrôle 401 / 403 / 404 sur toutes les routes, fin des utilisateurs émulés du squelette. Spécifications du Workstream : `functional-specs/ws-func-01-*.md` et `technical-specs/ws-tech-01-*.md`, écrites à la clôture.
@@ -54,7 +54,7 @@ Chacun se connecte avec son vrai compte et ne voit que ce que son rôle permet :
 | US-007 | Connexion, déconnexion et blocage | 🔵 En revue (en production) | [US-007.md](epic-002-comptes-et-acces/US-007.md) |
 | US-008 | Comptes du personnel par l'administrateur du système | 🔵 En revue (en production) | [US-008.md](epic-002-comptes-et-acces/US-008.md) |
 | US-009 | Contrôle d'accès sur toutes les routes | 🔵 En revue (en production) | [US-009.md](epic-002-comptes-et-acces/US-009.md) |
-| US-010 | Mot de passe oublié | 🔵 En revue | [US-010.md](epic-002-comptes-et-acces/US-010.md) |
+| US-010 | Mot de passe oublié | 🔵 En revue (en production) | [US-010.md](epic-002-comptes-et-acces/US-010.md) |
 
 ---
 
