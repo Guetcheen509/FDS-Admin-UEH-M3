@@ -1,6 +1,6 @@
 ---
 created: 2026-11-06T22:58:00Z
-updated: 2026-11-06T23:07:26Z
+updated: 2026-11-06T23:37:48Z
 ---
 
 # Clôture de l'Epic 003 — epic-003-demandes-et-traitement
@@ -32,7 +32,7 @@ Les cinq stories sont **fusionnées et en production** (2026-11-06 ; routes `/re
 
 ## Écarts par rapport à l'affinage
 
-- **Q3 — ligne « modifiée » dans l'historique : non construite.** La modification (US-013) change la demande sans ajouter de ligne d'historique, parce que la table `status_history` ne contient que des changements de statut (`old_status`, `new_status`). À reprendre si l'équipe y tient (une colonne `event` ou une table d'événements) ; sinon, la règle retenue est « l'historique ne montre que les changements de statut » (spec fonctionnelle WS-02 §3).
+- ~~**Q3 — ligne « modifiée » dans l'historique : non construite.**~~ **Corrigé le 2026-11-06 : c'était faux.** La modification (US-013) **ajoute bien** une ligne d'historique Soumise → Soumise (`RequestRepository.update_submitted`), que l'historique affiche avec la mention « (modifiée) » (`StatusHistory.tsx`). L'erreur venait d'une lecture du code arrêtée deux lignes trop tôt, à la préparation de cette clôture ; elle a été trouvée en lisant le même fichier pour US-019. Q3 est donc construit comme décidé.
 - **La modification n'envoie pas d'e-mail** : le statut ne change pas, et Q5 ne prévoit d'e-mail qu'à la soumission et aux changements de statut.
 
 ## Contributions aux autres Workstreams
@@ -47,7 +47,7 @@ Les cinq stories sont **fusionnées et en production** (2026-11-06 ; routes `/re
 |---|---|
 | Q1 — fichiers dans PostgreSQL (Neon) | `SOLUTION_DESIGN.md` ADR-014 (ADR-005 dépréciée) ; spec technique WS-02 §1 |
 | Q2 — rejet depuis Reçue ou En traitement | `PRD.md` §6 capacité 9 ; spec fonctionnelle WS-03 §2 |
-| Q3 — ce que permet une modification | spec fonctionnelle WS-02 §3 (avec l'écart ci-dessus) |
+| Q3 — ce que permet une modification | spec fonctionnelle WS-02 §3 |
 | Q4 — PDF/JPG/PNG, 4 Mo, 5 fichiers, type reconnu au contenu | spec fonctionnelle WS-02 §2 ; `ent_reference.py` |
 | Q5 — e-mails à l'étudiant | spec fonctionnelle WS-04 |
 | ADR-010 — effacement à tout statut final | `SOLUTION_DESIGN.md` ADR-010 (déjà) ; spec fonctionnelle WS-03 §3 |
