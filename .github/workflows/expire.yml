@@ -1,0 +1,25 @@
+# Tâche quotidienne (US-017, ADR-007) : expire les demandes restées Soumises au-delà
+# du délai de leur type, et fait partir les e-mails. L'API gratuite s'endort et ne
+# planifie rien : c'est GitHub qui la réveille et l'appelle.
+# Secret à poser dans GitHub → Settings → Secrets and variables → Actions : CRON_TOKEN
+# (la même valeur que la variable CRON_TOKEN de Render).
+name: expiration-quotidienne
+
+on:
+  schedule:
+    - cron: "0 11 * * *"   # 11 h UTC = 7 h à Port-au-Prince (6 h en hiver)
+  workflow_dispatch:
+
+jobs:
+  expire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Appeler l'API (réveil compris)
+        env:
+          CRON_TOKEN: ${{ secrets.CRON_TOKEN }}
+        run: |
+          curl --fail-with-body --silent --show-error \
+            --retry 5 --retry-delay 30 --retry-all-errors --max-time 120 \
+            -X POST -H "X-Cron-Token: $CRON_TOKEN" \
+            https://fds-admin-api.onrender.com/api/v1/internal/expire

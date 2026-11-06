@@ -202,3 +202,19 @@ class RequestLockedError(TransitionNotAllowedError):
 
     def __init__(self) -> None:
         super().__init__("Une demande ne se modifie ou ne s'annule que tant qu'elle est Soumise.")
+
+
+# --- Expiration automatique (US-017) ---
+
+
+class CronTokenInvalidError(AppError):
+    """Appel de la tâche planifiée sans le bon jeton : 401."""
+
+    message = "Jeton de la tâche planifiée absent ou invalide."
+
+
+class CronNotConfiguredError(AppError):
+    """CRON_TOKEN n'est pas posé sur ce serveur : la route est fermée (503)."""
+
+    message = "La tâche planifiée n'est pas configurée sur ce serveur."
+

@@ -122,20 +122,49 @@ def _detail(detail, actor) -> RequestDetailResponse:
     )
 
 
+def expire_and_notify(background: BackgroundTasks, sender, repo: RequestRepository) -> int:
+    """Expire les demandes en retard et prévient chaque étudiant (US-017).
+
+    Appelée avant chaque lecture (affichage juste, ADR-007) et par la tâche quotidienne.
+    """
+    expired = bll_lifecycle.expire_overdue(repo)
+    for view in expired:
+        _notify(background, sender, view, view.request.status)
+    return len(expired)
+
+
 @router.get("/requests", response_model=list[RequestSummaryResponse])
 def get_requests(
-    status: str | None = None, repo: RequestRepository = Depends(get_request_repository), user=Depends(get_current_user)
+    background: BackgroundTasks,
+    status: str | None = None,
+    repo: RequestRepository = Depends(get_request_repository),
+    user=Depends(get_current_user),
+    sender=Depends(get_email_sender),
 ):
+    expire_and_notify(background, sender, repo)
     return [_summary(v, user) for v in bll_lifecycle.list_requests(repo, user, status)]
 
 
 @router.get("/my-requests", response_model=list[RequestSummaryResponse])
-def get_my_requests(repo: RequestRepository = Depends(get_request_repository), user=Depends(get_current_user)):
+def get_my_requests(
+    background: BackgroundTasks,
+    repo: RequestRepository = Depends(get_request_repository),
+    user=Depends(get_current_user),
+    sender=Depends(get_email_sender),
+):
+    expire_and_notify(background, sender, repo)
     return [_summary(v, user) for v in bll_lifecycle.list_my_requests(repo, user)]
 
 
 @router.get("/requests/{request_id}", response_model=RequestDetailResponse)
-def get_request(request_id: int, repo: RequestRepository = Depends(get_request_repository), user=Depends(get_current_user)):
+def get_request(
+    request_id: int,
+    background: BackgroundTasks,
+    repo: RequestRepository = Depends(get_request_repository),
+    user=Depends(get_current_user),
+    sender=Depends(get_email_sender),
+):
+    expire_and_notify(background, sender, repo)
     return _detail(bll_lifecycle.get_request_detail(repo, user, request_id), user)
 
 

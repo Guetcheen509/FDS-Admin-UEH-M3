@@ -37,3 +37,5 @@ services:
         sync: false
       - key: BREVO_API_KEY      # clé d'API Brevo (ADR-013), collée par le capitaine ; prioritaire sur SMTP
         sync: false
+      - key: CRON_TOKEN         # jeton de la tâche quotidienne d'expiration (US-017) ; même valeur dans le secret GitHub CRON_TOKEN
+        sync: false

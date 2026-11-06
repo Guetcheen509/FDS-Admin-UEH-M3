@@ -31,6 +31,9 @@ class Settings(BaseSettings):
     email_from: str | None = None
     # Adresse publique du site, pour les liens envoyés par e-mail.
     frontend_url: str = "http://localhost:5173"
+    # Jeton partagé avec la tâche quotidienne GitHub Actions (US-017, ADR-007).
+    # Sans valeur, la route interne d'expiration est fermée (503).
+    cron_token: str | None = None
 
     @field_validator("database_url")
     @classmethod
