@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-06T18:07:19Z
+updated: 2026-11-06T18:55:58Z
 ---
 
 # AGENTS.md — FDS_ADMIN-UEH
@@ -24,7 +24,7 @@ FDS_ADMIN-UEH/
 │   ├── reviews/  learnings/ <- fichiers numérotés NN-nom.md
 │   ├── templates/user-story.md
 │   └── exploration/         <- cahier des charges du Projet 1 et consignes du cours : SOURCES BRUTES, jamais citées comme décision
-├── backend/                 <- API FastAPI : app/{core,entities,dal,bll,api}/, alembic/, tests/, tools/crap_report.py
+├── backend/                 <- API FastAPI : app/{core,entities,dal,bll,api}/, alembic/, tests/, tools/ (crap_report.py ; manage_staff.py, le script de l'administrateur du système)
 ├── frontend/                <- React + TS en FSD : src/{app,pages,entities,shared}/ (widgets/ et features/ naîtront au besoin), tests/{pure,rendered}/
 ├── .githooks/               <- estampille updated: (activer : git config core.hooksPath .githooks)
 ├── .github/workflows/       <- ci.yml (contrôles de chaque PR) ; la tâche quotidienne viendra avec l'epic-004

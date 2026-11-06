@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-06T03:16:30Z
+updated: 2026-11-06T17:47:43Z
 ---
 
 # PLAN.md — FDS_ADMIN-UEH
@@ -26,7 +26,7 @@ updated: 2026-11-06T03:16:30Z
 | Ordre | Epic | Ce qu'il livre | Workstreams | Priorité | Bloqué par | Statut |
 |---|---|---|---|---|---|---|
 | 1 | `epic-001-socle-et-squelette` | Dépôt structuré, contrôles d'architecture, CI, **premier déploiement** et squelette ambulant de bout en bout | WS-00, tranche de WS-02 et WS-03 | Must | — | 🟡 Livré et en production — clôture en attente des relectures (`epic-001-closeout.md`) |
-| 2 | `epic-002-comptes-et-acces` | Vrais comptes et vrais rôles | WS-01 | Must | epic-001 | 🟡 En cours — ouvert le 2026-11-06, affinage validé |
+| 2 | `epic-002-comptes-et-acces` | Vrais comptes et vrais rôles | WS-01 | Must | epic-001 | 🟡 Livré et en production — clôture en attente des relectures (`epic-002-closeout.md`) |
 | 3 | `epic-003-demandes-et-traitement` | Le cœur métier complet : déposer, traiter, rejeter, remettre, être notifié | WS-02, WS-03, WS-04 | Must | epic-002 | ⏳ Pas démarré |
 | 4 | `epic-004-pilotage-et-delais` | Le pilotage du service et les délais | WS-05, WS-03, WS-04 | Should | epic-003 | ⏳ Pas démarré |
 | 5 | `epic-005-complements` | Les compléments | WS-05, WS-06, WS-03 | Could | epic-003 | ⏳ Pas démarré |
@@ -111,9 +111,9 @@ Les documents fondateurs sont terminés (PRD, NFR, SOLUTION_DESIGN, PLAN, GLOSSA
 
 **L'epic-001 est livré** ; sa clôture attend les relectures (`project-docs/execution/epic-001-socle-et-squelette/epic-001-closeout.md`).
 
-**L'epic-002 est ouvert (2026-11-06)**, par exception (§ Vue d'ensemble). Son affinage est dans `project-docs/execution/epic-002-comptes-et-acces/epic-002-refinement.md`.
+**L'epic-002 est livré (2026-11-06)** ; sa clôture attend aussi les relectures (`project-docs/execution/epic-002-comptes-et-acces/epic-002-closeout.md`).
 
-**Prochaine action** : construire **US-006 — inscription d'un étudiant**, première story de l'epic-002.
+**Prochaine action** : ouvrir l'**epic-003-demandes-et-traitement** (le cœur métier, Must), en confiant des stories aux coéquipiers ; en parallèle, faire relire les stories des epics 001 et 002 pour les fermer.
 
 Au-delà de ce point, le statut courant vit dans `project-docs/execution/EPIC_EXECUTION.md` : cette section ne nomme que la prochaine action.
 
