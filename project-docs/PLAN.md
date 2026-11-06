@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-06T19:00:06Z
+updated: 2026-11-06T23:07:10Z
 ---
 
 # PLAN.md — FDS_ADMIN-UEH
@@ -27,7 +27,7 @@ updated: 2026-11-06T19:00:06Z
 |---|---|---|---|---|---|---|
 | 1 | `epic-001-socle-et-squelette` | Dépôt structuré, contrôles d'architecture, CI, **premier déploiement** et squelette ambulant de bout en bout | WS-00, tranche de WS-02 et WS-03 | Must | — | 🟡 Livré et en production — clôture en attente des relectures (`epic-001-closeout.md`) |
 | 2 | `epic-002-comptes-et-acces` | Vrais comptes et vrais rôles | WS-01 | Must | epic-001 | 🟡 Livré et en production — clôture en attente des relectures (`epic-002-closeout.md`) |
-| 3 | `epic-003-demandes-et-traitement` | Le cœur métier complet : déposer, traiter, rejeter, remettre, être notifié | WS-02, WS-03, WS-04 | Must | epic-002 | 🟡 En cours — ouvert le 2026-11-06, affinage en attente de validation |
+| 3 | `epic-003-demandes-et-traitement` | Le cœur métier complet : déposer, traiter, rejeter, remettre, être notifié | WS-02, WS-03, WS-04 | Must | epic-002 | 🟡 Livré le 2026-11-06 — clôture en attente des relectures |
 | 4 | `epic-004-pilotage-et-delais` | Le pilotage du service et les délais | WS-05, WS-03, WS-04 | Should | epic-003 | ⏳ Pas démarré |
 | 5 | `epic-005-complements` | Les compléments | WS-05, WS-06, WS-03 | Could | epic-003 | ⏳ Pas démarré |
 
@@ -113,9 +113,9 @@ Les documents fondateurs sont terminés (PRD, NFR, SOLUTION_DESIGN, PLAN, GLOSSA
 
 **L'epic-002 est livré (2026-11-06)** ; sa clôture attend aussi les relectures (`project-docs/execution/epic-002-comptes-et-acces/epic-002-closeout.md`).
 
-**L'epic-003 est ouvert (2026-11-06)**, avant la fermeture des epics 001 et 002, qui n'attendent que leurs relectures (même exception que pour l'epic-002). Son affinage est dans `project-docs/execution/epic-003-demandes-et-traitement/epic-003-refinement.md`.
+**L'epic-003 est livré (2026-11-06)** ; sa clôture attend aussi les relectures (`project-docs/execution/epic-003-demandes-et-traitement/epic-003-closeout.md`).
 
-**Prochaine action** : faire valider le lot de stories, la répartition entre les membres et les questions ouvertes de l'affinage de l'epic-003.
+**Prochaine action** : ouvrir l'epic-004 (`epic-004-pilotage-et-delais`, Should) et en affiner le lot de stories, pendant que les relectures des epics 001 à 003 avancent.
 
 Au-delà de ce point, le statut courant vit dans `project-docs/execution/EPIC_EXECUTION.md` : cette section ne nomme que la prochaine action.
 
