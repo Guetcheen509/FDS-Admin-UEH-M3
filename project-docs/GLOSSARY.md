@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-05T17:29:51Z
+updated: 2026-11-06T02:15:54Z
 ---
 
 # GLOSSARY.md — FDS_ADMIN-UEH
@@ -79,7 +79,7 @@ updated: 2026-11-05T17:29:51Z
 - **Certificat MPC-II** — le seul certificat délivré par la Faculté. « Certificat » sans autre précision désigne toujours celui-ci.
 
 - **Demande** — une demande de document administratif faite par un étudiant ; l'objet central de l'application.
-- **Numéro de ticket** — identifiant unique d'une demande, attribué à la soumission ; l'étudiant le présente au secrétariat. Format : **`FDS-` + les 2 premières lettres du prénom de l'étudiant, en majuscules + `-` + la date de soumission au format `AAAAMMJJ` + `-` + un numéro séquentiel sur 3 chiffres**, par exemple `FDS-JO-20261105-001` pour Joas, le 5 novembre 2026. Le numéro séquentiel repart à `001` chaque jour et compte toutes les demandes du jour : il garantit l'unicité (deux demandes du même étudiant le même jour, ou deux prénoms commençant pareil, ne donnent jamais le même ticket).
+- **Numéro de ticket** — identifiant unique d'une demande, attribué à la soumission ; l'étudiant le présente au secrétariat. Format : **`FDS-` + les 2 premières lettres du prénom de l'étudiant, en majuscules et sans accent (« Étudiant » → `ET` ; un prénom d'une lettre est complété par `X`) + `-` + la date de soumission **à l'heure d'Haïti** (`America/Port-au-Prince`) au format `AAAAMMJJ` — une demande faite à 21 h le 5 novembre porte le 5, même s'il est déjà le 6 en UTC + `-` + un numéro séquentiel sur 3 chiffres**, par exemple `FDS-JO-20261105-001` pour Joas, le 5 novembre 2026. Le numéro séquentiel repart à `001` chaque jour et compte toutes les demandes du jour : il garantit l'unicité (deux demandes du même étudiant le même jour, ou deux prénoms commençant pareil, ne donnent jamais le même ticket).
 - **Type de document** — ce qu'on peut demander (relevé de notes, attestation, Certificat MPC-II…). Liste gérée par le responsable administratif ; chaque type a son délai et indique si l'année d'études est requise.
 - **Statut** — l'état courant d'une demande, parmi huit : **Soumise, Reçue, En traitement, Prête, Remise, Rejetée, Annulée, Expirée**. Les quatre derniers sont finaux.
 - **Transition** — le passage d'un statut à un autre ; seules celles de la machine à états sont permises (`PRD.md` §6, `SOLUTION_DESIGN.md` §6).

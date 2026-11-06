@@ -1,6 +1,6 @@
 ---
 created: 2026-11-05T18:30:00Z
-updated: 2026-11-05T18:57:34Z
+updated: 2026-11-06T02:15:54Z
 ---
 
 # Affinage de l'Epic 001 — epic-001-socle-et-squelette
@@ -45,7 +45,7 @@ Aucun code n'existe encore : les constats portent sur le poste de travail et sur
 | Q4 | Versions ? | ~~Node 22 LTS~~ | **Corrigé (2026-11-05, US-002)** : **Python 3.11** et **Node 24** partout (poste, CI, Vercel). Avec Node 22, la CI a refusé `package-lock.json` : il est écrit par npm 11 (Node 24), et npm 10 (Node 22) le lit autrement (`Missing: typescript@5.9.3 from lock file`). Une seule version de Node évite l'écart. |
 | Q5 | Base de données en développement local ? | ~~PostgreSQL dans Docker~~ | **Décidé (2026-11-05)** par l'équipe : **pas de Docker** ; chaque développeur utilise la branche `dev` du projet Neon, jamais la branche de production. Porté par `SOLUTION_DESIGN.md` §11 et `README.md`. |
 | Q6 | Avec le dépôt demain soir, comment tenir le périmètre ? | **Ne rien retirer en silence** (`AGENTS.md` §1). Livrer dans l'ordre du plan, déployer à chaque story, et justifier dans le rapport (« prévu vs réalisé ») tout ce qui ne tient pas. L'équipe doit le décider explicitement. | **À trancher par l'équipe** |
-| Q7 | Qui relit les Pull Requests de cet Epic ? (définition du terminé, point 4) | Un membre autre que l'auteur, à nommer : JOSPEPH Wiycleph ou PIERRE Rose Sona Ediasqua. | **À trancher par l'équipe** |
+| Q7 | Qui relit les Pull Requests de cet Epic ? (définition du terminé, point 4) | Un membre autre que l'auteur | **Décidé (2026-11-06)** : `wiycleph00` et `EdiasP`, invités sur le dépôt → `PROJECT_WORKFLOW.md` § Suivi du travail. |
 | Q8 | Les écrans suivent-ils les maquettes du cahier des charges ? | — | **Décidé (2026-11-05)** par l'équipe : oui, le PRD l'emporte en cas d'écart → `SOLUTION_DESIGN.md` ADR-011, `AGENTS.md` §4. Pour cet Epic : US-001 pose la charte (couleurs, typographie, coque de mise en page) ; US-004 et US-005 reprennent les maquettes A.2, A.3 et A.4 en version simplifiée. |
 
 **Lot validé (2026-11-05)** : l'équipe a demandé la création d'US-001. Q1 à Q5 restent des recommandations appliquées par défaut tant que l'équipe ne les contredit pas ; Q6 et Q7 restent à trancher.

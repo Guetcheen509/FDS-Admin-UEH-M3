@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-05T18:59:30Z
+updated: 2026-11-06T02:15:54Z
 ---
 
 # PROJECT_WORKFLOW.md — FDS_ADMIN-UEH
@@ -63,11 +63,15 @@ updated: 2026-11-05T18:59:30Z
 | **À faire** | La story est créée (compétence `user-story`) | Celui qui la crée |
 | **En cours** | Une branche est créée pour elle | Le membre qui la prend |
 | **En revue** | Sa Pull Request est ouverte | Le même membre |
-| **Terminé** | La Pull Request est fusionnée, ce qui ferme l'Issue | Le relecteur qui fusionne |
+| **Terminé** | La story a été relue par un autre membre et validée par le capitaine ; l'Issue est fermée | Le capitaine |
 
 **Pas de champ personnalisé** : la colonne du tableau, le Milestone et la ligne `**Statut :**` du fichier de la story suffisent.
 
 **Branches** : une branche par user story, nommée `us-NNN-<slug>` ; jamais de commit direct sur `main` une fois l'epic-001 commencé.
+
+**Relecteurs** (décidé le 2026-11-06, `epic-001-refinement.md` Q7) : `wiycleph00` (JOSPEPH Wiycleph) et `EdiasP` (PIERRE Rose Sona Ediasqua), invités sur le dépôt avec le droit d'écriture. Chaque Pull Request est relue par un membre qui n'en est pas l'auteur ; une relecture après fusion (commentaire sur la PR) compte pour les stories de l'epic-001, fusionnées avant l'arrivée des relecteurs.
+
+**Lier une Pull Request à son Issue** : écrire `Refs #N` dans la description, **pas** « Ferme #N » (GitHub ne reconnaît que les mots-clés anglais) ni `Closes #N` (l'Issue se fermerait à la fusion, avant la relecture) — `reviews/01` F5.
 
 **`main` est protégée sur GitHub** (US-002, 2026-11-05) : toute modification, documentation comprise, arrive par une Pull Request dont les contrôles `backend` et `frontend` sont verts ; aucun push direct ni forcé, administrateurs compris. La relecture par un autre membre sera aussi exigée par GitHub dès que les coéquipiers seront collaborateurs du dépôt.
 
