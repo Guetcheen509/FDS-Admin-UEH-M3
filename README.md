@@ -1,6 +1,6 @@
 ---
 created: 2026-11-05T11:20:05Z
-updated: 2026-11-05T18:57:34Z
+updated: 2026-11-06T01:12:25Z
 ---
 
 # FDS_ADMIN-UEH — M3 FDS Admin (Neural Squad)
@@ -70,7 +70,14 @@ cd frontend && npx steiger ./src && npm test && npm run build
 
 ## Déploiement
 
-Frontend sur Vercel · API sur Render · PostgreSQL sur Neon — déploiement continu à chaque fusion sur `main` (`project-docs/SOLUTION_DESIGN.md` §11). Les URL de production seront listées ici (US-003).
+Frontend sur Vercel · API sur Render · PostgreSQL sur Neon — déploiement continu à chaque fusion sur `main` (`project-docs/SOLUTION_DESIGN.md` §11). 
+
+| Composant | Adresse de production |
+|---|---|
+| Application (frontend, Vercel) | https://fds-admin-ueh-m3.vercel.app |
+| API (Render) | https://fds-admin-api.onrender.com — santé : `/api/v1/health` |
+
+L'API gratuite s'endort après 15 minutes sans visite : le premier chargement peut prendre jusqu'à une minute. **Avant une démonstration, ouvrir `/api/v1/health` pour la réveiller.**
 
 ## Méthode de travail
 
