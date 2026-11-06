@@ -66,11 +66,15 @@ describe('page Nouvelle demande', () => {
     await userEvent.selectOptions(screen.getByLabelText('Type de document'), 'Relevé de notes')
     await screen.findByRole('option', { name: 'MPC-II' })
     await userEvent.selectOptions(screen.getByLabelText("Année d'études"), 'MPC-II')
+    await userEvent.upload(screen.getByLabelText("Carte d'étudiant (obligatoire)"), new File(['%PDF-1.4'], 'carte.pdf', { type: 'application/pdf' }))
+    expect(screen.getByText('carte.pdf')).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Soumettre la demande' }))
     expect(await screen.findByText('✓ Demande enregistrée avec succès')).toBeInTheDocument()
     expect(screen.getByText('FDS-ET-20261105-001')).toBeInTheDocument()
     const post = fetchMock.mock.calls.find((call) => call[1]?.method === 'POST')
-    expect(JSON.parse(String(post?.[1]?.body))).toEqual({ document_type_id: 1, study_year: 'MPC-II' })
+    const form = post?.[1]?.body as FormData
+    expect(form.get('document_type_id')).toBe('1')
+    expect((form.get('card') as File).name).toBe('carte.pdf')
   })
 
   it("affiche le refus de l'API à côté du formulaire", async () => {
@@ -80,6 +84,7 @@ describe('page Nouvelle demande', () => {
     renderPage()
     await screen.findByRole('option', { name: 'Relevé de notes' })
     await userEvent.selectOptions(screen.getByLabelText('Type de document'), 'Relevé de notes')
+    await userEvent.upload(screen.getByLabelText("Carte d'étudiant (obligatoire)"), new File(['%PDF-1.4'], 'carte.pdf', { type: 'application/pdf' }))
     await userEvent.click(screen.getByRole('button', { name: 'Soumettre la demande' }))
     expect(await screen.findByRole('alert')).toHaveTextContent("Précisez l'année d'études concernée par ce document.")
   })
@@ -88,6 +93,16 @@ describe('page Nouvelle demande', () => {
     mockApi(() => new Response('{}'))
     renderPage()
     await screen.findByRole('option', { name: 'Attestation' })
+    expect(screen.getByRole('button', { name: 'Soumettre la demande' })).toBeDisabled()
+  })
+
+  it("refuse un fichier de plus de 4 Mo sans l'envoyer", async () => {
+    mockApi(() => new Response('{}'))
+    renderPage()
+    await screen.findByRole('option', { name: 'Attestation' })
+    const big = new File([new Uint8Array(4 * 1024 * 1024 + 1)], 'carte.pdf', { type: 'application/pdf' })
+    await userEvent.upload(screen.getByLabelText("Carte d'étudiant (obligatoire)"), big)
+    expect(screen.getByRole('alert')).toHaveTextContent('dépasse 4 Mo')
     expect(screen.getByRole('button', { name: 'Soumettre la demande' })).toBeDisabled()
   })
 })

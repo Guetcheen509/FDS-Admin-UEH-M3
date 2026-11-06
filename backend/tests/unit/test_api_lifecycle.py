@@ -2,14 +2,14 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.main import app
-from tests.conftest import auth_headers
+from tests.conftest import auth_headers, card_files
 
 client = TestClient(app)
 API = "/api/v1"
 
 
 def _submit(student) -> int:
-    response = client.post(f"{API}/requests", json={"document_type_id": 2}, headers=auth_headers(student))
+    response = client.post(f"{API}/requests", data={"document_type_id": "2"}, files=card_files(), headers=auth_headers(student))
     assert response.status_code == 201
     return response.json()["id"]
 
@@ -68,7 +68,7 @@ def test_unknown_status_in_patch_is_422(student, agent):
 # --- La matrice des droits (US-009) ---
 
 PRIVATE = [
-    ("post", "/requests", {"document_type_id": 2}),
+    ("post", "/requests", None),
     ("get", "/my-requests", None),
     ("get", "/requests", None),
     ("get", "/requests/{id}", None),
@@ -78,6 +78,8 @@ PRIVATE = [
 
 def _call(method, path, body, headers, request_id):
     url = f"{API}{path.format(id=request_id)}"
+    if body == "form" or (method == "post" and path == "/requests"):
+        return client.post(url, data={"document_type_id": "2"}, files=card_files(), headers=headers)
     return client.request(method, url, json=body, headers=headers)
 
 
@@ -93,9 +95,9 @@ def test_visitors_get_401_everywhere(student, method, path, body, headers):
 @pytest.mark.parametrize(
     ("role", "method", "path", "body", "expected"),
     [
-        ("etudiant", "post", "/requests", {"document_type_id": 2}, 201),
-        ("agent", "post", "/requests", {"document_type_id": 2}, 403),
-        ("responsable", "post", "/requests", {"document_type_id": 2}, 403),
+        ("etudiant", "post", "/requests", "form", 201),
+        ("agent", "post", "/requests", "form", 403),
+        ("responsable", "post", "/requests", "form", 403),
         ("etudiant", "get", "/my-requests", None, 200),
         ("agent", "get", "/my-requests", None, 403),
         ("responsable", "get", "/my-requests", None, 403),

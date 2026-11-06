@@ -38,3 +38,16 @@ STUDY_YEARS: tuple[str, ...] = (
 )
 
 DEFAULT_DELAY_DAYS = 8
+
+
+class AttachmentKind(StrEnum):
+    """Nature d'un fichier joint (SOLUTION_DESIGN.md §6, entité Piece)."""
+
+    CARTE = "carte"
+    JUSTIFICATIF = "justificatif"
+    DOCUMENT_FINAL = "document_final"
+
+
+# Pièces jointes (NFR § Sécurité ; epic-003-refinement.md Q4).
+MAX_ATTACHMENT_BYTES = 4 * 1024 * 1024
+MAX_ATTACHMENTS_PER_REQUEST = 5

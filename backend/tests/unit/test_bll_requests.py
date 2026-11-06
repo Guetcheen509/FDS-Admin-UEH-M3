@@ -15,6 +15,7 @@ from app.core.exceptions import (
 from app.dal.dal_requests import RequestRepository
 from app.entities.ent_reference import STUDY_YEARS, RequestStatus, Role
 from app.entities.ent_request import DocumentType, User
+from tests.conftest import card_upload
 
 RELEVE, ATTESTATION = 1, 2  # identifiants posés par la migration 0001
 NOON_UTC = datetime(2026, 11, 5, 17, 0, tzinfo=UTC)  # 12 h en Haïti
@@ -74,7 +75,7 @@ def test_document_types_seeded(db_session):
 
 def test_submit_belongs_to_the_connected_student(db_session, student):
     repo = RequestRepository(db_session)
-    created = bll_requests.submit_request(repo, student, RELEVE, "MPC-II", now=NOON_UTC)
+    created = bll_requests.submit_request(repo, student, RELEVE, "MPC-II", now=NOON_UTC, card=card_upload())
     assert created.student_id == student.id
     assert created.ticket == "FDS-ET-20261105-001"
     assert created.status is RequestStatus.SOUMISE
@@ -84,7 +85,7 @@ def test_submit_belongs_to_the_connected_student(db_session, student):
 
 
 def test_ticket_uses_the_student_first_name(db_session, other_student):
-    created = bll_requests.submit_request(RequestRepository(db_session), other_student, ATTESTATION, None, now=NOON_UTC)
+    created = bll_requests.submit_request(RequestRepository(db_session), other_student, ATTESTATION, None, now=NOON_UTC, card=card_upload())
     assert created.ticket == "FDS-PA-20261105-001"
 
 
@@ -92,11 +93,11 @@ def test_ticket_uses_the_student_first_name(db_session, other_student):
 def test_only_students_submit(db_session, agent, responsable, role):
     actor = agent if role == "agent" else responsable
     with pytest.raises(ForbiddenError):
-        bll_requests.submit_request(RequestRepository(db_session), actor, ATTESTATION, None)
+        bll_requests.submit_request(RequestRepository(db_session), actor, ATTESTATION, None, card=card_upload())
 
 
 def test_submit_writes_first_history_line(db_session, student):
-    created = bll_requests.submit_request(RequestRepository(db_session), student, ATTESTATION, None, now=NOON_UTC)
+    created = bll_requests.submit_request(RequestRepository(db_session), student, ATTESTATION, None, now=NOON_UTC, card=card_upload())
     rows = db_session.execute(
         text("SELECT old_status, new_status, author_id FROM status_history WHERE request_id = :id"),
         {"id": created.id},
@@ -107,9 +108,9 @@ def test_submit_writes_first_history_line(db_session, student):
 
 def test_sequence_counts_requests_of_the_day_and_restarts(db_session, student, other_student):
     repo = RequestRepository(db_session)
-    first = bll_requests.submit_request(repo, student, ATTESTATION, None, now=NOON_UTC)
-    second = bll_requests.submit_request(repo, other_student, ATTESTATION, None, now=NOON_UTC)
-    next_day = bll_requests.submit_request(repo, student, ATTESTATION, None, now=datetime(2026, 11, 6, 17, tzinfo=UTC))
+    first = bll_requests.submit_request(repo, student, ATTESTATION, None, now=NOON_UTC, card=card_upload())
+    second = bll_requests.submit_request(repo, other_student, ATTESTATION, None, now=NOON_UTC, card=card_upload())
+    next_day = bll_requests.submit_request(repo, student, ATTESTATION, None, now=datetime(2026, 11, 6, 17, tzinfo=UTC), card=card_upload())
     assert [first.ticket, second.ticket, next_day.ticket] == [
         "FDS-ET-20261105-001",
         "FDS-PA-20261105-002",
@@ -119,7 +120,7 @@ def test_sequence_counts_requests_of_the_day_and_restarts(db_session, student, o
 
 def test_submit_unknown_type(db_session, student):
     with pytest.raises(DocumentTypeNotFoundError):
-        bll_requests.submit_request(RequestRepository(db_session), student, 999, None)
+        bll_requests.submit_request(RequestRepository(db_session), student, 999, None, card=card_upload())
 
 
 JOAS = User(id=1, first_name="Joas", last_name="N", role=Role.ETUDIANT)
@@ -139,7 +140,7 @@ class _FakeRepo:
     def count_tickets_of_day(self, _):
         return self.calls
 
-    def add(self, new, author_id):
+    def add(self, new, author_id, attachments=()):
         self.calls += 1
         if self.calls <= self.collisions:
             raise DuplicateKeyError(new.ticket)
@@ -148,14 +149,14 @@ class _FakeRepo:
 
 def test_inactive_type_is_refused():
     with pytest.raises(DocumentTypeNotFoundError):
-        bll_requests.submit_request(_FakeRepo(active=False), JOAS, 1, None)
+        bll_requests.submit_request(_FakeRepo(active=False), JOAS, 1, None, card=card_upload())
 
 
 def test_ticket_collision_is_retried():
-    created = bll_requests.submit_request(_FakeRepo(collisions=1), JOAS, 1, None, now=NOON_UTC)
+    created = bll_requests.submit_request(_FakeRepo(collisions=1), JOAS, 1, None, now=NOON_UTC, card=card_upload())
     assert created.ticket == "FDS-JO-20261105-002"
 
 
 def test_ticket_collision_gives_up_after_three_attempts():
     with pytest.raises(DuplicateKeyError):
-        bll_requests.submit_request(_FakeRepo(collisions=3), JOAS, 1, None, now=NOON_UTC)
+        bll_requests.submit_request(_FakeRepo(collisions=3), JOAS, 1, None, now=NOON_UTC, card=card_upload())

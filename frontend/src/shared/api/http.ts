@@ -63,3 +63,16 @@ export async function apiPatch<T>(path: string, body: unknown, fetchImpl: typeof
   return sendJson<T>('PATCH', path, body, fetchImpl)
 }
 
+/** Envoi `multipart/form-data` : le navigateur pose lui-même l'en-tête et sa frontière. */
+export async function apiPostForm<T>(path: string, form: FormData, fetchImpl: typeof fetch = fetch): Promise<T> {
+  const response = await fetchImpl(url(path), { method: 'POST', headers: authHeaders(), body: form })
+  if (!response.ok) throw await readError(response)
+  return (await response.json()) as T
+}
+
+/** Un fichier protégé : le jeton est envoyé, le contenu revient en Blob. */
+export async function apiGetBlob(path: string, fetchImpl: typeof fetch = fetch): Promise<Blob> {
+  const response = await fetchImpl(url(path), { headers: authHeaders() })
+  if (!response.ok) throw await readError(response)
+  return response.blob()
+}

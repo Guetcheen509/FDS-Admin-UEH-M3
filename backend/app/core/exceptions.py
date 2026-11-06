@@ -146,3 +146,38 @@ class InvalidResetTokenError(AppError):
     """Lien inconnu, déjà utilisé ou expiré : traduite en 400."""
 
     message = "Ce lien n'est plus valable. Demandez-en un nouveau."
+
+
+# --- Pièces jointes (US-011) ---
+
+
+class StudentCardRequiredError(InvalidRequestError):
+    message = "Joignez une copie de votre carte d'étudiant."
+
+
+class EmptyFileError(InvalidRequestError):
+    message = "Un des fichiers est vide."
+
+
+class FileTooLargeError(InvalidRequestError):
+    message = "Chaque fichier doit faire 4 Mo au plus."
+
+
+class TooManyFilesError(InvalidRequestError):
+    message = "Une demande compte 5 fichiers au plus, carte d'étudiant comprise."
+
+
+class UnsupportedFileTypeError(InvalidRequestError):
+    message = "Seuls les fichiers PDF, JPG et PNG sont acceptés."
+
+
+class AttachmentNotFoundError(AppError):
+    message = "Ce fichier n'existe pas."
+
+
+class AttachmentDeletedError(AppError):
+    """Le fichier a été supprimé à la clôture de la demande (ADR-010) : 410."""
+
+    def __init__(self, deleted_on: str) -> None:
+        self.message = f"Cette pièce a été supprimée le {deleted_on}, à la clôture de la demande."
+        super().__init__(self.message)

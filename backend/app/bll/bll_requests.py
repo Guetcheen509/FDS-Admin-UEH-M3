@@ -11,10 +11,11 @@ from app.core.exceptions import (
     StudyYearNotAllowedError,
     StudyYearRequiredError,
 )
+from app.bll import bll_attachments
 from app.bll.bll_access import require_role
 from app.dal.dal_requests import RequestRepository
 from app.entities.ent_reference import STUDY_YEARS, RequestStatus, Role
-from app.entities.ent_request import DocumentType, NewRequest, Request, User
+from app.entities.ent_request import DocumentType, NewRequest, Request, Upload, User
 
 # La date du ticket est celle vécue par l'étudiant, en Haïti.
 HAITI = ZoneInfo("America/Port-au-Prince")
@@ -62,9 +63,13 @@ def submit_request(
     document_type_id: int,
     study_year: str | None,
     now: datetime | None = None,
+    card: Upload | None = None,
+    attachments: list[Upload] | None = None,
 ) -> Request:
-    """Soumet une demande au nom de l'étudiant connecté — et de lui seul (PRD §5)."""
+    """Soumet une demande au nom de l'étudiant connecté — et de lui seul (PRD §5),
+    avec sa carte d'étudiant (obligatoire) et ses pièces (US-011)."""
     require_role(student, Role.ETUDIANT)
+    files = bll_attachments.check_uploads(card, attachments or [])
 
     document_type = repo.get_document_type(document_type_id)
     if document_type is None or not document_type.active:
@@ -84,7 +89,7 @@ def submit_request(
             expected_expiry_at=submitted_at + timedelta(days=document_type.delay_days),
         )
         try:
-            return repo.add(new, author_id=student.id)
+            return repo.add(new, author_id=student.id, attachments=files)
         except DuplicateKeyError:
             continue  # une autre demande a pris ce numéro au même instant
     raise DuplicateKeyError(f"ticket du {day}")

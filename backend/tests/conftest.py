@@ -52,6 +52,7 @@ def clean_requests():
     from app.dal.database import engine
 
     with engine.begin() as connection:
+        connection.execute(text("DELETE FROM attachments"))
         connection.execute(text("DELETE FROM status_history"))
         connection.execute(text("DELETE FROM requests"))
         # Tous les comptes : depuis US-009, la migration n'en crée plus aucun.
@@ -111,3 +112,24 @@ def agent():
 @pytest.fixture
 def responsable():
     return make_user("responsable", "responsable@exemple.com", "Rose")
+
+
+# --- Fichiers de test (US-011) ---
+
+PDF = b"%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF\n"
+PNG = b"\x89PNG\r\n\x1a\n" + b"\x00" * 32
+JPG = b"\xff\xd8\xff\xe0" + b"\x00" * 32
+
+
+def card_upload():
+    from app.entities.ent_request import Upload
+
+    return Upload(filename="carte.pdf", content=PDF)
+
+
+def card_files(extra: list[tuple[str, bytes]] | None = None) -> list:
+    """`files=` pour un envoi multipart : la carte, puis d'éventuelles pièces."""
+    files = [("card", ("carte.pdf", PDF, "application/pdf"))]
+    for name, content in extra or []:
+        files.append(("attachments", (name, content, "application/octet-stream")))
+    return files
