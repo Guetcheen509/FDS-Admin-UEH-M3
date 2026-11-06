@@ -22,7 +22,7 @@ def fresh_db(tmp_path, monkeypatch):
 def test_upgrade_then_downgrade(fresh_db):
     config, engine = fresh_db
     command.upgrade(config, "head")
-    assert {"users", "document_types", "requests", "status_history"} <= set(sa.inspect(engine).get_table_names())
+    assert {"users", "document_types", "requests", "status_history", "attachments"} <= set(sa.inspect(engine).get_table_names())
     command.downgrade(config, "base")
     assert "requests" not in sa.inspect(engine).get_table_names()
 

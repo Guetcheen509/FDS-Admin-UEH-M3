@@ -2,3 +2,4 @@ export { actionLabel, authorLabel, statusLabel, TIMELINE_STEPS } from './model/s
 export { StatusBadge } from './ui/StatusBadge'
 export { StatusHistory } from './ui/StatusHistory'
 export { StatusTimeline } from './ui/StatusTimeline'
+export { AttachmentList } from './ui/AttachmentList'

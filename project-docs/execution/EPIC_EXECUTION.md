@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-06T19:11:16Z
+updated: 2026-11-06T19:18:40Z
 ---
 
 # EPIC_EXECUTION.md — FDS_ADMIN-UEH
@@ -71,7 +71,7 @@ Une demande réelle va de la soumission à la remise, avec tous ses cas d'erreur
 
 | User story | Titre | Statut | Spec |
 |---|---|---|---|
-| US-011 | Carte d'étudiant et pièces jointes | 🔲 À faire — porteur : Guetcheen509 | [US-011.md](epic-003-demandes-et-traitement/US-011.md) |
+| US-011 | Carte d'étudiant et pièces jointes | 🔵 En revue — porteur : Guetcheen509 | [US-011.md](epic-003-demandes-et-traitement/US-011.md) |
 | US-012 | Rejet avec motif obligatoire | 🔲 À faire — porteur : EdiasP | [US-012.md](epic-003-demandes-et-traitement/US-012.md) |
 | US-013 | Modifier et annuler sa demande | 🔲 À faire — porteur : EdiasP | [US-013.md](epic-003-demandes-et-traitement/US-013.md) |
 | US-014 | Suppression des pièces à tout statut final | 🔲 À faire — porteur : wiycleph00 | [US-014.md](epic-003-demandes-et-traitement/US-014.md) |

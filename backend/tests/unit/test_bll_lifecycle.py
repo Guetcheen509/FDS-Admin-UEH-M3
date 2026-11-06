@@ -11,6 +11,7 @@ from app.core.exceptions import (
 )
 from app.dal.dal_requests import RequestRepository
 from app.entities.ent_reference import RequestStatus, Role
+from tests.conftest import card_upload
 
 S = RequestStatus
 NOON_UTC = datetime(2026, 11, 5, 17, 0, tzinfo=UTC)
@@ -23,7 +24,7 @@ def repo(db_session):
 
 
 def _submit(repo, student, document_type_id=2, study_year=None):
-    return bll_requests.submit_request(repo, student, document_type_id, study_year, now=NOON_UTC)
+    return bll_requests.submit_request(repo, student, document_type_id, study_year, now=NOON_UTC, card=card_upload())
 
 
 @pytest.mark.parametrize(

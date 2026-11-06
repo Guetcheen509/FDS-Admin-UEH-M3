@@ -1,15 +1,14 @@
-import { apiGet, apiPatch, apiPost } from './http'
+import { apiGet, apiGetBlob, apiPatch, apiPostForm } from './http'
 
 // --- Formes du serveur : ne quittent jamais ce segment. ---
 
 type DocumentTypeDto = { id: number; label: string; delay_days: number; requires_study_year: boolean }
-type SubmitRequestDto = { document_type_id: number; study_year: string | null }
 type SubmittedRequestDto = { id: number; ticket: string; status: string; study_year: string | null; submitted_at: string }
 
 // --- Types du frontend. ---
 
 export type DocumentType = { id: number; label: string; delayDays: number; requiresStudyYear: boolean }
-export type SubmitRequestInput = { documentTypeId: number; studyYear: string | null }
+export type SubmitRequestInput = { documentTypeId: number; studyYear: string | null; card: File | null; attachments: File[] }
 export type SubmittedRequest = { id: number; ticket: string; status: string; studyYear: string | null; submittedAt: Date }
 
 export function toDocumentType(dto: DocumentTypeDto): DocumentType {
@@ -34,9 +33,14 @@ export async function getStudyYears(fetchImpl: typeof fetch = fetch): Promise<st
   return apiGet<string[]>('/study-years', fetchImpl)
 }
 
+/** Soumission en multipart : champs de la demande, carte d'étudiant et pièces (US-011). */
 export async function submitRequest(input: SubmitRequestInput, fetchImpl: typeof fetch = fetch): Promise<SubmittedRequest> {
-  const body: SubmitRequestDto = { document_type_id: input.documentTypeId, study_year: input.studyYear }
-  return toSubmittedRequest(await apiPost<SubmittedRequestDto>('/requests', body, fetchImpl))
+  const form = new FormData()
+  form.append('document_type_id', String(input.documentTypeId))
+  if (input.studyYear) form.append('study_year', input.studyYear)
+  if (input.card) form.append('card', input.card)
+  for (const file of input.attachments) form.append('attachments', file)
+  return toSubmittedRequest(await apiPostForm<SubmittedRequestDto>('/requests', form, fetchImpl))
 }
 
 // --- Traitement et suivi (US-005) ---
@@ -52,7 +56,8 @@ type RequestSummaryDto = {
   next_status: string | null
 }
 type StatusChangeDto = { old_status: string | null; new_status: string; changed_at: string; author_role: string }
-type RequestDetailDto = RequestSummaryDto & { history: StatusChangeDto[] }
+type AttachmentDto = { id: number; kind: string; filename: string; content_type: string; size: number; uploaded_at: string; deleted_at: string | null }
+type RequestDetailDto = RequestSummaryDto & { history: StatusChangeDto[]; attachments?: AttachmentDto[] }
 
 export type RequestSummary = {
   id: number
@@ -66,7 +71,8 @@ export type RequestSummary = {
   nextStatus: string | null
 }
 export type StatusChange = { oldStatus: string | null; newStatus: string; changedAt: Date; authorRole: string }
-export type RequestDetail = RequestSummary & { history: StatusChange[] }
+export type Attachment = { id: number; kind: string; filename: string; size: number; deletedAt: Date | null }
+export type RequestDetail = RequestSummary & { history: StatusChange[]; attachments: Attachment[] }
 
 export function toRequestSummary(dto: RequestSummaryDto): RequestSummary {
   return {
@@ -90,6 +96,13 @@ export function toRequestDetail(dto: RequestDetailDto): RequestDetail {
       changedAt: new Date(h.changed_at),
       authorRole: h.author_role,
     })),
+    attachments: (dto.attachments ?? []).map((a) => ({
+      id: a.id,
+      kind: a.kind,
+      filename: a.filename,
+      size: a.size,
+      deletedAt: a.deleted_at ? new Date(a.deleted_at) : null,
+    })),
   }
 }
 
@@ -110,3 +123,7 @@ export async function changeRequestStatus(id: number, status: string, fetchImpl:
   return toRequestDetail(await apiPatch<RequestDetailDto>(`/requests/${id}/status`, { status }, fetchImpl))
 }
 
+/** Le contenu d'une pièce, avec le jeton de la session (mêmes droits que la demande). */
+export async function getAttachmentFile(requestId: number, attachmentId: number, fetchImpl: typeof fetch = fetch): Promise<Blob> {
+  return apiGetBlob(`/requests/${requestId}/attachments/${attachmentId}`, fetchImpl)
+}

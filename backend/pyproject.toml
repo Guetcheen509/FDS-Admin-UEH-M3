@@ -19,6 +19,8 @@ dependencies = [
     "bcrypt>=4.2",
     # Jetons de connexion JWT HS256 (SOLUTION_DESIGN.md §7).
     "pyjwt>=2.10",
+    # Envoi de fichiers en multipart/form-data (US-011).
+    "python-multipart>=0.0.18",
 ]
 
 [project.optional-dependencies]

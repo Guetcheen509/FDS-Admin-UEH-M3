@@ -2,7 +2,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.main import app
-from tests.conftest import auth_headers
+from tests.conftest import auth_headers, card_files
 
 client = TestClient(app)
 
@@ -21,7 +21,7 @@ def test_study_years_are_public():
 
 def test_submit_transcript_returns_201_and_ticket(student):
     response = client.post(
-        "/api/v1/requests", json={"document_type_id": 1, "study_year": "MPC-II"}, headers=auth_headers(student)
+        "/api/v1/requests", data={"document_type_id": "1", "study_year": "MPC-II"}, files=card_files(), headers=auth_headers(student)
     )
     assert response.status_code == 201
     body = response.json()
@@ -40,11 +40,12 @@ def test_submit_transcript_returns_201_and_ticket(student):
     ],
 )
 def test_business_errors_are_422_with_french_message(student, payload, message):
-    response = client.post("/api/v1/requests", json=payload, headers=auth_headers(student))
+    form = {key: str(value) for key, value in payload.items()}
+    response = client.post("/api/v1/requests", data=form, files=card_files(), headers=auth_headers(student))
     assert response.status_code == 422
     assert response.json() == {"detail": message}
 
 
 def test_malformed_body_is_422(student):
-    response = client.post("/api/v1/requests", json={"document_type_id": "abc"}, headers=auth_headers(student))
+    response = client.post("/api/v1/requests", data={"document_type_id": "abc"}, files=card_files(), headers=auth_headers(student))
     assert response.status_code == 422

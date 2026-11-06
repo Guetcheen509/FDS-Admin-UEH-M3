@@ -3,11 +3,11 @@ les dépôts convertissent chaque ligne en entity avant de la rendre."""
 
 from datetime import datetime
 
-from sqlalchemy import Boolean, CheckConstraint, DateTime, ForeignKey, Integer, String
+from sqlalchemy import Boolean, CheckConstraint, DateTime, ForeignKey, Integer, LargeBinary, String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.dal.database import Base
-from app.entities.ent_reference import STUDY_YEARS, RequestStatus, Role
+from app.entities.ent_reference import STUDY_YEARS, AttachmentKind, RequestStatus, Role
 
 
 def _in_list(column: str, values) -> str:
@@ -18,6 +18,7 @@ def _in_list(column: str, values) -> str:
 STATUS_CHECK = _in_list("status", [s.value for s in RequestStatus])
 ROLE_CHECK = _in_list("role", [r.value for r in Role])
 STUDY_YEAR_CHECK = "study_year IS NULL OR " + _in_list("study_year", STUDY_YEARS)
+KIND_CHECK = _in_list("kind", [k.value for k in AttachmentKind])
 
 
 class UserRow(Base):
@@ -78,3 +79,24 @@ class StatusHistoryRow(Base):
     changed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     # NULL = le Système (expiration, remise au téléchargement).
     author_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
+
+
+class AttachmentRow(Base):
+    """Carte, pièces et document final, stockés en base (ADR-014).
+
+    `content` devient NULL quand le fichier est supprimé (ADR-010) : la ligne
+    reste, avec `deleted_at`.
+    """
+
+    __tablename__ = "attachments"
+    __table_args__ = (CheckConstraint(KIND_CHECK, name="ck_attachments_kind"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    request_id: Mapped[int] = mapped_column(ForeignKey("requests.id"), index=True)
+    kind: Mapped[str] = mapped_column(String(20))
+    filename: Mapped[str] = mapped_column(String(200))
+    content_type: Mapped[str] = mapped_column(String(50))
+    size: Mapped[int] = mapped_column(Integer)
+    content: Mapped[bytes | None] = mapped_column(LargeBinary)
+    uploaded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

@@ -42,8 +42,19 @@ class StatusChangeResponse(BaseModel):
     author_role: str
 
 
+class AttachmentResponse(BaseModel):
+    id: int
+    kind: str
+    filename: str
+    content_type: str
+    size: int
+    uploaded_at: datetime
+    deleted_at: datetime | None
+
+
 class RequestDetailResponse(RequestSummaryResponse):
     history: list[StatusChangeResponse]
+    attachments: list[AttachmentResponse]
 
 
 class ChangeStatusBody(BaseModel):

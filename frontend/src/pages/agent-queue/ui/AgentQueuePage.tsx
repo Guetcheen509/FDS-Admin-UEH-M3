@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
-import { StatusBadge, StatusHistory, actionLabel, statusLabel } from '../../../entities/request'
+import { AttachmentList, StatusBadge, StatusHistory, actionLabel, statusLabel } from '../../../entities/request'
 import { changeRequestStatus, getRequest, getRequests, type RequestSummary } from '../../../shared/api'
 import { REFRESH_INTERVAL_MS } from '../../../shared/config'
 import { useSession, useShellSession } from '../../../entities/session'
@@ -177,6 +177,10 @@ function RequestPanel({ requestId, readOnly }: { requestId: number; readOnly: bo
             {advance.error.message}
           </p>
         )}
+      </div>
+      <div>
+        <h3 className="mb-2 text-sm font-semibold tracking-wide text-muted uppercase">Pièces justificatives</h3>
+        <AttachmentList requestId={r.id} attachments={r.attachments} />
       </div>
       <div>
         <h3 className="mb-2 text-sm font-semibold tracking-wide text-muted uppercase">Historique</h3>

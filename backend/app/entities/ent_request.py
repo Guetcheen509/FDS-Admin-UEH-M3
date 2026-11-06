@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 from datetime import datetime
 
-from app.entities.ent_reference import RequestStatus, Role
+from app.entities.ent_reference import AttachmentKind, RequestStatus, Role
 
 
 @dataclass(frozen=True)
@@ -110,3 +110,41 @@ class OutgoingEmail:
     to: str
     subject: str
     body: str
+
+
+@dataclass(frozen=True)
+class Upload:
+    """Un fichier reçu, avant contrôle par la BLL."""
+
+    filename: str
+    content: bytes
+
+
+@dataclass(frozen=True)
+class NewAttachment:
+    """Un fichier contrôlé, prêt à être enregistré avec sa demande."""
+
+    kind: AttachmentKind
+    filename: str
+    content_type: str
+    content: bytes
+
+
+@dataclass(frozen=True)
+class Attachment:
+    """Un fichier joint, sans son contenu."""
+
+    id: int
+    request_id: int
+    kind: AttachmentKind
+    filename: str
+    content_type: str
+    size: int
+    uploaded_at: datetime
+    deleted_at: datetime | None
+
+
+@dataclass(frozen=True)
+class AttachmentContent:
+    attachment: Attachment
+    content: bytes | None

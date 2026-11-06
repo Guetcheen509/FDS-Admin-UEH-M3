@@ -1,16 +1,16 @@
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, File, Form, Response, UploadFile, status
 
 from app.api.v1.deps import get_current_user, get_request_repository
 from app.api.v1.dto.dto_requests import (
+    AttachmentResponse,
     ChangeStatusBody,
     DocumentTypeResponse,
     RequestDetailResponse,
     RequestSummaryResponse,
     StatusChangeResponse,
-    SubmitRequestBody,
     SubmittedRequestResponse,
 )
-from app.bll import bll_lifecycle, bll_requests
+from app.bll import bll_attachments, bll_lifecycle, bll_requests
 from app.dal.dal_requests import RequestRepository
 
 router = APIRouter(tags=["demandes"])
@@ -31,11 +31,26 @@ def get_study_years():
     return bll_requests.list_study_years()
 
 
+async def _upload(file: UploadFile | None):
+    if file is None:
+        return None
+    # Lecture bornée : un fichier énorme est coupé juste au-dessus de la limite, puis refusé par la BLL.
+    return bll_attachments.upload(file.filename or "", await file.read(4 * 1024 * 1024 + 1))
+
+
 @router.post("/requests", response_model=SubmittedRequestResponse, status_code=status.HTTP_201_CREATED)
-def post_request(
-    body: SubmitRequestBody, repo: RequestRepository = Depends(get_request_repository), user=Depends(get_current_user)
+async def post_request(
+    document_type_id: int = Form(...),
+    study_year: str | None = Form(default=None, max_length=10),
+    card: UploadFile | None = File(default=None),
+    attachments: list[UploadFile] | None = File(default=None),
+    repo: RequestRepository = Depends(get_request_repository),
+    user=Depends(get_current_user),
 ):
-    created = bll_requests.submit_request(repo, user, body.document_type_id, body.study_year)
+    others = [await _upload(f) for f in (attachments or [])]
+    created = bll_requests.submit_request(
+        repo, user, document_type_id, study_year or None, card=await _upload(card), attachments=others
+    )
     return SubmittedRequestResponse(
         id=created.id,
         ticket=created.ticket,
@@ -66,6 +81,18 @@ def _summary(view, actor) -> RequestSummaryResponse:
 def _detail(detail, actor) -> RequestDetailResponse:
     return RequestDetailResponse(
         **_summary(detail.view, actor).model_dump(),
+        attachments=[
+            AttachmentResponse(
+                id=a.id,
+                kind=a.kind.value,
+                filename=a.filename,
+                content_type=a.content_type,
+                size=a.size,
+                uploaded_at=a.uploaded_at,
+                deleted_at=a.deleted_at,
+            )
+            for a in detail.attachments
+        ],
         history=[
             StatusChangeResponse(
                 old_status=change.old_status.value if change.old_status else None,
@@ -104,3 +131,23 @@ def patch_request_status(
 ):
     return _detail(bll_lifecycle.advance_request(repo, user, request_id, body.status), user)
 
+
+@router.get("/requests/{request_id}/attachments/{attachment_id}")
+def get_attachment(
+    request_id: int,
+    attachment_id: int,
+    repo: RequestRepository = Depends(get_request_repository),
+    user=Depends(get_current_user),
+):
+    """Le contenu d'une pièce, avec les mêmes droits que la demande ; jamais mis en cache."""
+    found = bll_attachments.read_attachment(repo, user, request_id, attachment_id)
+    safe_name = found.attachment.filename.replace('"', "")
+    return Response(
+        content=found.content,
+        media_type=found.attachment.content_type,
+        headers={
+            "Content-Disposition": f'inline; filename="{safe_name}"',
+            "Cache-Control": "no-store",
+            "X-Content-Type-Options": "nosniff",
+        },
+    )

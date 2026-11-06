@@ -7,9 +7,19 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.exceptions import DuplicateKeyError
-from app.dal.dal_tables import DocumentTypeRow, RequestRow, StatusHistoryRow, UserRow
-from app.entities.ent_reference import RequestStatus, Role
-from app.entities.ent_request import DocumentType, NewRequest, Request, RequestView, StatusChange, User
+from app.dal.dal_tables import AttachmentRow, DocumentTypeRow, RequestRow, StatusHistoryRow, UserRow
+from app.entities.ent_reference import AttachmentKind, RequestStatus, Role
+from app.entities.ent_request import (
+    Attachment,
+    AttachmentContent,
+    DocumentType,
+    NewAttachment,
+    NewRequest,
+    Request,
+    RequestView,
+    StatusChange,
+    User,
+)
 
 
 
@@ -73,8 +83,8 @@ class RequestRepository:
             select(func.count()).select_from(RequestRow).where(RequestRow.ticket.like(f"FDS-%-{day}-%"))
         )
 
-    def add(self, new: NewRequest, author_id: int) -> Request:
-        """Enregistre la demande et sa première ligne d'historique, ensemble."""
+    def add(self, new: NewRequest, author_id: int, attachments: list[NewAttachment] = ()) -> Request:
+        """Enregistre la demande, ses fichiers et sa première ligne d'historique, ensemble."""
         row = RequestRow(
             ticket=new.ticket,
             student_id=new.student_id,
@@ -96,6 +106,18 @@ class RequestRepository:
                     author_id=author_id,
                 )
             )
+            for attachment in attachments:
+                self._session.add(
+                    AttachmentRow(
+                        request_id=row.id,
+                        kind=attachment.kind.value,
+                        filename=attachment.filename,
+                        content_type=attachment.content_type,
+                        size=len(attachment.content),
+                        content=attachment.content,
+                        uploaded_at=new.submitted_at,
+                    )
+                )
             self._session.commit()
         except IntegrityError as error:
             self._session.rollback()
@@ -176,3 +198,40 @@ class RequestRepository:
         self._session.commit()
         return True
 
+    # --- Pièces jointes (US-011) ---
+
+    def list_attachments(self, request_id: int) -> list[Attachment]:
+        query = (
+            select(
+                AttachmentRow.id,
+                AttachmentRow.request_id,
+                AttachmentRow.kind,
+                AttachmentRow.filename,
+                AttachmentRow.content_type,
+                AttachmentRow.size,
+                AttachmentRow.uploaded_at,
+                AttachmentRow.deleted_at,
+            )
+            .where(AttachmentRow.request_id == request_id)
+            .order_by(AttachmentRow.id)
+        )
+        return [_attachment(row) for row in self._session.execute(query)]
+
+    def get_attachment(self, request_id: int, attachment_id: int) -> AttachmentContent | None:
+        row = self._session.get(AttachmentRow, attachment_id)
+        if row is None or row.request_id != request_id:
+            return None
+        return AttachmentContent(attachment=_attachment(row), content=row.content)
+
+
+def _attachment(row) -> Attachment:
+    return Attachment(
+        id=row.id,
+        request_id=row.request_id,
+        kind=AttachmentKind(row.kind),
+        filename=row.filename,
+        content_type=row.content_type,
+        size=row.size,
+        uploaded_at=as_utc(row.uploaded_at),
+        deleted_at=as_utc(row.deleted_at) if row.deleted_at else None,
+    )

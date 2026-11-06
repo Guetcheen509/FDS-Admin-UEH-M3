@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { StatusBadge, StatusHistory, StatusTimeline } from '../../../entities/request'
+import { AttachmentList, StatusBadge, StatusHistory, StatusTimeline } from '../../../entities/request'
 import { getMyRequests, getRequest } from '../../../shared/api'
 import { REFRESH_INTERVAL_MS } from '../../../shared/config'
 import { useShellSession } from '../../../entities/session'
@@ -122,6 +122,8 @@ function RequestTracking({ requestId }: { requestId: number }) {
           <p>
             <span className="text-muted">Retrait : </span>secrétariat de la Faculté
           </p>
+          <h3 className="pt-2 font-bold">Pièces jointes</h3>
+          <AttachmentList requestId={r.id} attachments={r.attachments} />
         </Card>
       </div>
     </>

@@ -3,6 +3,8 @@ from fastapi.responses import JSONResponse
 
 from app.core.exceptions import (
     AccountLockedError,
+    AttachmentDeletedError,
+    AttachmentNotFoundError,
     AuthenticationError,
     ConflictError,
     ForbiddenError,
@@ -48,3 +50,11 @@ def register_exception_handlers(app: FastAPI) -> None:
     @app.exception_handler(InvalidResetTokenError)
     async def handle_invalid_reset_token(request: Request, exc: InvalidResetTokenError) -> JSONResponse:
         return JSONResponse(status_code=400, content={"detail": exc.message})
+
+    @app.exception_handler(AttachmentNotFoundError)
+    async def handle_attachment_not_found(request: Request, exc: AttachmentNotFoundError) -> JSONResponse:
+        return JSONResponse(status_code=404, content={"detail": exc.message})
+
+    @app.exception_handler(AttachmentDeletedError)
+    async def handle_attachment_deleted(request: Request, exc: AttachmentDeletedError) -> JSONResponse:
+        return JSONResponse(status_code=410, content={"detail": exc.message})

@@ -15,7 +15,7 @@ from app.core.exceptions import (
 from app.bll.bll_access import STAFF, require_role
 from app.dal.dal_requests import RequestRepository
 from app.entities.ent_reference import RequestStatus, Role
-from app.entities.ent_request import RequestView, StatusChange, User
+from app.entities.ent_request import Attachment, RequestView, StatusChange, User
 
 NEXT_STATUS: dict[RequestStatus, RequestStatus] = {
     RequestStatus.SOUMISE: RequestStatus.RECUE,
@@ -30,6 +30,7 @@ class RequestDetail:
     view: RequestView
     history: list[StatusChange]
     next_status: RequestStatus | None
+    attachments: list[Attachment]
 
 
 def next_status(current: RequestStatus) -> RequestStatus | None:
@@ -73,6 +74,7 @@ def get_request_detail(repo: RequestRepository, actor: User, request_id: int) ->
         view=view,
         history=repo.history(request_id),
         next_status=next_status_for(actor, view.request.status),
+        attachments=repo.list_attachments(request_id),
     )
 
 

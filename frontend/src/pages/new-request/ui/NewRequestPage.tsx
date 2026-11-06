@@ -36,6 +36,9 @@ function NewRequestForm({ onSubmitted }: { onSubmitted: (request: SubmittedReque
   const years = useQuery({ queryKey: ['study-years'], queryFn: () => getStudyYears() })
   const [typeId, setTypeId] = useState('')
   const [studyYear, setStudyYear] = useState('')
+  const [card, setCard] = useState<File | null>(null)
+  const [others, setOthers] = useState<File[]>([])
+  const [fileError, setFileError] = useState<string | null>(null)
   const mutation = useMutation({ mutationFn: (input: SubmitRequestInput) => submitRequest(input), onSuccess: onSubmitted })
 
   const selectedType = types.data?.find((t) => String(t.id) === typeId)
@@ -44,7 +47,11 @@ function NewRequestForm({ onSubmitted }: { onSubmitted: (request: SubmittedReque
   function handleSubmit(event: FormEvent) {
     event.preventDefault()
     if (!selectedType) return
-    mutation.mutate({ documentTypeId: selectedType.id, studyYear: needsYear ? studyYear || null : null })
+    if (!card) {
+      setFileError("Joignez une copie de votre carte d'étudiant.")
+      return
+    }
+    mutation.mutate({ documentTypeId: selectedType.id, studyYear: needsYear ? studyYear || null : null, card, attachments: others })
   }
 
   return (
@@ -98,9 +105,23 @@ function NewRequestForm({ onSubmitted }: { onSubmitted: (request: SubmittedReque
           </div>
         )}
 
-        {mutation.isError && (
+        <FilePicker
+          card={card}
+          others={others}
+          onCard={(file) => {
+            setFileError(checkFile(file))
+            setCard(checkFile(file) ? null : file)
+          }}
+          onOthers={(files) => {
+            const problem = files.map(checkFile).find(Boolean) ?? (files.length + 1 > MAX_FILES ? TOO_MANY : null)
+            setFileError(problem)
+            setOthers(problem ? [] : files)
+          }}
+        />
+
+        {(fileError || mutation.isError) && (
           <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-danger">
-            {mutation.error.message}
+            {fileError ?? mutation.error?.message}
           </p>
         )}
 
@@ -113,7 +134,7 @@ function NewRequestForm({ onSubmitted }: { onSubmitted: (request: SubmittedReque
           </Link>
           <button
             type="submit"
-            disabled={!selectedType || mutation.isPending}
+            disabled={!selectedType || !card || mutation.isPending}
             className="rounded-lg bg-primary px-6 py-3 font-semibold text-white hover:bg-primary-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {mutation.isPending ? 'Envoi…' : 'Soumettre la demande'}
@@ -130,8 +151,9 @@ function AsideHelp() {
       <div>
         <h2 className="font-bold text-ink">Pièces requises pour ce document</h2>
         <p className="mt-2 text-ink">✓ Copie de la carte d'étudiant</p>
+        <p className="mt-2 text-ink">✓ Toute autre pièce utile (facultatif)</p>
         <p className="mt-2 rounded-lg bg-surface px-3 py-2 text-sm text-muted">
-          Le dépôt de la carte en ligne arrive dans une prochaine version de l'application.
+          PDF, JPG ou PNG · 4 Mo au plus par fichier · 5 fichiers au plus. Vos pièces sont effacées dès que la demande est terminée.
         </p>
       </div>
       <hr className="border-slate-200" />
@@ -162,5 +184,70 @@ function SubmissionSuccess({ request, onAnother }: { request: SubmittedRequest; 
         Faire une autre demande
       </button>
     </Card>
+  )
+}
+
+const MAX_BYTES = 4 * 1024 * 1024
+const MAX_FILES = 5
+const ACCEPT = '.pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png'
+const TOO_MANY = "Une demande compte 5 fichiers au plus, carte d'étudiant comprise."
+
+/** Premier contrôle dans le navigateur ; l'API contrôle de nouveau, sur le contenu. */
+function checkFile(file: File): string | null {
+  if (file.size === 0) return 'Un des fichiers est vide.'
+  if (file.size > MAX_BYTES) return `« ${file.name} » dépasse 4 Mo.`
+  if (!/\.(pdf|jpe?g|png)$/i.test(file.name)) return 'Seuls les fichiers PDF, JPG et PNG sont acceptés.'
+  return null
+}
+
+function FilePicker({
+  card,
+  others,
+  onCard,
+  onOthers,
+}: {
+  card: File | null
+  others: File[]
+  onCard: (file: File) => void
+  onOthers: (files: File[]) => void
+}) {
+  return (
+    <div className="space-y-4">
+      <div>
+        <label htmlFor="card" className={fieldLabel}>
+          Carte d'étudiant (obligatoire)
+        </label>
+        <input
+          id="card"
+          type="file"
+          accept={ACCEPT}
+          onChange={(e) => e.target.files?.[0] && onCard(e.target.files[0])}
+          className="mt-2 block w-full rounded-lg border-2 border-dashed border-slate-300 bg-surface px-4 py-4 text-ink file:mr-4 file:rounded-lg file:border-0 file:bg-primary file:px-4 file:py-2 file:font-semibold file:text-white"
+        />
+      </div>
+      <div>
+        <label htmlFor="attachments" className={fieldLabel}>
+          Pièces justificatives (facultatif)
+        </label>
+        <input
+          id="attachments"
+          type="file"
+          multiple
+          accept={ACCEPT}
+          onChange={(e) => onOthers(Array.from(e.target.files ?? []))}
+          className="mt-2 block w-full rounded-lg border-2 border-dashed border-slate-300 bg-surface px-4 py-4 text-ink file:mr-4 file:rounded-lg file:border-0 file:bg-slate-200 file:px-4 file:py-2 file:font-semibold file:text-ink"
+        />
+      </div>
+      {(card || others.length > 0) && (
+        <ul className="space-y-2" aria-label="Fichiers ajoutés">
+          {[...(card ? [card] : []), ...others].map((file) => (
+            <li key={file.name + file.size} className="flex justify-between rounded-lg bg-surface px-4 py-3">
+              <span className="text-ink">{file.name}</span>
+              <span className="font-semibold text-success">Ajouté ✓</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   )
 }
