@@ -202,3 +202,15 @@ class RequestLockedError(TransitionNotAllowedError):
 
     def __init__(self) -> None:
         super().__init__("Une demande ne se modifie ou ne s'annule que tant qu'elle est Soumise.")
+
+
+# --- Filtres et recherche (US-018) ---
+
+
+class InvalidDateFilterError(InvalidRequestError):
+    message = "Date invalide : utilisez le format AAAA-MM-JJ."
+
+
+class DateRangeError(InvalidRequestError):
+    message = "La date de début doit précéder la date de fin."
+

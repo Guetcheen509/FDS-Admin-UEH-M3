@@ -117,9 +117,22 @@ export function toRequestDetail(dto: RequestDetailDto): RequestDetail {
   }
 }
 
-export async function getRequests(status: string | null = null, fetchImpl: typeof fetch = fetch): Promise<RequestSummary[]> {
-  const path = status ? `/requests?status=${encodeURIComponent(status)}` : '/requests'
-  return (await apiGet<RequestSummaryDto[]>(path, fetchImpl)).map(toRequestSummary)
+/** Critères de la file (US-018) ; les dates sont des jours `AAAA-MM-JJ`, bornes incluses. */
+export type RequestFilters = { status?: string | null; typeId?: number | null; text?: string; from?: string; to?: string }
+
+export function filtersToQuery(filters: RequestFilters): string {
+  const params = new URLSearchParams()
+  if (filters.status) params.set('status', filters.status)
+  if (filters.typeId) params.set('type', String(filters.typeId))
+  if (filters.text?.trim()) params.set('q', filters.text.trim())
+  if (filters.from) params.set('from', filters.from)
+  if (filters.to) params.set('to', filters.to)
+  const query = params.toString()
+  return query ? `?${query}` : ''
+}
+
+export async function getRequests(filters: RequestFilters = {}, fetchImpl: typeof fetch = fetch): Promise<RequestSummary[]> {
+  return (await apiGet<RequestSummaryDto[]>(`/requests${filtersToQuery(filters)}`, fetchImpl)).map(toRequestSummary)
 }
 
 export async function getMyRequests(fetchImpl: typeof fetch = fetch): Promise<RequestSummary[]> {

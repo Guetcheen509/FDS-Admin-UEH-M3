@@ -15,6 +15,7 @@ from app.core.exceptions import (
     RequestNotFoundError,
     TransitionNotAllowedError,
 )
+from app.bll import bll_search
 from app.bll.bll_access import STAFF, require_role
 from app.dal.dal_requests import RequestRepository
 from app.entities.ent_reference import FINAL_STATUSES, PERSONAL_ATTACHMENT_KINDS, RequestStatus, Role
@@ -72,10 +73,16 @@ def next_status_for(actor: User, current: RequestStatus) -> RequestStatus | None
     return next_status(current) if actor.role is Role.AGENT else None
 
 
-def list_requests(repo: RequestRepository, actor: User, status: str | None = None) -> list[RequestView]:
-    """La file : réservée au personnel administratif."""
+def list_requests(
+    repo: RequestRepository,
+    actor: User,
+    status: str | None = None,
+    filters: "bll_search.RequestFilters | None" = None,
+) -> list[RequestView]:
+    """La file : réservée au personnel administratif ; filtres et recherche (US-018)."""
     require_role(actor, *STAFF)
-    return repo.list_views(parse_status_filter(status))
+    views = repo.list_views(parse_status_filter(status))
+    return bll_search.apply(views, filters) if filters else views
 
 
 def list_my_requests(repo: RequestRepository, actor: User) -> list[RequestView]:
