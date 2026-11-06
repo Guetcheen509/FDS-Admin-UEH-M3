@@ -32,6 +32,7 @@ class RequestSummaryResponse(BaseModel):
     study_year: str | None
     submitted_at: datetime
     next_status: str | None
+    can_edit: bool = False
 
 
 class StatusChangeResponse(BaseModel):

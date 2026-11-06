@@ -20,6 +20,7 @@ export function StatusHistory({ history, viewer }: { history: StatusChange[]; vi
             <td className="py-3 pr-4 text-ink">{formatDateTime(change.changedAt)}</td>
             <td className="py-3 pr-4">
               <StatusBadge status={change.newStatus} />
+              {change.oldStatus === change.newStatus && <span className="ml-2 text-sm text-muted">(modifiée)</span>}
             </td>
             <td className="py-3 text-ink">{authorLabel(change.authorRole, viewer)}</td>
           </tr>

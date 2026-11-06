@@ -75,6 +75,7 @@ def _summary(view, actor) -> RequestSummaryResponse:
         study_year=request.study_year,
         submitted_at=request.submitted_at,
         next_status=next_status.value if next_status else None,
+        can_edit=bll_requests.can_edit(actor, request.student_id, request.status),
     )
 
 
@@ -151,3 +152,28 @@ def get_attachment(
             "X-Content-Type-Options": "nosniff",
         },
     )
+
+
+@router.patch("/requests/{request_id}", response_model=RequestDetailResponse)
+async def patch_request(
+    request_id: int,
+    document_type_id: int = Form(...),
+    study_year: str | None = Form(default=None, max_length=10),
+    card: UploadFile | None = File(default=None),
+    attachments: list[UploadFile] | None = File(default=None),
+    repo: RequestRepository = Depends(get_request_repository),
+    user=Depends(get_current_user),
+):
+    """L'étudiant modifie sa demande tant qu'elle est Soumise (US-013)."""
+    others = [await _upload(f) for f in (attachments or [])]
+    bll_requests.modify_request(
+        repo, user, request_id, document_type_id, study_year or None, card=await _upload(card), attachments=others
+    )
+    return _detail(bll_lifecycle.get_request_detail(repo, user, request_id), user)
+
+
+@router.post("/requests/{request_id}/cancel", response_model=RequestDetailResponse)
+def cancel_request(request_id: int, repo: RequestRepository = Depends(get_request_repository), user=Depends(get_current_user)):
+    """L'étudiant annule sa demande tant qu'elle est Soumise (US-013)."""
+    bll_requests.cancel_request(repo, user, request_id)
+    return _detail(bll_lifecycle.get_request_detail(repo, user, request_id), user)
