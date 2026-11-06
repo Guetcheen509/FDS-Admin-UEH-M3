@@ -8,7 +8,7 @@ from sqlalchemy import text
 from app.bll import bll_auth, bll_password_reset
 from app.core.exceptions import InvalidCredentialsError, InvalidResetTokenError, PasswordTooShortError
 from app.dal import dal_email
-from app.dal.dal_email import NullEmailSender, SmtpEmailSender, get_email_sender
+from app.dal.dal_email import BrevoEmailSender, NullEmailSender, SmtpEmailSender, get_email_sender
 from app.dal.dal_users import UserRepository
 from app.entities.ent_request import OutgoingEmail
 from app.main import app
@@ -95,12 +95,74 @@ def test_reset_unlocks_the_account(repo, student):
 # --- Envoi ---
 
 
-def test_without_smtp_password_nothing_is_sent(monkeypatch):
+def test_without_configuration_nothing_is_sent(monkeypatch):
     monkeypatch.setattr(dal_email.settings, "smtp_password", None)
+    monkeypatch.setattr(dal_email.settings, "brevo_api_key", None)
     assert isinstance(get_email_sender(), NullEmailSender)
 
 
+def test_brevo_is_preferred_and_uses_smtp_username_as_sender(monkeypatch):
+    monkeypatch.setattr(dal_email.settings, "brevo_api_key", "cle-brevo")
+    monkeypatch.setattr(dal_email.settings, "email_from", None)
+    monkeypatch.setattr(dal_email.settings, "smtp_username", "expediteur@exemple.com")
+    monkeypatch.setattr(dal_email.settings, "smtp_password", "x")
+    sender = get_email_sender()
+    assert isinstance(sender, BrevoEmailSender) and sender._sender == "expediteur@exemple.com"
+
+
+class _Response:
+    status = 201
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *args):
+        return False
+
+
+def test_brevo_sender_posts_the_email_over_https():
+    seen = {}
+
+    def opener(request, timeout):
+        seen["request"], seen["timeout"] = request, timeout
+        return _Response()
+
+    BrevoEmailSender("cle-brevo", "expediteur@exemple.com", opener=opener).send(
+        OutgoingEmail(to="a@exemple.com", subject="Sujet", body="Corps")
+    )
+    request = seen["request"]
+    import json as _json
+
+    body = _json.loads(request.data)
+    assert request.full_url == "https://api.brevo.com/v3/smtp/email" and request.get_method() == "POST"
+    assert request.get_header("Api-key") == "cle-brevo"
+    assert body == {
+        "sender": {"name": "FDS Admin", "email": "expediteur@exemple.com"},
+        "to": [{"email": "a@exemple.com"}],
+        "subject": "Sujet",
+        "textContent": "Corps",
+    }
+
+
+@pytest.mark.parametrize(
+    "failure",
+    [
+        __import__("urllib.error").error.HTTPError("https://api.brevo.com", 401, "Unauthorized", {}, None),
+        __import__("urllib.error").error.URLError("réseau"),
+        OSError("réseau"),
+    ],
+)
+def test_brevo_failures_never_raise(failure):
+    def opener(request, timeout):
+        raise failure
+
+    BrevoEmailSender("cle", "expediteur@exemple.com", opener=opener).send(
+        OutgoingEmail(to="a@exemple.com", subject="Sujet", body="Corps")
+    )
+
+
 def test_with_smtp_settings_the_smtp_sender_is_used(monkeypatch):
+    monkeypatch.setattr(dal_email.settings, "brevo_api_key", None)
     monkeypatch.setattr(dal_email.settings, "smtp_username", "expediteur@exemple.com")
     monkeypatch.setattr(dal_email.settings, "smtp_password", "mot-de-passe-application")
     assert isinstance(get_email_sender(), SmtpEmailSender)

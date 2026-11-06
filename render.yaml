@@ -35,3 +35,5 @@ services:
         sync: false
       - key: SMTP_PASSWORD      # mot de passe d'APPLICATION Gmail, collé par le capitaine
         sync: false
+      - key: BREVO_API_KEY      # clé d'API Brevo (ADR-013), collée par le capitaine ; prioritaire sur SMTP
+        sync: false
