@@ -1,4 +1,6 @@
 export { ApiError, apiGet, apiPatch, apiPost } from './http'
+export { registerStudent, toAccount } from './auth'
+export type { Account, RegisterInput } from './auth'
 export { getApiHealth, toApiHealth } from './health'
 export type { ApiHealth } from './health'
 export {

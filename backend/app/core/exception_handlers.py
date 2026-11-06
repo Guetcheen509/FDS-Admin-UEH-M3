@@ -1,7 +1,7 @@
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
-from app.core.exceptions import InvalidRequestError, RequestNotFoundError, TransitionNotAllowedError
+from app.core.exceptions import ConflictError, InvalidRequestError, RequestNotFoundError, TransitionNotAllowedError
 
 
 def register_exception_handlers(app: FastAPI) -> None:
@@ -19,3 +19,8 @@ def register_exception_handlers(app: FastAPI) -> None:
     @app.exception_handler(TransitionNotAllowedError)
     async def handle_transition(request: Request, exc: TransitionNotAllowedError) -> JSONResponse:
         return JSONResponse(status_code=409, content={"detail": exc.message})
+
+    @app.exception_handler(ConflictError)
+    async def handle_conflict(request: Request, exc: ConflictError) -> JSONResponse:
+        return JSONResponse(status_code=409, content={"detail": exc.message})
+

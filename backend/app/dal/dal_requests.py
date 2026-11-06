@@ -20,8 +20,15 @@ def _utc(value: datetime) -> datetime:
     return value if value.tzinfo else value.replace(tzinfo=UTC)
 
 
-def _user(row: UserRow) -> User:
-    return User(id=row.id, first_name=row.first_name, last_name=row.last_name, role=Role(row.role))
+def to_user(row: UserRow) -> User:
+    return User(
+        id=row.id,
+        first_name=row.first_name,
+        last_name=row.last_name,
+        role=Role(row.role),
+        email=row.email,
+        student_number=row.student_number,
+    )
 
 
 def _document_type(row: DocumentTypeRow) -> DocumentType:
@@ -53,7 +60,7 @@ class RequestRepository:
 
     def get_demo_student(self) -> User | None:
         row = self._session.scalar(select(UserRow).where(UserRow.student_number == DEMO_STUDENT_NUMBER))
-        return _user(row) if row else None
+        return to_user(row) if row else None
 
     def list_active_document_types(self) -> list[DocumentType]:
         rows = self._session.scalars(
@@ -104,7 +111,7 @@ class RequestRepository:
 
     def get_demo_agent(self) -> User | None:
         row = self._session.scalar(select(UserRow).where(UserRow.email == DEMO_AGENT_EMAIL))
-        return _user(row) if row else None
+        return to_user(row) if row else None
 
     def _views(self, *conditions) -> list[RequestView]:
         query = (

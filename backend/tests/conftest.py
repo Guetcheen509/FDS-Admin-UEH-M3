@@ -44,7 +44,7 @@ def db_session():
 
 @pytest.fixture(autouse=True)
 def clean_requests():
-    """Chaque test part sans demande ; utilisateurs et types restent ceux de la migration."""
+    """Chaque test part sans demande ni compte créé ; les données de la migration restent."""
     yield
     from sqlalchemy import text
 
@@ -53,3 +53,5 @@ def clean_requests():
     with engine.begin() as connection:
         connection.execute(text("DELETE FROM status_history"))
         connection.execute(text("DELETE FROM requests"))
+        # Comptes créés par un test ; les utilisateurs émulés (adresses .invalid) restent.
+        connection.execute(text("DELETE FROM users WHERE email NOT LIKE '%.invalid'"))
