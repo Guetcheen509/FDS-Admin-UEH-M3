@@ -1,16 +1,18 @@
-from fastapi import APIRouter, Depends, File, Form, Response, UploadFile, status
+from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, Response, UploadFile, status
 
 from app.api.v1.deps import get_current_user, get_request_repository
 from app.api.v1.dto.dto_requests import (
     AttachmentResponse,
     ChangeStatusBody,
+    RejectBody,
     DocumentTypeResponse,
     RequestDetailResponse,
     RequestSummaryResponse,
     StatusChangeResponse,
     SubmittedRequestResponse,
 )
-from app.bll import bll_attachments, bll_lifecycle, bll_requests
+from app.bll import bll_attachments, bll_lifecycle, bll_notifications, bll_requests
+from app.dal.dal_email import get_email_sender
 from app.dal.dal_requests import RequestRepository
 
 router = APIRouter(tags=["demandes"])
@@ -31,6 +33,13 @@ def get_study_years():
     return bll_requests.list_study_years()
 
 
+def _notify(background: BackgroundTasks, sender, view, new_status, reason: str | None = None) -> None:
+    """Confie l'e-mail de suivi à une tâche d'arrière-plan (US-015) : la réponse n'attend pas."""
+    email = bll_notifications.status_email(view, new_status, reason)
+    if email is not None:
+        background.add_task(sender.send, email)
+
+
 async def _upload(file: UploadFile | None):
     if file is None:
         return None
@@ -40,17 +49,20 @@ async def _upload(file: UploadFile | None):
 
 @router.post("/requests", response_model=SubmittedRequestResponse, status_code=status.HTTP_201_CREATED)
 async def post_request(
+    background: BackgroundTasks,
     document_type_id: int = Form(...),
     study_year: str | None = Form(default=None, max_length=10),
     card: UploadFile | None = File(default=None),
     attachments: list[UploadFile] | None = File(default=None),
     repo: RequestRepository = Depends(get_request_repository),
     user=Depends(get_current_user),
+    sender=Depends(get_email_sender),
 ):
     others = [await _upload(f) for f in (attachments or [])]
     created = bll_requests.submit_request(
         repo, user, document_type_id, study_year or None, card=await _upload(card), attachments=others
     )
+    _notify(background, sender, bll_lifecycle.get_request_detail(repo, user, created.id).view, created.status)
     return SubmittedRequestResponse(
         id=created.id,
         ticket=created.ticket,
@@ -75,6 +87,11 @@ def _summary(view, actor) -> RequestSummaryResponse:
         study_year=request.study_year,
         submitted_at=request.submitted_at,
         next_status=next_status.value if next_status else None,
+        can_reject=bll_lifecycle.can_reject(actor, request.status),
+        rejection_reason=request.rejection_reason,
+
+
+        can_edit=bll_requests.can_edit(actor, request.student_id, request.status),
     )
 
 
@@ -126,10 +143,14 @@ def get_request(request_id: int, repo: RequestRepository = Depends(get_request_r
 def patch_request_status(
     request_id: int,
     body: ChangeStatusBody,
+    background: BackgroundTasks,
     repo: RequestRepository = Depends(get_request_repository),
     user=Depends(get_current_user),
+    sender=Depends(get_email_sender),
 ):
-    return _detail(bll_lifecycle.advance_request(repo, user, request_id, body.status), user)
+    detail = bll_lifecycle.advance_request(repo, user, request_id, body.status)
+    _notify(background, sender, detail.view, detail.view.request.status)
+    return _detail(detail, user)
 
 
 @router.get("/requests/{request_id}/attachments/{attachment_id}")
@@ -151,3 +172,51 @@ def get_attachment(
             "X-Content-Type-Options": "nosniff",
         },
     )
+
+
+@router.post("/requests/{request_id}/reject", response_model=RequestDetailResponse)
+def reject_request(
+    request_id: int,
+    body: RejectBody,
+    background: BackgroundTasks,
+    repo: RequestRepository = Depends(get_request_repository),
+    user=Depends(get_current_user),
+    sender=Depends(get_email_sender),
+):
+    """L'agent rejette avec un motif ; l'étudiant le reçoit aussi par e-mail (US-012, US-015)."""
+    detail = bll_lifecycle.reject_request(repo, user, request_id, body.reason)
+    _notify(background, sender, detail.view, detail.view.request.status, detail.view.request.rejection_reason)
+    return _detail(detail, user)
+
+
+@router.patch("/requests/{request_id}", response_model=RequestDetailResponse)
+async def patch_request(
+    request_id: int,
+    document_type_id: int = Form(...),
+    study_year: str | None = Form(default=None, max_length=10),
+    card: UploadFile | None = File(default=None),
+    attachments: list[UploadFile] | None = File(default=None),
+    repo: RequestRepository = Depends(get_request_repository),
+    user=Depends(get_current_user),
+):
+    """L'étudiant modifie sa demande tant qu'elle est Soumise (US-013)."""
+    others = [await _upload(f) for f in (attachments or [])]
+    bll_requests.modify_request(
+        repo, user, request_id, document_type_id, study_year or None, card=await _upload(card), attachments=others
+    )
+    return _detail(bll_lifecycle.get_request_detail(repo, user, request_id), user)
+
+
+@router.post("/requests/{request_id}/cancel", response_model=RequestDetailResponse)
+def cancel_request(
+    request_id: int,
+    background: BackgroundTasks,
+    repo: RequestRepository = Depends(get_request_repository),
+    user=Depends(get_current_user),
+    sender=Depends(get_email_sender),
+):
+    """L'étudiant annule sa demande tant qu'elle est Soumise (US-013) ; e-mail de confirmation (US-015)."""
+    bll_requests.cancel_request(repo, user, request_id)
+    detail = bll_lifecycle.get_request_detail(repo, user, request_id)
+    _notify(background, sender, detail.view, detail.view.request.status)
+    return _detail(detail, user)

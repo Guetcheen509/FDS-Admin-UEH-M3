@@ -2,7 +2,7 @@
 
 from datetime import UTC, datetime
 
-from sqlalchemy import func, select, update
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -59,6 +59,7 @@ def _request(row: RequestRow) -> Request:
         study_year=row.study_year,
         submitted_at=as_utc(row.submitted_at),
         expected_expiry_at=as_utc(row.expected_expiry_at),
+        rejection_reason=row.rejection_reason,
     )
 
 
@@ -129,7 +130,7 @@ class RequestRepository:
 
     def _views(self, *conditions) -> list[RequestView]:
         query = (
-            select(RequestRow, UserRow.first_name, UserRow.last_name, DocumentTypeRow.label)
+            select(RequestRow, UserRow.first_name, UserRow.last_name, DocumentTypeRow.label, UserRow.email)
             .join(UserRow, UserRow.id == RequestRow.student_id)
             .join(DocumentTypeRow, DocumentTypeRow.id == RequestRow.document_type_id)
             .where(*conditions)
@@ -141,8 +142,9 @@ class RequestRepository:
                 student_first_name=first_name,
                 student_last_name=last_name,
                 document_type_label=label,
+                student_email=email,
             )
-            for row, first_name, last_name, label in self._session.execute(query)
+            for row, first_name, last_name, label, email in self._session.execute(query)
         ]
 
     def list_views(self, status: RequestStatus | None = None) -> list[RequestView]:
@@ -174,14 +176,23 @@ class RequestRepository:
         ]
 
     def change_status(
-        self, request_id: int, expected: RequestStatus, new: RequestStatus, author_id: int, at: datetime
+        self,
+        request_id: int,
+        expected: RequestStatus,
+        new: RequestStatus,
+        author_id: int,
+        at: datetime,
+        erase_kinds: frozenset[AttachmentKind] = frozenset(),
+        rejection_reason: str | None = None,
     ) -> bool:
-        """Change le statut seulement s'il vaut encore `expected`, et ajoute la ligne
-        d'historique dans la même transaction. Renvoie False si la demande a bougé."""
+        """Change le statut seulement s'il vaut encore `expected`, ajoute la ligne
+        d'historique et efface le contenu des fichiers des natures `erase_kinds`
+        (la ligne reste, avec `deleted_at`), dans la même transaction.
+        Renvoie False si la demande a bougé."""
         result = self._session.execute(
             update(RequestRow)
             .where(RequestRow.id == request_id, RequestRow.status == expected.value)
-            .values(status=new.value)
+            .values(status=new.value, **({"rejection_reason": rejection_reason} if rejection_reason else {}))
         )
         if result.rowcount != 1:
             self._session.rollback()
@@ -195,6 +206,16 @@ class RequestRepository:
                 author_id=author_id,
             )
         )
+        if erase_kinds:
+            self._session.execute(
+                update(AttachmentRow)
+                .where(
+                    AttachmentRow.request_id == request_id,
+                    AttachmentRow.kind.in_([k.value for k in erase_kinds]),
+                    AttachmentRow.deleted_at.is_(None),
+                )
+                .values(content=None, deleted_at=at)
+            )
         self._session.commit()
         return True
 
@@ -222,6 +243,66 @@ class RequestRepository:
         if row is None or row.request_id != request_id:
             return None
         return AttachmentContent(attachment=_attachment(row), content=row.content)
+
+    # --- Modification (US-013) ---
+
+    def update_submitted(
+        self,
+        request_id: int,
+        document_type_id: int,
+        study_year: str | None,
+        expected_expiry_at: datetime,
+        new_files: list[NewAttachment],
+        replace_kinds: set[AttachmentKind],
+        author_id: int,
+        at: datetime,
+    ) -> bool:
+        """Modifie une demande **seulement si elle est encore Soumise**, remplace les
+        fichiers des natures données et ajoute une ligne « modifiée » à l'historique,
+        dans une seule transaction. Renvoie False si la demande a changé de statut."""
+        result = self._session.execute(
+            update(RequestRow)
+            .where(RequestRow.id == request_id, RequestRow.status == RequestStatus.SOUMISE.value)
+            .values(document_type_id=document_type_id, study_year=study_year, expected_expiry_at=expected_expiry_at)
+        )
+        if result.rowcount != 1:
+            self._session.rollback()
+            return False
+        if replace_kinds:
+            # Un fichier remplacé est effacé, pas gardé : donnée personnelle inutile (ADR-010).
+            self._session.execute(
+                delete(AttachmentRow).where(
+                    AttachmentRow.request_id == request_id, AttachmentRow.kind.in_([k.value for k in replace_kinds])
+                )
+            )
+        for attachment in new_files:
+            self._session.add(
+                AttachmentRow(
+                    request_id=request_id,
+                    kind=attachment.kind.value,
+                    filename=attachment.filename,
+                    content_type=attachment.content_type,
+                    size=len(attachment.content),
+                    content=attachment.content,
+                    uploaded_at=at,
+                )
+            )
+        self._session.add(
+            StatusHistoryRow(
+                request_id=request_id,
+                old_status=RequestStatus.SOUMISE.value,
+                new_status=RequestStatus.SOUMISE.value,
+                changed_at=at,
+                author_id=author_id,
+            )
+        )
+        self._session.commit()
+        return True
+
+    def count_attachments(self, request_id: int, kind: AttachmentKind) -> int:
+        return self._session.scalar(
+            select(func.count()).where(AttachmentRow.request_id == request_id, AttachmentRow.kind == kind.value)
+        )
 
 
 def _attachment(row) -> Attachment:

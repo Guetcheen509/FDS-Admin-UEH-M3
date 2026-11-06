@@ -46,6 +46,7 @@ class Request:
     study_year: str | None
     submitted_at: datetime
     expected_expiry_at: datetime
+    rejection_reason: str | None = None
 
 
 @dataclass(frozen=True)
@@ -69,6 +70,7 @@ class RequestView:
     student_first_name: str
     student_last_name: str
     document_type_label: str
+    student_email: str = ""
 
 
 @dataclass(frozen=True)

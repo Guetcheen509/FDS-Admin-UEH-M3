@@ -3,7 +3,7 @@ les dépôts convertissent chaque ligne en entity avant de la rendre."""
 
 from datetime import datetime
 
-from sqlalchemy import Boolean, CheckConstraint, DateTime, ForeignKey, Integer, LargeBinary, String
+from sqlalchemy import Boolean, CheckConstraint, DateTime, ForeignKey, Integer, LargeBinary, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.dal.database import Base
@@ -65,6 +65,8 @@ class RequestRow(Base):
     study_year: Mapped[str | None] = mapped_column(String(10))
     submitted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     expected_expiry_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    # Motif saisi par l'agent au rejet (US-012, PRD §2 : aucun rejet sans motif).
+    rejection_reason: Mapped[str | None] = mapped_column(Text)
 
 
 class StatusHistoryRow(Base):

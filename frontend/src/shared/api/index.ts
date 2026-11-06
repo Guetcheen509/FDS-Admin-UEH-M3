@@ -1,10 +1,11 @@
-export { ApiError, apiGet, apiGetBlob, apiPatch, apiPost, apiPostForm } from './http'
+export { ApiError, apiGet, apiGetBlob, apiPatch, apiPatchForm, apiPost, apiPostForm } from './http'
 export { forgotPassword, getMe, login, logout, registerStudent, resetPassword, toAccount } from './auth'
 export type { Account, LoginResult, RegisterInput } from './auth'
 export { getToken } from './token'
 export { getApiHealth, toApiHealth } from './health'
 export type { ApiHealth } from './health'
 export {
+  cancelRequest,
   changeRequestStatus,
   getAttachmentFile,
   getDocumentTypes,
@@ -12,6 +13,8 @@ export {
   getRequest,
   getRequests,
   getStudyYears,
+  rejectRequest,
+  modifyRequest,
   submitRequest,
   toDocumentType,
   toRequestDetail,
@@ -24,6 +27,7 @@ export type {
   RequestDetail,
   RequestSummary,
   StatusChange,
+  ModifyRequestInput,
   SubmitRequestInput,
   SubmittedRequest,
 } from './requests'

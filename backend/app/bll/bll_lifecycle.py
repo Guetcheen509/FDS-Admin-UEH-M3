@@ -1,20 +1,23 @@
 """Cycle de vie d'une demande (WS-03) : la machine à états et les lectures du suivi.
 
-Squelette (US-005) : seule la chaîne en avant existe. Le rejet, l'annulation et
-l'expiration s'ajouteront à NEXT_STATUS (epic-003, epic-004).
+La chaîne en avant (US-005), le rejet (US-012) et l'effacement des pièces à
+l'entrée d'un statut final (US-014). L'annulation par l'étudiant est dans
+bll_requests (US-013) ; l'expiration viendra avec l'epic-004.
 """
 
 from dataclasses import dataclass
 from datetime import UTC, datetime
 
 from app.core.exceptions import (
+    RejectionReasonRequiredError,
+    RejectionReasonTooLongError,
     InvalidStatusFilterError,
     RequestNotFoundError,
     TransitionNotAllowedError,
 )
 from app.bll.bll_access import STAFF, require_role
 from app.dal.dal_requests import RequestRepository
-from app.entities.ent_reference import RequestStatus, Role
+from app.entities.ent_reference import FINAL_STATUSES, PERSONAL_ATTACHMENT_KINDS, RequestStatus, Role
 from app.entities.ent_request import Attachment, RequestView, StatusChange, User
 
 NEXT_STATUS: dict[RequestStatus, RequestStatus] = {
@@ -25,12 +28,24 @@ NEXT_STATUS: dict[RequestStatus, RequestStatus] = {
 }
 
 
+# Rejet (US-012) : depuis Reçue ou En traitement seulement (PRD §6 capacité 9,
+# epic-003-refinement.md Q2). Rejetée est un statut final.
+REJECTABLE = frozenset({RequestStatus.RECUE, RequestStatus.EN_TRAITEMENT})
+MAX_REASON_LENGTH = 500
+
+
 @dataclass(frozen=True)
 class RequestDetail:
     view: RequestView
     history: list[StatusChange]
     next_status: RequestStatus | None
     attachments: list[Attachment]
+
+
+def erase_on_entering(status: RequestStatus) -> frozenset:
+    """Les natures de fichiers à effacer quand une demande entre dans `status` (ADR-010) :
+    carte et justificatifs à tout statut final ; jamais le document final."""
+    return PERSONAL_ATTACHMENT_KINDS if status in FINAL_STATUSES else frozenset()
 
 
 def next_status(current: RequestStatus) -> RequestStatus | None:
@@ -45,6 +60,11 @@ def parse_status_filter(value: str | None) -> RequestStatus | None:
         return RequestStatus(value)
     except ValueError as error:
         raise InvalidStatusFilterError(value) from error
+
+
+def can_reject(actor: User, current: RequestStatus) -> bool:
+    """Seul l'agent rejette, et seulement une demande Reçue ou En traitement."""
+    return actor.role is Role.AGENT and current in REJECTABLE
 
 
 def next_status_for(actor: User, current: RequestStatus) -> RequestStatus | None:
@@ -97,6 +117,43 @@ def advance_request(
             "Soumise, Reçue, En traitement, Prête, Remise."
         )
     at = (now or datetime.now(UTC)).astimezone(UTC)
-    if not repo.change_status(request_id, current, allowed, author_id=actor.id, at=at):
+    if not repo.change_status(
+        request_id, current, allowed, author_id=actor.id, at=at, erase_kinds=erase_on_entering(allowed)
+    ):
+        raise TransitionNotAllowedError("Cette demande vient d'être modifiée par quelqu'un d'autre. Rechargez la page.")
+    return get_request_detail(repo, actor, request_id)
+
+
+def clean_reason(reason: str | None) -> str:
+    cleaned = " ".join((reason or "").split())
+    if not cleaned:
+        raise RejectionReasonRequiredError()
+    if len(cleaned) > MAX_REASON_LENGTH:
+        raise RejectionReasonTooLongError()
+    return cleaned
+
+
+def reject_request(
+    repo: RequestRepository, actor: User, request_id: int, reason: str | None, now: datetime | None = None
+) -> RequestDetail:
+    """L'agent rejette la demande avec un motif obligatoire, visible par l'étudiant (PRD §2)."""
+    require_role(actor, Role.AGENT)
+    cleaned = clean_reason(reason)
+    view = repo.get_view(request_id)
+    if view is None:
+        raise RequestNotFoundError(request_id)
+    current = view.request.status
+    if current not in REJECTABLE:
+        raise TransitionNotAllowedError("Seule une demande Reçue ou En traitement peut être rejetée.")
+    at = (now or datetime.now(UTC)).astimezone(UTC)
+    if not repo.change_status(
+        request_id,
+        current,
+        RequestStatus.REJETEE,
+        author_id=actor.id,
+        at=at,
+        rejection_reason=cleaned,
+        erase_kinds=erase_on_entering(RequestStatus.REJETEE),
+    ):
         raise TransitionNotAllowedError("Cette demande vient d'être modifiée par quelqu'un d'autre. Rechargez la page.")
     return get_request_detail(repo, actor, request_id)

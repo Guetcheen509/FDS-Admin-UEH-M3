@@ -51,3 +51,9 @@ class AttachmentKind(StrEnum):
 # Pièces jointes (NFR § Sécurité ; epic-003-refinement.md Q4).
 MAX_ATTACHMENT_BYTES = 4 * 1024 * 1024
 MAX_ATTACHMENTS_PER_REQUEST = 5
+
+
+# Statuts finaux (GLOSSARY.md) : la demande ne bouge plus ; ses pièces personnelles
+# (carte, justificatifs) sont effacées à l'entrée dans l'un d'eux (ADR-010, US-014).
+FINAL_STATUSES = frozenset({RequestStatus.REMISE, RequestStatus.REJETEE, RequestStatus.ANNULEE, RequestStatus.EXPIREE})
+PERSONAL_ATTACHMENT_KINDS = frozenset({AttachmentKind.CARTE, AttachmentKind.JUSTIFICATIF})

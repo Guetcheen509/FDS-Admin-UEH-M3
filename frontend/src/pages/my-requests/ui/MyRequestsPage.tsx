@@ -1,8 +1,8 @@
-import { useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AttachmentList, StatusBadge, StatusHistory, StatusTimeline } from '../../../entities/request'
-import { getMyRequests, getRequest } from '../../../shared/api'
+import { cancelRequest, getDocumentTypes, getMyRequests, getRequest, getStudyYears, modifyRequest, type RequestDetail } from '../../../shared/api'
 import { REFRESH_INTERVAL_MS } from '../../../shared/config'
 import { useShellSession } from '../../../entities/session'
 import { formatDateTime } from '../../../shared/lib'
@@ -89,6 +89,21 @@ function RequestTracking({ requestId }: { requestId: number }) {
       <Card>
         <StatusTimeline status={r.status} history={r.history} />
       </Card>
+      {r.status === 'rejetee' && (
+        <section role="status" className="rounded-2xl border border-red-300 bg-red-50 p-6">
+          <p className="text-lg font-bold text-red-900">Votre demande a été rejetée.</p>
+          <p className="mt-1 text-red-900">
+            <strong>Motif :</strong> {r.rejectionReason ?? 'non précisé'}
+          </p>
+          <Link
+            to="/nouvelle-demande"
+            className="mt-4 inline-block rounded-lg bg-primary px-5 py-3 font-semibold text-white hover:bg-primary-dark"
+          >
+            Faire une nouvelle demande
+          </Link>
+        </section>
+      )}
+      {r.canEdit && <EditActions request={r} />}
       {r.status === 'prete' && (
         <section role="status" className="rounded-2xl border border-green-300 bg-green-50 p-6">
           <p className="text-lg font-bold text-green-900">Votre document est prêt.</p>
@@ -127,5 +142,108 @@ function RequestTracking({ requestId }: { requestId: number }) {
         </Card>
       </div>
     </>
+  )
+}
+
+/** Modifier ou annuler, tant que la demande est Soumise (US-013) ; la BLL décide via `canEdit`. */
+function EditActions({ request }: { request: RequestDetail }) {
+  const queryClient = useQueryClient()
+  const [editing, setEditing] = useState(false)
+  const refresh = (updated: RequestDetail) => {
+    queryClient.setQueryData(['request', request.id], updated)
+    void queryClient.invalidateQueries({ queryKey: ['my-requests'] })
+    setEditing(false)
+  }
+  const cancel = useMutation({ mutationFn: () => cancelRequest(request.id), onSuccess: refresh })
+
+  return (
+    <Card className="space-y-4">
+      <p className="text-muted">Tant qu'aucun agent ne l'a reçue, vous pouvez encore modifier ou annuler cette demande.</p>
+      <div className="flex flex-wrap gap-3">
+        <button
+          type="button"
+          onClick={() => setEditing(!editing)}
+          className="rounded-lg bg-primary px-5 py-3 font-semibold text-white hover:bg-primary-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+        >
+          {editing ? 'Fermer' : 'Modifier'}
+        </button>
+        <button
+          type="button"
+          disabled={cancel.isPending}
+          onClick={() => window.confirm('Annuler définitivement cette demande ?') && cancel.mutate()}
+          className="rounded-lg border border-red-300 px-5 py-3 font-semibold text-danger hover:bg-red-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-danger disabled:opacity-60"
+        >
+          Annuler la demande
+        </button>
+      </div>
+      {cancel.isError && <p role="alert" className="text-danger">{cancel.error.message}</p>}
+      {editing && <EditForm request={request} onSaved={refresh} />}
+    </Card>
+  )
+}
+
+function EditForm({ request, onSaved }: { request: RequestDetail; onSaved: (r: RequestDetail) => void }) {
+  const types = useQuery({ queryKey: ['document-types'], queryFn: () => getDocumentTypes() })
+  const years = useQuery({ queryKey: ['study-years'], queryFn: () => getStudyYears() })
+  const currentType = types.data?.find((t) => t.label === request.documentType)
+  const [typeId, setTypeId] = useState<string>('')
+  const [studyYear, setStudyYear] = useState(request.studyYear ?? '')
+  const [card, setCard] = useState<File | null>(null)
+  const [others, setOthers] = useState<File[]>([])
+  const chosenId = typeId || (currentType ? String(currentType.id) : '')
+  const chosen = types.data?.find((t) => String(t.id) === chosenId)
+  const save = useMutation({
+    mutationFn: () =>
+      modifyRequest(request.id, {
+        documentTypeId: Number(chosenId),
+        studyYear: chosen?.requiresStudyYear ? studyYear || null : null,
+        card,
+        attachments: others,
+      }),
+    onSuccess: onSaved,
+  })
+  const field = 'mt-2 w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-ink'
+  const label = 'block text-sm font-semibold tracking-wide text-muted uppercase'
+
+  return (
+    <form
+      className="space-y-4"
+      onSubmit={(e) => {
+        e.preventDefault()
+        save.mutate()
+      }}
+    >
+      <div>
+        <label htmlFor="edit-type" className={label}>Type de document</label>
+        <select id="edit-type" value={chosenId} onChange={(e) => setTypeId(e.target.value)} className={field}>
+          {types.data?.map((t) => (
+            <option key={t.id} value={t.id}>{t.label}</option>
+          ))}
+        </select>
+      </div>
+      {chosen?.requiresStudyYear && (
+        <div>
+          <label htmlFor="edit-year" className={label}>Année d'études</label>
+          <select id="edit-year" value={studyYear} onChange={(e) => setStudyYear(e.target.value)} className={field}>
+            <option value="">Choisissez l'année…</option>
+            {years.data?.map((y) => (
+              <option key={y} value={y}>{y}</option>
+            ))}
+          </select>
+        </div>
+      )}
+      <div>
+        <label htmlFor="edit-card" className={label}>Nouvelle carte d'étudiant (facultatif)</label>
+        <input id="edit-card" type="file" accept=".pdf,.jpg,.jpeg,.png" onChange={(e) => setCard(e.target.files?.[0] ?? null)} className={field} />
+      </div>
+      <div>
+        <label htmlFor="edit-pieces" className={label}>Nouvelles pièces (facultatif, remplacent les anciennes)</label>
+        <input id="edit-pieces" type="file" multiple accept=".pdf,.jpg,.jpeg,.png" onChange={(e) => setOthers(Array.from(e.target.files ?? []))} className={field} />
+      </div>
+      {save.isError && <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-danger">{save.error.message}</p>}
+      <button type="submit" disabled={!chosenId || save.isPending} className="rounded-lg bg-primary px-5 py-3 font-semibold text-white hover:bg-primary-dark disabled:opacity-60">
+        {save.isPending ? 'Enregistrement…' : 'Enregistrer les modifications'}
+      </button>
+    </form>
   )
 }

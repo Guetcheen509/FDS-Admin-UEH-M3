@@ -1,4 +1,4 @@
-import { apiGet, apiGetBlob, apiPatch, apiPostForm } from './http'
+import { apiGet, apiGetBlob, apiPatch, apiPatchForm, apiPost, apiPostForm } from './http'
 
 // --- Formes du serveur : ne quittent jamais ce segment. ---
 
@@ -54,6 +54,9 @@ type RequestSummaryDto = {
   study_year: string | null
   submitted_at: string
   next_status: string | null
+  can_reject?: boolean
+  rejection_reason?: string | null
+  can_edit?: boolean
 }
 type StatusChangeDto = { old_status: string | null; new_status: string; changed_at: string; author_role: string }
 type AttachmentDto = { id: number; kind: string; filename: string; content_type: string; size: number; uploaded_at: string; deleted_at: string | null }
@@ -69,6 +72,11 @@ export type RequestSummary = {
   submittedAt: Date
   /** Prochain statut permis par la BLL, ou null si la demande ne peut plus avancer. */
   nextStatus: string | null
+  /** La BLL autorise-t-elle CET utilisateur à rejeter la demande (US-012) ? */
+  canReject: boolean
+  rejectionReason: string | null
+  /** L'étudiant peut-il encore modifier ou annuler (US-013) ? Décidé par la BLL. */
+  canEdit: boolean
 }
 export type StatusChange = { oldStatus: string | null; newStatus: string; changedAt: Date; authorRole: string }
 export type Attachment = { id: number; kind: string; filename: string; size: number; deletedAt: Date | null }
@@ -84,6 +92,9 @@ export function toRequestSummary(dto: RequestSummaryDto): RequestSummary {
     studyYear: dto.study_year,
     submittedAt: new Date(dto.submitted_at),
     nextStatus: dto.next_status,
+    canReject: dto.can_reject ?? false,
+    rejectionReason: dto.rejection_reason ?? null,
+    canEdit: dto.can_edit ?? false,
   }
 }
 
@@ -126,4 +137,25 @@ export async function changeRequestStatus(id: number, status: string, fetchImpl:
 /** Le contenu d'une pièce, avec le jeton de la session (mêmes droits que la demande). */
 export async function getAttachmentFile(requestId: number, attachmentId: number, fetchImpl: typeof fetch = fetch): Promise<Blob> {
   return apiGetBlob(`/requests/${requestId}/attachments/${attachmentId}`, fetchImpl)
+}
+
+/** Rejet par l'agent, motif obligatoire (US-012). */
+export async function rejectRequest(id: number, reason: string, fetchImpl: typeof fetch = fetch): Promise<RequestDetail> {
+  return toRequestDetail(await apiPost<RequestDetailDto>(`/requests/${id}/reject`, { reason }, fetchImpl))
+}
+
+export type ModifyRequestInput = { documentTypeId: number; studyYear: string | null; card: File | null; attachments: File[] }
+
+/** Modification tant que la demande est Soumise (US-013) ; fichiers facultatifs : ils remplacent les anciens. */
+export async function modifyRequest(id: number, input: ModifyRequestInput, fetchImpl: typeof fetch = fetch): Promise<RequestDetail> {
+  const form = new FormData()
+  form.append('document_type_id', String(input.documentTypeId))
+  if (input.studyYear) form.append('study_year', input.studyYear)
+  if (input.card) form.append('card', input.card)
+  for (const file of input.attachments) form.append('attachments', file)
+  return toRequestDetail(await apiPatchForm<RequestDetailDto>(`/requests/${id}`, form, fetchImpl))
+}
+
+export async function cancelRequest(id: number, fetchImpl: typeof fetch = fetch): Promise<RequestDetail> {
+  return toRequestDetail(await apiPost<RequestDetailDto>(`/requests/${id}/cancel`, {}, fetchImpl))
 }
