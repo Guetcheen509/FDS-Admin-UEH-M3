@@ -174,10 +174,18 @@ class RequestRepository:
         ]
 
     def change_status(
-        self, request_id: int, expected: RequestStatus, new: RequestStatus, author_id: int, at: datetime
+        self,
+        request_id: int,
+        expected: RequestStatus,
+        new: RequestStatus,
+        author_id: int,
+        at: datetime,
+        erase_kinds: frozenset[AttachmentKind] = frozenset(),
     ) -> bool:
-        """Change le statut seulement s'il vaut encore `expected`, et ajoute la ligne
-        d'historique dans la même transaction. Renvoie False si la demande a bougé."""
+        """Change le statut seulement s'il vaut encore `expected`, ajoute la ligne
+        d'historique et efface le contenu des fichiers des natures `erase_kinds`
+        (la ligne reste, avec `deleted_at`), dans la même transaction.
+        Renvoie False si la demande a bougé."""
         result = self._session.execute(
             update(RequestRow)
             .where(RequestRow.id == request_id, RequestRow.status == expected.value)
@@ -195,6 +203,16 @@ class RequestRepository:
                 author_id=author_id,
             )
         )
+        if erase_kinds:
+            self._session.execute(
+                update(AttachmentRow)
+                .where(
+                    AttachmentRow.request_id == request_id,
+                    AttachmentRow.kind.in_([k.value for k in erase_kinds]),
+                    AttachmentRow.deleted_at.is_(None),
+                )
+                .values(content=None, deleted_at=at)
+            )
         self._session.commit()
         return True
 

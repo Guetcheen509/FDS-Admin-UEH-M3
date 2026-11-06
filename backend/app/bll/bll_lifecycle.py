@@ -14,7 +14,7 @@ from app.core.exceptions import (
 )
 from app.bll.bll_access import STAFF, require_role
 from app.dal.dal_requests import RequestRepository
-from app.entities.ent_reference import RequestStatus, Role
+from app.entities.ent_reference import FINAL_STATUSES, PERSONAL_ATTACHMENT_KINDS, RequestStatus, Role
 from app.entities.ent_request import Attachment, RequestView, StatusChange, User
 
 NEXT_STATUS: dict[RequestStatus, RequestStatus] = {
@@ -31,6 +31,12 @@ class RequestDetail:
     history: list[StatusChange]
     next_status: RequestStatus | None
     attachments: list[Attachment]
+
+
+def erase_on_entering(status: RequestStatus) -> frozenset:
+    """Les natures de fichiers à effacer quand une demande entre dans `status` (ADR-010) :
+    carte et justificatifs à tout statut final ; jamais le document final."""
+    return PERSONAL_ATTACHMENT_KINDS if status in FINAL_STATUSES else frozenset()
 
 
 def next_status(current: RequestStatus) -> RequestStatus | None:
@@ -97,6 +103,8 @@ def advance_request(
             "Soumise, Reçue, En traitement, Prête, Remise."
         )
     at = (now or datetime.now(UTC)).astimezone(UTC)
-    if not repo.change_status(request_id, current, allowed, author_id=actor.id, at=at):
+    if not repo.change_status(
+        request_id, current, allowed, author_id=actor.id, at=at, erase_kinds=erase_on_entering(allowed)
+    ):
         raise TransitionNotAllowedError("Cette demande vient d'être modifiée par quelqu'un d'autre. Rechargez la page.")
     return get_request_detail(repo, actor, request_id)
