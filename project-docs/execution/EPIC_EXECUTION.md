@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-06T01:25:52Z
+updated: 2026-11-06T01:42:42Z
 ---
 
 # EPIC_EXECUTION.md — FDS_ADMIN-UEH
@@ -33,7 +33,8 @@ Une application presque vide mais **déployée**, où une demande traverse tout 
 | US-001 | Structure du dépôt, scaffolds et contrôles d'architecture | 🔵 En revue | [US-001.md](epic-001-socle-et-squelette/US-001.md) |
 | US-002 | Intégration continue | 🔵 En revue | [US-002.md](epic-001-socle-et-squelette/US-002.md) |
 | US-003 | Premier déploiement | 🔵 En revue (en production) | [US-003.md](epic-001-socle-et-squelette/US-003.md) |
-| US-004 | Squelette — soumission d'une demande | 🔵 En revue | [US-004.md](epic-001-socle-et-squelette/US-004.md) |
+| US-004 | Squelette — soumission d'une demande | 🔵 En revue (en production) | [US-004.md](epic-001-socle-et-squelette/US-004.md) |
+| US-005 | Squelette — traitement et suivi | 🔵 En revue | [US-005.md](epic-001-socle-et-squelette/US-005.md) |
 
 ---
 

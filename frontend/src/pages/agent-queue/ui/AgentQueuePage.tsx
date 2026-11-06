@@ -1,0 +1,181 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useState } from 'react'
+import { StatusBadge, StatusHistory, actionLabel, statusLabel } from '../../../entities/request'
+import { changeRequestStatus, getRequest, getRequests, type RequestSummary } from '../../../shared/api'
+import { agentNavigation, demoAgent, REFRESH_INTERVAL_MS } from '../../../shared/config'
+import { formatDateTime } from '../../../shared/lib'
+import { AppShell, Card } from '../../../shared/ui'
+
+const FILTERS = [null, 'soumise', 'recue', 'en_traitement', 'prete', 'remise'] as const
+
+/** File des demandes de l'agent, d'après la maquette A.4 (US-005). */
+export function AgentQueuePage() {
+  const [filter, setFilter] = useState<string | null>(null)
+  const [selectedId, setSelectedId] = useState<number | null>(null)
+  const requests = useQuery({
+    queryKey: ['requests'],
+    queryFn: () => getRequests(),
+    refetchInterval: REFRESH_INTERVAL_MS,
+  })
+  const all = requests.data ?? []
+  const shown = filter ? all.filter((r) => r.status === filter) : all
+
+  return (
+    <AppShell
+      title="Demandes à traiter"
+      navItems={agentNavigation.map((item) => ({ ...item, active: item.href === '/agent' }))}
+      user={demoAgent}
+    >
+      <div className="mb-6 flex flex-wrap gap-2" role="group" aria-label="Filtrer par statut">
+        {FILTERS.map((f) => {
+          const count = f ? all.filter((r) => r.status === f).length : all.length
+          const active = filter === f
+          return (
+            <button
+              key={f ?? 'toutes'}
+              type="button"
+              aria-pressed={active}
+              onClick={() => setFilter(f)}
+              className={`rounded-full border px-4 py-2 font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                active ? 'border-navy-900 bg-navy-900 text-white' : 'border-slate-300 bg-white text-ink hover:bg-slate-50'
+              }`}
+            >
+              {f ? statusLabel(f) : 'Toutes'} ({count})
+            </button>
+          )
+        })}
+      </div>
+
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <Card className="overflow-x-auto">
+          {requests.isError && (
+            <p role="alert" className="text-danger">
+              Impossible de charger les demandes. Réessayez dans un instant.
+            </p>
+          )}
+          {requests.isSuccess && shown.length === 0 && <p className="text-muted">Aucune demande pour ce filtre.</p>}
+          {shown.length > 0 && <RequestTable requests={shown} selectedId={selectedId} onSelect={setSelectedId} />}
+        </Card>
+        {selectedId !== null ? (
+          <RequestPanel requestId={selectedId} />
+        ) : (
+          <Card className="h-fit text-muted">Choisissez une demande dans la liste pour la traiter.</Card>
+        )}
+      </div>
+    </AppShell>
+  )
+}
+
+function RequestTable({
+  requests,
+  selectedId,
+  onSelect,
+}: {
+  requests: RequestSummary[]
+  selectedId: number | null
+  onSelect: (id: number) => void
+}) {
+  return (
+    <table className="w-full text-left">
+      <thead>
+        <tr className="border-b border-slate-200 text-sm tracking-wide text-muted uppercase">
+          <th className="py-2 pr-4 font-semibold">Ticket</th>
+          <th className="py-2 pr-4 font-semibold">Étudiant</th>
+          <th className="py-2 pr-4 font-semibold">Type</th>
+          <th className="py-2 font-semibold">Statut</th>
+        </tr>
+      </thead>
+      <tbody>
+        {requests.map((r) => (
+          <tr key={r.id} className={`border-b border-slate-100 ${r.id === selectedId ? 'bg-sky-50' : ''}`}>
+            <td className="py-3 pr-4">
+              <button
+                type="button"
+                onClick={() => onSelect(r.id)}
+                className="font-mono font-bold text-ink underline-offset-2 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              >
+                {r.ticket}
+              </button>
+            </td>
+            <td className="py-3 pr-4 text-ink">{r.studentName}</td>
+            <td className="py-3 pr-4 text-ink">
+              {r.documentType}
+              {r.studyYear ? ` (${r.studyYear})` : ''}
+            </td>
+            <td className="py-3">
+              <StatusBadge status={r.status} />
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )
+}
+
+function RequestPanel({ requestId }: { requestId: number }) {
+  const queryClient = useQueryClient()
+  const detail = useQuery({ queryKey: ['request', requestId], queryFn: () => getRequest(requestId) })
+  const advance = useMutation({
+    mutationFn: (status: string) => changeRequestStatus(requestId, status),
+    onSuccess: (updated) => {
+      queryClient.setQueryData(['request', requestId], updated)
+      void queryClient.invalidateQueries({ queryKey: ['requests'] })
+    },
+  })
+
+  if (detail.isError) {
+    return (
+      <Card className="h-fit text-danger">
+        <p role="alert">Impossible de charger cette demande.</p>
+      </Card>
+    )
+  }
+  if (!detail.data) return <Card className="h-fit text-muted">Chargement…</Card>
+  const r = detail.data
+
+  return (
+    <Card className="h-fit space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="font-mono text-xl font-bold text-ink">{r.ticket}</h2>
+        <StatusBadge status={r.status} />
+      </div>
+      <dl className="space-y-1 text-ink">
+        <div>
+          <dt className="inline text-muted">Étudiant : </dt>
+          <dd className="inline">{r.studentName}</dd>
+        </div>
+        <div>
+          <dt className="inline text-muted">Type : </dt>
+          <dd className="inline">
+            {r.documentType}
+            {r.studyYear ? ` · ${r.studyYear}` : ''} · soumise le {formatDateTime(r.submittedAt)}
+          </dd>
+        </div>
+      </dl>
+      <div>
+        <h3 className="text-sm font-semibold tracking-wide text-muted uppercase">Action</h3>
+        {r.nextStatus ? (
+          <button
+            type="button"
+            disabled={advance.isPending}
+            onClick={() => advance.mutate(r.nextStatus as string)}
+            className="mt-2 w-full rounded-lg bg-primary px-5 py-3 font-semibold text-white hover:bg-primary-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-60"
+          >
+            {actionLabel(r.nextStatus)}
+          </button>
+        ) : (
+          <p className="mt-2 text-muted">Demande terminée : aucune action possible.</p>
+        )}
+        {advance.isError && (
+          <p role="alert" className="mt-2 rounded-lg bg-red-50 px-4 py-3 text-danger">
+            {advance.error.message}
+          </p>
+        )}
+      </div>
+      <div>
+        <h3 className="mb-2 text-sm font-semibold tracking-wide text-muted uppercase">Historique</h3>
+        <StatusHistory history={r.history} viewer="agent" />
+      </div>
+    </Card>
+  )
+}

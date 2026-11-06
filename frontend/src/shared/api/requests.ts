@@ -1,4 +1,4 @@
-import { apiGet, apiPost } from './http'
+import { apiGet, apiPatch, apiPost } from './http'
 
 // --- Formes du serveur : ne quittent jamais ce segment. ---
 
@@ -38,3 +38,75 @@ export async function submitRequest(input: SubmitRequestInput, fetchImpl: typeof
   const body: SubmitRequestDto = { document_type_id: input.documentTypeId, study_year: input.studyYear }
   return toSubmittedRequest(await apiPost<SubmittedRequestDto>('/requests', body, fetchImpl))
 }
+
+// --- Traitement et suivi (US-005) ---
+
+type RequestSummaryDto = {
+  id: number
+  ticket: string
+  student_name: string
+  document_type: string
+  status: string
+  study_year: string | null
+  submitted_at: string
+  next_status: string | null
+}
+type StatusChangeDto = { old_status: string | null; new_status: string; changed_at: string; author_role: string }
+type RequestDetailDto = RequestSummaryDto & { history: StatusChangeDto[] }
+
+export type RequestSummary = {
+  id: number
+  ticket: string
+  studentName: string
+  documentType: string
+  status: string
+  studyYear: string | null
+  submittedAt: Date
+  /** Prochain statut permis par la BLL, ou null si la demande ne peut plus avancer. */
+  nextStatus: string | null
+}
+export type StatusChange = { oldStatus: string | null; newStatus: string; changedAt: Date; authorRole: string }
+export type RequestDetail = RequestSummary & { history: StatusChange[] }
+
+export function toRequestSummary(dto: RequestSummaryDto): RequestSummary {
+  return {
+    id: dto.id,
+    ticket: dto.ticket,
+    studentName: dto.student_name,
+    documentType: dto.document_type,
+    status: dto.status,
+    studyYear: dto.study_year,
+    submittedAt: new Date(dto.submitted_at),
+    nextStatus: dto.next_status,
+  }
+}
+
+export function toRequestDetail(dto: RequestDetailDto): RequestDetail {
+  return {
+    ...toRequestSummary(dto),
+    history: dto.history.map((h) => ({
+      oldStatus: h.old_status,
+      newStatus: h.new_status,
+      changedAt: new Date(h.changed_at),
+      authorRole: h.author_role,
+    })),
+  }
+}
+
+export async function getRequests(status: string | null = null, fetchImpl: typeof fetch = fetch): Promise<RequestSummary[]> {
+  const path = status ? `/requests?status=${encodeURIComponent(status)}` : '/requests'
+  return (await apiGet<RequestSummaryDto[]>(path, fetchImpl)).map(toRequestSummary)
+}
+
+export async function getMyRequests(fetchImpl: typeof fetch = fetch): Promise<RequestSummary[]> {
+  return (await apiGet<RequestSummaryDto[]>('/my-requests', fetchImpl)).map(toRequestSummary)
+}
+
+export async function getRequest(id: number, fetchImpl: typeof fetch = fetch): Promise<RequestDetail> {
+  return toRequestDetail(await apiGet<RequestDetailDto>(`/requests/${id}`, fetchImpl))
+}
+
+export async function changeRequestStatus(id: number, status: string, fetchImpl: typeof fetch = fetch): Promise<RequestDetail> {
+  return toRequestDetail(await apiPatch<RequestDetailDto>(`/requests/${id}/status`, { status }, fetchImpl))
+}
+

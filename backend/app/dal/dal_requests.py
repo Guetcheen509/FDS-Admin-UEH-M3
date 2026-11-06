@@ -2,16 +2,17 @@
 
 from datetime import UTC, datetime
 
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.exceptions import DuplicateKeyError
 from app.dal.dal_tables import DocumentTypeRow, RequestRow, StatusHistoryRow, UserRow
 from app.entities.ent_reference import RequestStatus, Role
-from app.entities.ent_request import DocumentType, NewRequest, Request, User
+from app.entities.ent_request import DocumentType, NewRequest, Request, RequestView, StatusChange, User
 
 DEMO_STUDENT_NUMBER = "999"
+DEMO_AGENT_EMAIL = "agent.demo@fds-admin.invalid"
 
 
 def _utc(value: datetime) -> datetime:
@@ -98,3 +99,81 @@ class RequestRepository:
             self._session.rollback()
             raise DuplicateKeyError(new.ticket) from error
         return _request(row)
+
+    # --- Lectures et transitions (US-005) ---
+
+    def get_demo_agent(self) -> User | None:
+        row = self._session.scalar(select(UserRow).where(UserRow.email == DEMO_AGENT_EMAIL))
+        return _user(row) if row else None
+
+    def _views(self, *conditions) -> list[RequestView]:
+        query = (
+            select(RequestRow, UserRow.first_name, UserRow.last_name, DocumentTypeRow.label)
+            .join(UserRow, UserRow.id == RequestRow.student_id)
+            .join(DocumentTypeRow, DocumentTypeRow.id == RequestRow.document_type_id)
+            .where(*conditions)
+            .order_by(RequestRow.submitted_at.desc(), RequestRow.id.desc())
+        )
+        return [
+            RequestView(
+                request=_request(row),
+                student_first_name=first_name,
+                student_last_name=last_name,
+                document_type_label=label,
+            )
+            for row, first_name, last_name, label in self._session.execute(query)
+        ]
+
+    def list_views(self, status: RequestStatus | None = None) -> list[RequestView]:
+        return self._views(*([RequestRow.status == status.value] if status else []))
+
+    def list_views_for_student(self, student_id: int) -> list[RequestView]:
+        return self._views(RequestRow.student_id == student_id)
+
+    def get_view(self, request_id: int) -> RequestView | None:
+        views = self._views(RequestRow.id == request_id)
+        return views[0] if views else None
+
+    def history(self, request_id: int) -> list[StatusChange]:
+        query = (
+            select(StatusHistoryRow, UserRow.role)
+            .outerjoin(UserRow, UserRow.id == StatusHistoryRow.author_id)
+            .where(StatusHistoryRow.request_id == request_id)
+            .order_by(StatusHistoryRow.changed_at, StatusHistoryRow.id)
+        )
+        return [
+            StatusChange(
+                old_status=RequestStatus(row.old_status) if row.old_status else None,
+                new_status=RequestStatus(row.new_status),
+                changed_at=_utc(row.changed_at),
+                author_id=row.author_id,
+                author_role=Role(role) if role else None,
+            )
+            for row, role in self._session.execute(query)
+        ]
+
+    def change_status(
+        self, request_id: int, expected: RequestStatus, new: RequestStatus, author_id: int, at: datetime
+    ) -> bool:
+        """Change le statut seulement s'il vaut encore `expected`, et ajoute la ligne
+        d'historique dans la même transaction. Renvoie False si la demande a bougé."""
+        result = self._session.execute(
+            update(RequestRow)
+            .where(RequestRow.id == request_id, RequestRow.status == expected.value)
+            .values(status=new.value)
+        )
+        if result.rowcount != 1:
+            self._session.rollback()
+            return False
+        self._session.add(
+            StatusHistoryRow(
+                request_id=request_id,
+                old_status=expected.value,
+                new_status=new.value,
+                changed_at=at,
+                author_id=author_id,
+            )
+        )
+        self._session.commit()
+        return True
+

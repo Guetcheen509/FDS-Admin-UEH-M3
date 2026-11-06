@@ -46,3 +46,23 @@ class StudyYearNotAllowedError(InvalidRequestError):
 
 class DemoStudentMissingError(AppError):
     """L'étudiant émulé du squelette n'est pas en base : migration non appliquée."""
+
+
+class InvalidStatusFilterError(InvalidRequestError):
+    message = "Ce statut n'existe pas."
+
+
+class RequestNotFoundError(AppError):
+    message = "Cette demande n'existe pas."
+
+
+class TransitionNotAllowedError(AppError):
+    """Transition hors de la machine à états, ou demande déjà changée entre-temps."""
+
+    def __init__(self, message: str) -> None:
+        super().__init__(message)
+        self.message = message
+
+
+class DemoAgentMissingError(AppError):
+    """L'agent émulé du squelette n'est pas en base : migration 0002 non appliquée."""

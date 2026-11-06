@@ -1,5 +1,24 @@
-export { ApiError, apiGet, apiPost } from './http'
+export { ApiError, apiGet, apiPatch, apiPost } from './http'
 export { getApiHealth, toApiHealth } from './health'
 export type { ApiHealth } from './health'
-export { getDocumentTypes, getStudyYears, submitRequest, toDocumentType, toSubmittedRequest } from './requests'
-export type { DocumentType, SubmitRequestInput, SubmittedRequest } from './requests'
+export {
+  changeRequestStatus,
+  getDocumentTypes,
+  getMyRequests,
+  getRequest,
+  getRequests,
+  getStudyYears,
+  submitRequest,
+  toDocumentType,
+  toRequestDetail,
+  toRequestSummary,
+  toSubmittedRequest,
+} from './requests'
+export type {
+  DocumentType,
+  RequestDetail,
+  RequestSummary,
+  StatusChange,
+  SubmitRequestInput,
+  SubmittedRequest,
+} from './requests'
