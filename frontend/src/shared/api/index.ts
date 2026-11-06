@@ -22,6 +22,7 @@ export {
   toRequestDetail,
   toRequestSummary,
   toSubmittedRequest,
+  uploadFinalDocument,
 } from './requests'
 export type {
   Attachment,

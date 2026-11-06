@@ -100,6 +100,29 @@ describe("file de l'agent", () => {
   })
 })
 
+describe('document final (US-019)', () => {
+  it("l'agent dépose le PDF sur une demande prête", async () => {
+    const READY = { ...SUMMARY, status: 'prete', next_status: 'remise', can_upload_final: true, history: HISTORY_SOUMISE }
+    const fetchMock = stubApi((url) => {
+      if (url.endsWith('/final-document')) {
+        return json({ ...READY, attachments: [{ id: 7, kind: 'document_final', filename: 'releve.pdf', content_type: 'application/pdf', size: 2048, uploaded_at: '2026-11-06T12:00:00Z', deleted_at: null }] }, 201)
+      }
+      if (url.endsWith('/requests/1')) return json(READY)
+      return json([{ ...SUMMARY, status: 'prete' }])
+    })
+    renderWith(<AgentQueuePage />)
+    await userEvent.click(await screen.findByRole('button', { name: 'FDS-ET-20261105-001' }))
+    const button = await screen.findByRole('button', { name: 'Déposer le document' })
+    expect(button).toBeDisabled()
+    await userEvent.upload(screen.getByLabelText('Déposer le document final (PDF)'), new File(['%PDF-1.4'], 'releve.pdf', { type: 'application/pdf' }))
+    await userEvent.click(button)
+    expect(await screen.findByText('Document final déposé ✓')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Télécharger le document' })).toBeInTheDocument()
+    const call = fetchMock.mock.calls.find(([url]) => url.endsWith('/final-document'))
+    expect(call?.[1]?.method).toBe('POST')
+  })
+})
+
 describe('file en lecture seule pour le responsable', () => {
   it("n'offre aucune action au responsable", async () => {
     sessionRole = 'responsable'

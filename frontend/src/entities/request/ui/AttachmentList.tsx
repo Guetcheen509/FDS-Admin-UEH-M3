@@ -44,7 +44,7 @@ export function AttachmentList({ requestId, attachments }: { requestId: number; 
                 onClick={() => void open(a)}
                 className="rounded-lg border border-slate-300 px-3 py-1 text-sm font-semibold text-ink hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
-                Ouvrir
+                {a.kind === 'document_final' ? 'Télécharger le document' : 'Ouvrir'}
               </button>
             )}
           </li>

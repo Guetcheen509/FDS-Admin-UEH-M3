@@ -299,6 +299,26 @@ class RequestRepository:
         self._session.commit()
         return True
 
+    def replace_final_document(self, request_id: int, document: NewAttachment, at: datetime) -> None:
+        """Enregistre le document final de la demande, à la place du précédent (US-019)."""
+        self._session.execute(
+            delete(AttachmentRow).where(
+                AttachmentRow.request_id == request_id, AttachmentRow.kind == AttachmentKind.DOCUMENT_FINAL.value
+            )
+        )
+        self._session.add(
+            AttachmentRow(
+                request_id=request_id,
+                kind=AttachmentKind.DOCUMENT_FINAL.value,
+                filename=document.filename,
+                content_type=document.content_type,
+                size=len(document.content),
+                content=document.content,
+                uploaded_at=at,
+            )
+        )
+        self._session.commit()
+
     def count_attachments(self, request_id: int, kind: AttachmentKind) -> int:
         return self._session.scalar(
             select(func.count()).where(AttachmentRow.request_id == request_id, AttachmentRow.kind == kind.value)
