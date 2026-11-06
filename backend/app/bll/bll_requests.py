@@ -16,6 +16,7 @@ from app.core.exceptions import (
 )
 from app.bll import bll_attachments
 from app.bll.bll_access import require_role
+from app.bll.bll_lifecycle import erase_on_entering
 from app.dal.dal_requests import RequestRepository
 from app.entities.ent_reference import MAX_ATTACHMENTS_PER_REQUEST, STUDY_YEARS, AttachmentKind, RequestStatus, Role
 from app.entities.ent_request import DocumentType, NewRequest, Request, Upload, User
@@ -159,5 +160,12 @@ def cancel_request(repo: RequestRepository, student: User, request_id: int, now:
     """L'étudiant annule sa demande tant qu'elle est Soumise : statut final Annulée."""
     view = _own_submitted(repo, student, request_id)
     at = (now or datetime.now(UTC)).astimezone(UTC)
-    if not repo.change_status(request_id, view.request.status, RequestStatus.ANNULEE, author_id=student.id, at=at):
+    if not repo.change_status(
+        request_id,
+        view.request.status,
+        RequestStatus.ANNULEE,
+        author_id=student.id,
+        at=at,
+        erase_kinds=erase_on_entering(RequestStatus.ANNULEE),
+    ):
         raise RequestLockedError()

@@ -1,7 +1,8 @@
 """Cycle de vie d'une demande (WS-03) : la machine à états et les lectures du suivi.
 
-Squelette (US-005) : seule la chaîne en avant existe. Le rejet, l'annulation et
-l'expiration s'ajouteront à NEXT_STATUS (epic-003, epic-004).
+La chaîne en avant (US-005), le rejet (US-012) et l'effacement des pièces à
+l'entrée d'un statut final (US-014). L'annulation par l'étudiant est dans
+bll_requests (US-013) ; l'expiration viendra avec l'epic-004.
 """
 
 from dataclasses import dataclass
@@ -146,7 +147,13 @@ def reject_request(
         raise TransitionNotAllowedError("Seule une demande Reçue ou En traitement peut être rejetée.")
     at = (now or datetime.now(UTC)).astimezone(UTC)
     if not repo.change_status(
-        request_id, current, RequestStatus.REJETEE, author_id=actor.id, at=at, rejection_reason=cleaned
+        request_id,
+        current,
+        RequestStatus.REJETEE,
+        author_id=actor.id,
+        at=at,
+        rejection_reason=cleaned,
+        erase_kinds=erase_on_entering(RequestStatus.REJETEE),
     ):
         raise TransitionNotAllowedError("Cette demande vient d'être modifiée par quelqu'un d'autre. Rechargez la page.")
     return get_request_detail(repo, actor, request_id)
