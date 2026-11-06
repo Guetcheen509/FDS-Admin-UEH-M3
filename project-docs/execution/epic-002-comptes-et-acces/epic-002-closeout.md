@@ -1,6 +1,6 @@
 ---
 created: 2026-11-06T15:25:00Z
-updated: 2026-11-06T17:47:43Z
+updated: 2026-11-06T18:55:58Z
 ---
 
 # Clôture de l'Epic 002 — epic-002-comptes-et-acces
@@ -23,6 +23,10 @@ Registre figé de ce que cet Epic a livré. Le détail, story par story, vit dan
 
 Les cinq stories sont **fusionnées et en production** (2026-11-06). **Aucune n'est encore « Terminé »** : la relecture par un autre membre manque, comme pour l'epic-001. L'epic-002 a été **ouvert avant la fermeture de l'epic-001**, par exception décidée par l'équipe (`PLAN.md`).
 
+## Reste à faire avant la clôture (hors relectures)
+
+- **Envoi réel des e-mails en production** (US-010, Must) : Render bloque SMTP (`reviews/02` F1) ; le code envoie désormais par l'API Brevo (ADR-013, PR #25), mais **la clé `BREVO_API_KEY` et l'expéditeur vérifié dans Brevo restent à poser par le capitaine**. Reporté à sa demande le 2026-11-06. Tant que ce n'est pas fait, « mot de passe oublié » répond normalement mais n'envoie rien. S'il n'est pas réglé avant le dépôt, ce point figure au rapport (« prévu vs réalisé »).
+
 ## Contributions aux autres Workstreams
 
 **WS-02 et WS-03 (US-009).** Les routes construites au squelette reçoivent l'utilisateur connecté au lieu des utilisateurs émulés : soumission au nom de l'étudiant (ticket à son prénom), lecture limitée à ses demandes (404 sinon), file réservée au personnel, transitions réservées à l'agent, qui devient l'auteur dans l'historique ; le responsable lit sans agir. Les règles sont dans la BLL (`bll_access.require_role`, propriété vérifiée par `bll_lifecycle`). Les specs de WS-02 et WS-03 seront écrites à la clôture de l'epic-003, qui en construit le cœur.
@@ -40,7 +44,7 @@ Les cinq stories sont **fusionnées et en production** (2026-11-06). **Aucune n'
 | Règle | Document propriétaire |
 |---|---|
 | Q1 — jeton dans le `localStorage` | `SOLUTION_DESIGN.md` ADR-012 |
-| Q2 — expéditeur : l'adresse du capitaine | `SOLUTION_DESIGN.md` ADR-006 et §4-§5 (à corriger, voir la PR) |
+| Q2 — expéditeur : l'adresse du capitaine | `SOLUTION_DESIGN.md` ADR-013 (ADR-006 dépréciée), §4, §5 |
 | Q3 — suppression des émulés | migration `0004` ; spec technique WS-01 |
 | Q4 — écrans de compte au gabarit A.1 | `SOLUTION_DESIGN.md` ADR-011 ; spec fonctionnelle WS-01 |
 | Q5 — blocage par compte, message identique | spec fonctionnelle WS-01 §2 |
