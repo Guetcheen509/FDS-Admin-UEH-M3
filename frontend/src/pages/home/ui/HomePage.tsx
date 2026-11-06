@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { getApiHealth } from '../../../shared/api'
+import { demoStudent, studentNavigation } from '../../../shared/config'
 import { AppShell, Card } from '../../../shared/ui'
 
 /** Page d'accueil provisoire : prouve que le navigateur joint l'API (US-001). */
@@ -7,7 +8,11 @@ export function HomePage() {
   const health = useQuery({ queryKey: ['api-health'], queryFn: () => getApiHealth(), retry: false })
 
   return (
-    <AppShell title="Accueil">
+    <AppShell
+      title="Accueil"
+      navItems={studentNavigation.map((item) => ({ ...item, active: item.href === '/' }))}
+      user={demoStudent}
+    >
       <div className="mx-auto max-w-3xl space-y-6">
         <Card>
           <h2 className="text-xl font-bold text-ink">Vos démarches administratives, simplifiées.</h2>

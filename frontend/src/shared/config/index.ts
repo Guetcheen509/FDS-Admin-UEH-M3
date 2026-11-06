@@ -7,3 +7,5 @@ export const config = {
   /** Photo du campus, fond de toutes les pages (ADR-011). */
   backgroundImage: '/images/campus-fds.webp',
 } as const
+
+export { demoStudent, studentNavigation } from './navigation'

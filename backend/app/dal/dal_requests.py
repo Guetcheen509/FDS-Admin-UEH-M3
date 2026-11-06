@@ -1,0 +1,100 @@
+"""Dépôt des demandes : seul endroit qui lit et écrit les tables des demandes."""
+
+from datetime import UTC, datetime
+
+from sqlalchemy import func, select
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
+
+from app.core.exceptions import DuplicateKeyError
+from app.dal.dal_tables import DocumentTypeRow, RequestRow, StatusHistoryRow, UserRow
+from app.entities.ent_reference import RequestStatus, Role
+from app.entities.ent_request import DocumentType, NewRequest, Request, User
+
+DEMO_STUDENT_NUMBER = "999"
+
+
+def _utc(value: datetime) -> datetime:
+    """SQLite rend des dates sans fuseau ; elles sont stockées en UTC."""
+    return value if value.tzinfo else value.replace(tzinfo=UTC)
+
+
+def _user(row: UserRow) -> User:
+    return User(id=row.id, first_name=row.first_name, last_name=row.last_name, role=Role(row.role))
+
+
+def _document_type(row: DocumentTypeRow) -> DocumentType:
+    return DocumentType(
+        id=row.id,
+        label=row.label,
+        delay_days=row.delay_days,
+        requires_study_year=row.requires_study_year,
+        active=row.active,
+    )
+
+
+def _request(row: RequestRow) -> Request:
+    return Request(
+        id=row.id,
+        ticket=row.ticket,
+        student_id=row.student_id,
+        document_type_id=row.document_type_id,
+        status=RequestStatus(row.status),
+        study_year=row.study_year,
+        submitted_at=_utc(row.submitted_at),
+        expected_expiry_at=_utc(row.expected_expiry_at),
+    )
+
+
+class RequestRepository:
+    def __init__(self, session: Session) -> None:
+        self._session = session
+
+    def get_demo_student(self) -> User | None:
+        row = self._session.scalar(select(UserRow).where(UserRow.student_number == DEMO_STUDENT_NUMBER))
+        return _user(row) if row else None
+
+    def list_active_document_types(self) -> list[DocumentType]:
+        rows = self._session.scalars(
+            select(DocumentTypeRow).where(DocumentTypeRow.active.is_(True)).order_by(DocumentTypeRow.id)
+        )
+        return [_document_type(r) for r in rows]
+
+    def get_document_type(self, document_type_id: int) -> DocumentType | None:
+        row = self._session.get(DocumentTypeRow, document_type_id)
+        return _document_type(row) if row else None
+
+    def count_tickets_of_day(self, day: str) -> int:
+        """Nombre de demandes dont le ticket porte ce jour (`AAAAMMJJ`)."""
+        return self._session.scalar(
+            select(func.count()).select_from(RequestRow).where(RequestRow.ticket.like(f"FDS-%-{day}-%"))
+        )
+
+    def add(self, new: NewRequest, author_id: int) -> Request:
+        """Enregistre la demande et sa première ligne d'historique, ensemble."""
+        row = RequestRow(
+            ticket=new.ticket,
+            student_id=new.student_id,
+            document_type_id=new.document_type_id,
+            status=new.status.value,
+            study_year=new.study_year,
+            submitted_at=new.submitted_at,
+            expected_expiry_at=new.expected_expiry_at,
+        )
+        self._session.add(row)
+        try:
+            self._session.flush()
+            self._session.add(
+                StatusHistoryRow(
+                    request_id=row.id,
+                    old_status=None,
+                    new_status=new.status.value,
+                    changed_at=new.submitted_at,
+                    author_id=author_id,
+                )
+            )
+            self._session.commit()
+        except IntegrityError as error:
+            self._session.rollback()
+            raise DuplicateKeyError(new.ticket) from error
+        return _request(row)

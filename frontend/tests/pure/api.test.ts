@@ -25,6 +25,6 @@ describe('santé de l\'API', () => {
 
   it('échoue sur une réponse HTTP en erreur', async () => {
     const fetchImpl = vi.fn(async () => new Response('', { status: 503 }))
-    await expect(getApiHealth(fetchImpl)).rejects.toThrow('HTTP 503')
+    await expect(getApiHealth(fetchImpl)).rejects.toThrow("Le service n'a pas pu traiter la demande")
   })
 })

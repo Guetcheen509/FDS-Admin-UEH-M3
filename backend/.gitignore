@@ -7,3 +7,5 @@ __pycache__/
 htmlcov/
 coverage.json
 .pytest_cache/
+*.db-shm
+*.db-wal

@@ -14,10 +14,35 @@ class DuplicateKeyError(AppError):
 
 
 # --- Niveau métier : levées par la BLL, spécifiques et porteuses de sens ---
-#
-# Ajoutez des exceptions ici à mesure que de vraies règles métier en ont
-# besoin, par exemple `class DuplicateEmailError(AppError): pass`. Gardez des
-# noms sémantiques et tournés vers le métier, jamais préfixés par une couche
-# (PEP 8 : suffixe Error, pas de préfixe de couche) — voir
-# project-docs/learnings/03-backend-layered-architecture-template.md pour
-# savoir pourquoi.
+# Chacune est traduite en réponse HTTP dans core/exception_handlers.py, et
+# nulle part ailleurs.
+
+
+class InvalidRequestError(AppError):
+    """Une demande refusée pour une règle métier : le message s'adresse à l'étudiant."""
+
+    message = "Demande invalide."
+
+    def __init__(self, detail: object = None) -> None:
+        super().__init__(self.message)
+        self.detail = detail
+
+
+class DocumentTypeNotFoundError(InvalidRequestError):
+    message = "Ce type de document n'existe pas ou n'est plus proposé."
+
+
+class StudyYearRequiredError(InvalidRequestError):
+    message = "Précisez l'année d'études concernée par ce document."
+
+
+class InvalidStudyYearError(InvalidRequestError):
+    message = "Cette année d'études ne fait pas partie de la liste."
+
+
+class StudyYearNotAllowedError(InvalidRequestError):
+    message = "Ce type de document ne concerne pas une année d'études."
+
+
+class DemoStudentMissingError(AppError):
+    """L'étudiant émulé du squelette n'est pas en base : migration non appliquée."""

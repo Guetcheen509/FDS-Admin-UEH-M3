@@ -13,6 +13,8 @@ dependencies = [
     "structlog>=25.1",
     # Pilote PostgreSQL (Neon en production, Docker en local).
     "psycopg[binary]>=3.2",
+    # Fuseau America/Port-au-Prince sous Windows (date du ticket).
+    "tzdata>=2024.1",
 ]
 
 [project.optional-dependencies]
