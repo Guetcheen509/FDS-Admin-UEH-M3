@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-06T19:03:45Z
+updated: 2026-11-07T00:48:00Z
 ---
 
 # GLOSSARY.md — FDS_ADMIN-UEH
@@ -46,7 +46,7 @@ updated: 2026-11-06T19:03:45Z
 
 - **Frontend** — l'application React, dossier `frontend/`, déployée sur Vercel.
 - **API** (synonyme : **backend**) — l'application FastAPI, dossier `backend/`, déployée sur Render. Seule détentrice des règles métier.
-- **Tâche quotidienne** — l'exécution planifiée GitHub Actions qui déclenche l'expiration et l'archivage.
+- **Tâche quotidienne** — l'exécution planifiée GitHub Actions qui déclenche l'expiration. L'archivage, lui, se calcule à la lecture (epic-005, Q1).
 
 ---
 

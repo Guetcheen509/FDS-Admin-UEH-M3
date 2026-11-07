@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-07T00:32:50Z
+updated: 2026-11-07T00:48:00Z
 ---
 
 # EPIC_EXECUTION.md — FDS_ADMIN-UEH
@@ -98,6 +98,26 @@ Le service se pilote et les délais se tiennent : gestion des types de documents
 | US-019 | Document final : dépôt et téléchargement | 🔵 Fusionnée, en attente de relecture (PR #53) — porteur : Guetcheen509 | [US-019.md](epic-004-pilotage-et-delais/US-019.md) |
 | US-020 | Tableau de bord | 🔵 Fusionnée, en attente de relecture (PR #55) — porteur : Guetcheen509 | [US-020.md](epic-004-pilotage-et-delais/US-020.md) |
 | US-021 | E-mails enrichis | 🔵 Fusionnée, en attente de relecture (PR #56) — porteur : wiycleph00 | [US-021.md](epic-004-pilotage-et-delais/US-021.md) |
+
+---
+
+## Epic 5 — epic-005-complements
+
+**Workstream :** WS-06 Échanges et satisfaction (principal), WS-05 Pilotage, WS-03 Traitement et cycle de vie
+**Statut :** 🟡 En cours — ouvert le 2026-11-07 ; affinage, décisions et répartition validés
+**Ordre de construction** : US-022, US-023 et US-024 en parallèle → US-025.
+**Milestone GitHub :** `epic-005-complements` (n° 5)
+
+Mesurer la satisfaction et enrichir le suivi : archivage, messages, évaluation de satisfaction, statistiques et rapports. Spécifications : `ws-func-06` / `ws-tech-06` à écrire à la clôture ; compléments à `ws-func-03` et `ws-func-05`.
+
+**Affinage, règles, questions ouvertes et répartition** : [`epic-005-refinement.md`](epic-005-complements/epic-005-refinement.md).
+
+| User story | Titre | Statut | Spec |
+|---|---|---|---|
+| US-022 | Archivage automatique | 🔲 À faire — porteur : EdiasP | [US-022.md](epic-005-complements/US-022.md) |
+| US-023 | Messages sur une demande | 🔲 À faire — porteur : wiycleph00 | [US-023.md](epic-005-complements/US-023.md) |
+| US-024 | Évaluation de satisfaction | 🔲 À faire — porteur : EdiasP | [US-024.md](epic-005-complements/US-024.md) |
+| US-025 | Statistiques et rapports | 🔲 À faire — porteur : Guetcheen509 | [US-025.md](epic-005-complements/US-025.md) |
 
 ---
 
