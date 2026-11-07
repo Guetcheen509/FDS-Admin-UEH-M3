@@ -1,12 +1,12 @@
 ---
 created: 2026-11-06T23:00:00Z
-updated: 2026-11-06T23:12:51Z
+updated: 2026-11-07T00:32:50Z
 ---
 
 # Affinage de l'Epic 004 — epic-004-pilotage-et-delais
 
 **Workstreams :** WS-05 Pilotage (principal), WS-03 Traitement et cycle de vie, WS-04 Notifications
-**Statut :** 🟡 Ouvert le 2026-11-06 — lot de stories, décisions Q1 à Q7 et répartition **validés par le capitaine le 2026-11-06**
+**Statut :** 🟡 Livré le 2026-11-07 — **les règles de ce fichier ont déménagé** dans leurs documents propriétaires (tableau de `epic-004-closeout.md`) ; il reste comme l'histoire de l'Epic. Clôture effective après les relectures.
 **Objectif** (`PLAN.md`) : le service se pilote et les délais se tiennent.
 
 Tant que l'Epic est ouvert, ce fichier porte ses règles et ses questions ouvertes (`AGENTS.md` §7). Ouvert avant la fermeture des epics 001 à 003, qui n'attendent que leurs relectures : même exception que pour les epics 002 et 003 (`PLAN.md`).

@@ -1,11 +1,11 @@
 ---
 created: 2026-11-06T22:58:00Z
-updated: 2026-11-06T23:07:26Z
+updated: 2026-11-07T00:32:50Z
 ---
 
 # WS-03 — Traitement et cycle de vie : spécification technique
 
-**Ce que couvre ce document.** Comment WS-03 est construit au 2026-11-06. Le comportement est dans `functional-specs/ws-func-03-traitement-et-cycle-de-vie.md`.
+**Ce que couvre ce document.** Comment WS-03 est construit au 2026-11-07 (epics 001 à 004). Le comportement est dans `functional-specs/ws-func-03-traitement-et-cycle-de-vie.md`.
 
 ## 1. La machine à états — `bll/bll_lifecycle.py`
 
@@ -40,3 +40,17 @@ Chaque route qui change un statut appelle ensuite `_notify` (WS-04).
 ## 6. Tests
 
 `test_bll_lifecycle.py`, `test_api_lifecycle.py` (matrice des droits), `test_reject.py`, `test_erase_on_final.py`, `test_epic003_integration.py` (rejet et annulation : effacement et e-mail ; rien sur un refus).
+
+## 7. Expiration — US-017 (ADR-007)
+
+- `bll_lifecycle.expire_overdue(repo, now)` : parcourt `list_views(SOUMISE)`, et pour chaque échéance atteinte (`expected_expiry_at <= now`, comparée en Python) appelle `change_status(SOUMISE → EXPIREE, author_id=None, erase_kinds=erase_on_entering(EXPIREE))`, conditionnel. Renvoie les demandes expirées.
+- `api/v1/requests.expire_and_notify(background, sender, repo)` : expire puis met l'e-mail en arrière-plan ; appelée par `GET /requests`, `GET /my-requests`, `GET /requests/{id}`, `GET /dashboard` et la route interne.
+- `POST /api/v1/internal/expire` (`api/v1/internal.py`, hors schéma OpenAPI) : en-tête `X-Cron-Token` comparé en temps constant à `settings.cron_token` (`bll_cron.check_cron_token`) ; absent ou faux → 401 ; sans `CRON_TOKEN` sur le serveur → 503.
+- `.github/workflows/expire.yml` : `cron: "0 11 * * *"` (7 h à Port-au-Prince en été) et `workflow_dispatch` ; `curl` avec reprises (l'API gratuite se réveille) et `--fail-with-body`. Secret GitHub `CRON_TOKEN` = variable Render `CRON_TOKEN` (`render.yaml`, `sync: false`).
+
+## 8. Document final — US-019
+
+`bll_attachments.upload_final_document` (agent, demande Prête, PDF reconnu au contenu, `FinalDocumentNotPdfError`) et `can_upload_final` ; `RequestRepository.replace_final_document` (supprime l'ancien, ajoute le nouveau, une transaction). `POST /api/v1/requests/{id}/final-document` (multipart `file`) → 201 ; `can_upload_final` dans les réponses. Téléchargement : `GET /requests/{id}/attachments/{aid}`. Frontend : `FinalDocumentUpload` dans `pages/agent-queue`, `uploadFinalDocument` ; `AttachmentList` affiche « Télécharger le document ».
+
+Tests : `test_expiration.py`, `test_final_document.py`.
+
