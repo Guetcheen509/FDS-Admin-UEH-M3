@@ -64,3 +64,8 @@ PERSONAL_ATTACHMENT_KINDS = frozenset({AttachmentKind.CARTE, AttachmentKind.JUST
 
 # Messages sur une demande (US-023, epic-005-refinement.md Q2).
 MAX_MESSAGE_LENGTH = 1000
+
+# Évaluation de satisfaction (US-024, epic-005-refinement.md Q3) : « satisfait » = 4 ou 5.
+RATING_MIN, RATING_MAX = 1, 5
+SATISFIED_FROM = 4
+MAX_RATING_COMMENT = 500

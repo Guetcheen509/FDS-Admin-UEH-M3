@@ -172,3 +172,11 @@ class Message:
     author_role: Role | None
     body: str
     created_at: datetime
+
+
+@dataclass(frozen=True)
+class Rating:
+    request_id: int
+    score: int
+    comment: str | None
+    created_at: datetime

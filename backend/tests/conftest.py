@@ -52,6 +52,7 @@ def clean_requests():
     from app.dal.database import engine
 
     with engine.begin() as connection:
+        connection.execute(text("DELETE FROM ratings"))
         connection.execute(text("DELETE FROM messages"))
         connection.execute(text("DELETE FROM attachments"))
         connection.execute(text("DELETE FROM status_history"))

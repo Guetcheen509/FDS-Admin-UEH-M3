@@ -274,3 +274,18 @@ class ArchivedRequestError(TransitionNotAllowedError):
 
     def __init__(self) -> None:
         super().__init__("Cette demande est archivée : elle ne peut plus être modifiée.")
+
+
+# --- Évaluation de satisfaction (US-024) ---
+
+
+class InvalidScoreError(InvalidRequestError):
+    message = "La note va de 1 à 5."
+
+
+class RatingCommentTooLongError(InvalidRequestError):
+    message = "Le commentaire compte 500 caractères au plus."
+
+
+class RatingNotAllowedError(TransitionNotAllowedError):
+    """Pas encore remise, archivée, ou déjà évaluée : 409."""
