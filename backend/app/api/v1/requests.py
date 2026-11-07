@@ -1,4 +1,4 @@
-from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, Response, UploadFile, status
+from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, Query, Response, UploadFile, status
 
 from app.api.v1.deps import get_current_user, get_request_repository
 from app.api.v1.dto.dto_requests import (
@@ -11,7 +11,7 @@ from app.api.v1.dto.dto_requests import (
     StatusChangeResponse,
     SubmittedRequestResponse,
 )
-from app.bll import bll_attachments, bll_lifecycle, bll_notifications, bll_requests
+from app.bll import bll_attachments, bll_lifecycle, bll_notifications, bll_requests, bll_search
 from app.dal.dal_email import get_email_sender
 from app.dal.dal_requests import RequestRepository
 
@@ -138,12 +138,19 @@ def expire_and_notify(background: BackgroundTasks, sender, repo: RequestReposito
 def get_requests(
     background: BackgroundTasks,
     status: str | None = None,
+    type: int | None = None,
+    q: str | None = Query(default=None, max_length=100),
+    start: str | None = Query(default=None, alias="from"),
+    end: str | None = Query(default=None, alias="to"),
     repo: RequestRepository = Depends(get_request_repository),
     user=Depends(get_current_user),
     sender=Depends(get_email_sender),
 ):
+    """La file, filtrée par statut, type, texte (ticket ou étudiant) et dates de soumission (US-018) ;
+    les demandes en retard sont expirées avant (US-017)."""
+    filters = bll_search.build_filters(repo, type, q, start, end)
     expire_and_notify(background, sender, repo)
-    return [_summary(v, user) for v in bll_lifecycle.list_requests(repo, user, status)]
+    return [_summary(v, user) for v in bll_lifecycle.list_requests(repo, user, status, filters)]
 
 
 @router.get("/my-requests", response_model=list[RequestSummaryResponse])

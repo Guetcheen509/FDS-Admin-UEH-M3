@@ -1,7 +1,16 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { AttachmentList, StatusBadge, StatusHistory, actionLabel, statusLabel } from '../../../entities/request'
-import { changeRequestStatus, getRequest, getRequests, rejectRequest, type RequestSummary, uploadFinalDocument } from '../../../shared/api'
+import {
+  changeRequestStatus,
+  getDocumentTypes,
+  getRequest,
+  getRequests,
+  rejectRequest,
+  type RequestFilters,
+  type RequestSummary,
+  uploadFinalDocument,
+} from '../../../shared/api'
 import { REFRESH_INTERVAL_MS } from '../../../shared/config'
 import { useSession, useShellSession } from '../../../entities/session'
 import { formatDateTime } from '../../../shared/lib'
@@ -15,11 +24,13 @@ export function AgentQueuePage() {
   const isAgent = useSession().account?.role === 'agent'
   const [filter, setFilter] = useState<string | null>(null)
   const [selectedId, setSelectedId] = useState<number | null>(null)
+  const [search, setSearch] = useState<RequestFilters>({})
   const requests = useQuery({
-    queryKey: ['requests'],
-    queryFn: () => getRequests(),
+    queryKey: ['requests', search],
+    queryFn: () => getRequests(search),
     refetchInterval: REFRESH_INTERVAL_MS,
   })
+  const searching = Boolean(search.typeId || search.text?.trim() || search.from || search.to)
   const all = requests.data ?? []
   const shown = filter ? all.filter((r) => r.status === filter) : all
 
@@ -28,6 +39,7 @@ export function AgentQueuePage() {
       title={isAgent ? 'Demandes à traiter' : 'Demandes du service'}
       {...shell}
     >
+      <SearchBar value={search} onChange={setSearch} />
       <div className="mb-6 flex flex-wrap gap-2" role="group" aria-label="Filtrer par statut">
         {FILTERS.map((f) => {
           const count = f ? all.filter((r) => r.status === f).length : all.length
@@ -55,7 +67,9 @@ export function AgentQueuePage() {
               Impossible de charger les demandes. Réessayez dans un instant.
             </p>
           )}
-          {requests.isSuccess && shown.length === 0 && <p className="text-muted">Aucune demande pour ce filtre.</p>}
+          {requests.isSuccess && shown.length === 0 && (
+            <p className="text-muted">{searching ? 'Aucune demande ne correspond à ces critères.' : 'Aucune demande pour ce filtre.'}</p>
+          )}
           {shown.length > 0 && <RequestTable requests={shown} selectedId={selectedId} onSelect={setSelectedId} />}
         </Card>
         {selectedId !== null ? (
@@ -65,6 +79,44 @@ export function AgentQueuePage() {
         )}
       </div>
     </AppShell>
+  )
+}
+
+const FIELD = 'rounded-lg border border-slate-300 bg-white px-3 py-2 text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent'
+
+/** Recherche et filtres envoyés au serveur (US-018) ; le statut reste en boutons. */
+function SearchBar({ value, onChange }: { value: RequestFilters; onChange: (next: RequestFilters) => void }) {
+  const types = useQuery({ queryKey: ['document-types'], queryFn: () => getDocumentTypes() })
+  const set = (patch: RequestFilters) => onChange({ ...value, ...patch })
+  return (
+    <form role="search" aria-label="Rechercher des demandes" className="mb-4 flex flex-wrap items-end gap-3" onSubmit={(e) => e.preventDefault()}>
+      <label className="flex flex-col gap-1 text-sm font-semibold text-ink">
+        Rechercher (ticket ou étudiant)
+        <input type="search" className={`${FIELD} w-64`} value={value.text ?? ''} onChange={(e) => set({ text: e.target.value })} />
+      </label>
+      <label className="flex flex-col gap-1 text-sm font-semibold text-ink">
+        Type de document
+        <select className={FIELD} value={value.typeId ?? ''} onChange={(e) => set({ typeId: e.target.value ? Number(e.target.value) : null })}>
+          <option value="">Tous les types</option>
+          {(types.data ?? []).map((t) => (
+            <option key={t.id} value={t.id}>
+              {t.label}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="flex flex-col gap-1 text-sm font-semibold text-ink">
+        Soumise à partir du
+        <input type="date" className={FIELD} value={value.from ?? ''} onChange={(e) => set({ from: e.target.value })} />
+      </label>
+      <label className="flex flex-col gap-1 text-sm font-semibold text-ink">
+        jusqu'au
+        <input type="date" className={FIELD} value={value.to ?? ''} onChange={(e) => set({ to: e.target.value })} />
+      </label>
+      <button type="button" className="rounded-lg border border-slate-300 bg-white px-4 py-2 font-semibold text-ink hover:bg-slate-50" onClick={() => onChange({})}>
+        Effacer les filtres
+      </button>
+    </form>
   )
 }
 

@@ -1,6 +1,6 @@
 ---
 created: 2026-11-06T22:58:00Z
-updated: 2026-11-06T23:57:25Z
+updated: 2026-11-07T00:03:22Z
 ---
 
 # WS-02 — Dépôt des demandes : spécification technique

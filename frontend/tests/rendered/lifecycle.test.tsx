@@ -100,6 +100,24 @@ describe("file de l'agent", () => {
   })
 })
 
+describe('recherche et filtres (US-018)', () => {
+  it('envoie les critères au serveur et dit quand rien ne correspond', async () => {
+    const fetchMock = stubApi((url) => {
+      if (url.endsWith('/document-types')) return json([{ id: 2, label: 'Attestation', delay_days: 8, requires_study_year: false }])
+      return url.includes('q=') ? json([]) : json([SUMMARY])
+    })
+    renderWith(<AgentQueuePage />)
+    expect(await screen.findByText('FDS-ET-20261105-001')).toBeInTheDocument()
+    await userEvent.selectOptions(await screen.findByLabelText('Type de document'), '2')
+    await userEvent.type(screen.getByLabelText('Rechercher (ticket ou étudiant)'), 'zz')
+    expect(await screen.findByText('Aucune demande ne correspond à ces critères.')).toBeInTheDocument()
+    const last = fetchMock.mock.calls.map(([url]) => url).filter((u) => u.includes('/requests?')).pop()
+    expect(last).toBe('http://localhost:8000/api/v1/requests?type=2&q=zz')
+    await userEvent.click(screen.getByRole('button', { name: 'Effacer les filtres' }))
+    expect(await screen.findByText('FDS-ET-20261105-001')).toBeInTheDocument()
+  })
+})
+
 describe('document final (US-019)', () => {
   it("l'agent dépose le PDF sur une demande prête", async () => {
     const READY = { ...SUMMARY, status: 'prete', next_status: 'remise', can_upload_final: true, history: HISTORY_SOUMISE }
