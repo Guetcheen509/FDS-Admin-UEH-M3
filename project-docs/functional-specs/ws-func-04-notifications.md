@@ -1,6 +1,6 @@
 ---
 created: 2026-11-06T22:58:00Z
-updated: 2026-11-07T00:32:50Z
+updated: 2026-11-07T01:30:38Z
 ---
 
 # WS-04 — Notifications : spécification fonctionnelle
@@ -20,6 +20,7 @@ L'**étudiant** reçoit un e-mail en français :
 | Rejetée | `... : Rejetée` | **le motif** et le lien « faire une nouvelle demande » |
 | Annulée | `... : Annulée` | — |
 | Expirée | `... : Expirée` | carte et pièces effacées ; lien « faire une nouvelle demande » |
+| Message de l'agent (US-023) | `... : nouveau message` | le lien vers la demande, **jamais le texte du message** (WS-06 §1) |
 | Dépôt du document final | `... : document final disponible` | le lien pour le télécharger (après connexion) ; la remise de l'original reste à faire |
 
 Chaque e-mail rappelle le type de document, le ticket et le statut, et donne **le lien vers la demande elle-même** : il ouvre « Mes demandes » sur cette demande, après connexion si besoin (la connexion revient à cette page). **Jamais de pièce jointe ni de contenu de fichier.** Le mot de passe oublié a son propre e-mail (`ws-func-01-comptes-et-acces.md` §3).

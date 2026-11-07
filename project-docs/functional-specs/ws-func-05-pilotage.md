@@ -1,11 +1,11 @@
 ---
 created: 2026-11-07T00:20:00Z
-updated: 2026-11-07T00:32:50Z
+updated: 2026-11-07T01:30:38Z
 ---
 
 # WS-05 — Pilotage : spécification fonctionnelle
 
-**Ce que couvre ce document.** Le pilotage livré par l'epic-004 (US-016, US-018, US-020), au 2026-11-07 : capacités 13, 14 et 17 du PRD §6. Les statistiques par période (capacité 18) viendront avec l'epic-005. **Point de départ** : WS-05 n'existait pas avant l'epic-004 ; ce document couvre tout le Workstream. L'implémentation est dans `technical-specs/ws-tech-05-pilotage.md`.
+**Ce que couvre ce document.** Le pilotage livré par les epics 004 (US-016, US-018, US-020) et 005 (US-025), au 2026-11-07 : capacités 13, 14, 17 et 18 du PRD §6. **Point de départ** : WS-05 n'existait pas avant l'epic-004 ; ce document couvre tout le Workstream. L'implémentation est dans `technical-specs/ws-tech-05-pilotage.md`.
 
 ## 1. Types de documents (responsable)
 
@@ -29,3 +29,10 @@ updated: 2026-11-07T00:32:50Z
 - **Demandes bloquées** : Reçues ou En traitement dont le délai du type est dépassé (depuis la soumission).
 - **À prendre en charge** : Soumises qui expirent dans moins de 48 h si personne n'en accuse réception.
 - Les demandes en retard sont expirées avant le calcul (WS-03 §4). Un étudiant n'a pas accès au tableau de bord.
+
+## 4. Statistiques et rapport (responsable) — US-025
+
+- Page « Statistiques » (`/statistiques`), **pour le responsable seulement**.
+- Période (du / au, jours d'Haïti, sur la date de soumission) et type de document ; les archives sont comprises.
+- Chiffres : nombre de demandes, répartition par statut, délai moyen jusqu'à « Prête », **demandes en retard** (expirées, ou reçues / en traitement au-delà de l'échéance), nombre d'évaluations et **taux d'étudiants satisfaits** (notes 4 ou 5, WS-06 §2), rappelé face à l'objectif de 80 % du PRD §11.
+- **« Télécharger le rapport (CSV) »** : les mêmes chiffres, puis une ligne par demande de la période (ticket, type, statut, soumise le, prête le), lisible dans un tableur français. **Aucun nom ni e-mail d'étudiant.**
