@@ -157,6 +157,13 @@ class RequestRepository:
         views = self._views(RequestRow.id == request_id)
         return views[0] if views else None
 
+    def last_changes(self) -> dict[int, datetime]:
+        """Pour chaque demande, la date de sa dernière ligne d'historique (US-022)."""
+        query = select(StatusHistoryRow.request_id, func.max(StatusHistoryRow.changed_at)).group_by(
+            StatusHistoryRow.request_id
+        )
+        return {request_id: as_utc(at) for request_id, at in self._session.execute(query)}
+
     def first_entered(self, status: RequestStatus) -> dict[int, datetime]:
         """Pour chaque demande passée par `status`, la date de sa première entrée (US-020)."""
         query = (

@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-07T00:48:00Z
+updated: 2026-11-07T00:55:54Z
 ---
 
 # EPIC_EXECUTION.md — FDS_ADMIN-UEH
@@ -114,7 +114,7 @@ Mesurer la satisfaction et enrichir le suivi : archivage, messages, évaluation 
 
 | User story | Titre | Statut | Spec |
 |---|---|---|---|
-| US-022 | Archivage automatique | 🔲 À faire — porteur : EdiasP | [US-022.md](epic-005-complements/US-022.md) |
+| US-022 | Archivage automatique | 🔵 En revue (version du capitaine) — porteur : EdiasP | [US-022.md](epic-005-complements/US-022.md) |
 | US-023 | Messages sur une demande | 🔲 À faire — porteur : wiycleph00 | [US-023.md](epic-005-complements/US-023.md) |
 | US-024 | Évaluation de satisfaction | 🔲 À faire — porteur : EdiasP | [US-024.md](epic-005-complements/US-024.md) |
 | US-025 | Statistiques et rapports | 🔲 À faire — porteur : Guetcheen509 | [US-025.md](epic-005-complements/US-025.md) |

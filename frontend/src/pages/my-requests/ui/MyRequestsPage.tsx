@@ -6,30 +6,39 @@ import { cancelRequest, getDocumentTypes, getMyRequests, getRequest, getStudyYea
 import { REFRESH_INTERVAL_MS } from '../../../shared/config'
 import { useShellSession } from '../../../entities/session'
 import { formatDateTime } from '../../../shared/lib'
-import { AppShell, Card } from '../../../shared/ui'
+import { AppShell, ArchiveTabs, Card } from '../../../shared/ui'
 
 /** Suivi des demandes de l'étudiant, d'après la maquette A.3 (US-005). */
 export function MyRequestsPage() {
   const shell = useShellSession('/mes-demandes')
   const [chosenId, setChosenId] = useState<number | null>(null)
-  const mine = useQuery({ queryKey: ['my-requests'], queryFn: () => getMyRequests(), refetchInterval: REFRESH_INTERVAL_MS })
+  const [archived, setArchived] = useState(false)
+  const mine = useQuery({
+    queryKey: ['my-requests', archived],
+    queryFn: () => getMyRequests(archived),
+    refetchInterval: REFRESH_INTERVAL_MS,
+  })
   const requests = mine.data ?? []
   // Lien d'un e-mail (US-021) : `?demande=<id>` ouvre cette demande, si elle est bien à l'étudiant.
   const linked = Number(useSearchParams()[0].get('demande'))
   const linkedId = requests.some((r) => r.id === linked) ? linked : null
-  const selectedId = chosenId ?? linkedId ?? requests[0]?.id ?? null
+  const selectedId = (chosenId !== null && requests.some((r) => r.id === chosenId) ? chosenId : null) ?? linkedId ?? requests[0]?.id ?? null
 
   return (
     <AppShell
       title="Mes demandes"
       {...shell}
     >
+      <ArchiveTabs archived={archived} onChange={setArchived} />
       {mine.isError && (
         <Card className="text-danger">
           <p role="alert">Impossible de charger vos demandes. Réessayez dans un instant.</p>
         </Card>
       )}
-      {mine.isSuccess && requests.length === 0 && (
+      {archived && mine.isSuccess && requests.length === 0 && (
+        <Card className="text-muted">Aucune demande archivée : une demande close y passe au bout de 6 mois.</Card>
+      )}
+      {!archived && mine.isSuccess && requests.length === 0 && (
         <Card className="text-center">
           <p className="text-muted">Vous n'avez encore aucune demande.</p>
           <Link
