@@ -1,6 +1,6 @@
 from fastapi import APIRouter
 
-from app.api.v1 import auth, dashboard, document_types, health, internal, messages, ratings, requests
+from app.api.v1 import auth, dashboard, document_types, health, internal, messages, ratings, requests, statistics
 
 router = APIRouter()
 
@@ -12,4 +12,5 @@ router.include_router(internal.router)
 router.include_router(dashboard.router)
 router.include_router(messages.router)
 router.include_router(ratings.router)
+router.include_router(statistics.router)
 router.include_router(document_types.router)

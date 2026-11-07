@@ -3,6 +3,8 @@ export { forgotPassword, getMe, login, logout, registerStudent, resetPassword, t
 export type { Account, LoginResult, RegisterInput } from './auth'
 export { getToken } from './token'
 export { getApiHealth, toApiHealth } from './health'
+export { getStatistics, getStatisticsReport, toStatistics } from './statistics'
+export type { Statistics, StatisticsFilters } from './statistics'
 export { getRating, rateRequest, toRatingState } from './ratings'
 export type { Rating, RatingState } from './ratings'
 export { getMessages, postMessage, toMessageThread } from './messages'
