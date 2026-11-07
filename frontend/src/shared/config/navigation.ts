@@ -6,8 +6,12 @@ export const navigationByRole: Record<string, readonly NavigationEntry[]> = {
     { label: 'Mes demandes', href: '/mes-demandes' },
     { label: 'Nouvelle demande', href: '/nouvelle-demande' },
   ],
-  agent: [{ label: 'File de demandes', href: '/agent' }],
+  agent: [
+    { label: 'File de demandes', href: '/agent' },
+    { label: 'Tableau de bord', href: '/tableau-de-bord' },
+  ],
   responsable: [
+    { label: 'Tableau de bord', href: '/tableau-de-bord' },
     { label: 'File de demandes', href: '/agent' },
     { label: 'Types de documents', href: '/types-de-documents' },
   ],
