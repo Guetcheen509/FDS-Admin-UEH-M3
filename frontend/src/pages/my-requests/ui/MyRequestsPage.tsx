@@ -181,11 +181,11 @@ function EditActions({ request }: { request: RequestDetail }) {
   return (
     <Card className="space-y-4">
       <p className="text-muted">Tant qu'aucun agent ne l'a reçue, vous pouvez encore modifier ou annuler cette demande.</p>
-      <div className="flex flex-wrap gap-3">
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
         <button
           type="button"
           onClick={() => setEditing(!editing)}
-          className="rounded-lg bg-primary px-5 py-3 font-semibold text-white hover:bg-primary-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          className="w-full rounded-lg bg-primary px-5 py-3 font-semibold text-white hover:bg-primary-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 sm:w-auto"
         >
           {editing ? 'Fermer' : 'Modifier'}
         </button>
@@ -193,7 +193,7 @@ function EditActions({ request }: { request: RequestDetail }) {
           type="button"
           disabled={cancel.isPending}
           onClick={() => window.confirm('Annuler définitivement cette demande ?') && cancel.mutate()}
-          className="rounded-lg border border-red-300 px-5 py-3 font-semibold text-danger hover:bg-red-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-danger disabled:opacity-60"
+          className="w-full rounded-lg border border-red-300 px-5 py-3 font-semibold text-danger hover:bg-red-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-danger disabled:opacity-60 sm:w-auto"
         >
           Annuler la demande
         </button>
@@ -263,7 +263,7 @@ function EditForm({ request, onSaved }: { request: RequestDetail; onSaved: (r: R
         <input id="edit-pieces" type="file" multiple accept=".pdf,.jpg,.jpeg,.png" onChange={(e) => setOthers(Array.from(e.target.files ?? []))} className={field} />
       </div>
       {save.isError && <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-danger">{save.error.message}</p>}
-      <button type="submit" disabled={!chosenId || save.isPending} className="rounded-lg bg-primary px-5 py-3 font-semibold text-white hover:bg-primary-dark disabled:opacity-60">
+      <button type="submit" disabled={!chosenId || save.isPending} className="w-full rounded-lg bg-primary px-5 py-3 font-semibold text-white hover:bg-primary-dark disabled:opacity-60 sm:w-auto">
         {save.isPending ? 'Enregistrement…' : 'Enregistrer les modifications'}
       </button>
     </form>

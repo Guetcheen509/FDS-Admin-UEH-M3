@@ -57,11 +57,11 @@ export function AppShell({ title, navItems = [], user, onLogout, showLogin = fal
         </aside>
 
         <div className="flex flex-1 flex-col">
-          <header className="flex items-center justify-between border-b border-slate-200 bg-white px-6 py-5 md:px-10">
-            <h1 className="text-2xl font-bold text-ink">{title}</h1>
-            <div className="flex items-center gap-4">
+          <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 py-4 sm:px-6 sm:py-5 md:px-10">
+            <h1 className="w-full text-xl font-bold text-ink sm:w-auto sm:text-2xl">{title}</h1>
+            <div className="flex w-full items-center justify-between gap-3 sm:w-auto sm:justify-end sm:gap-4">
               {user && (
-                <div className="flex items-center gap-3 text-right">
+                <div className="flex min-w-0 items-center gap-3 sm:text-right">
                   <div>
                     <p className="font-semibold text-ink">{user.name}</p>
                     <p className="text-sm text-muted">{user.role}</p>
@@ -75,7 +75,7 @@ export function AppShell({ title, navItems = [], user, onLogout, showLogin = fal
                 <button
                   type="button"
                   onClick={onLogout}
-                  className="rounded-lg border border-slate-300 px-4 py-2 font-semibold text-ink hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  className="shrink-0 whitespace-nowrap rounded-lg border border-slate-300 px-4 py-2 font-semibold text-ink hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
                   Se déconnecter
                 </button>

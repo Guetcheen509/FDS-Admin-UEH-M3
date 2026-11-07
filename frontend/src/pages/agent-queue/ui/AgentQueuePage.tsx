@@ -41,7 +41,7 @@ export function AgentQueuePage() {
     >
       <ArchiveTabs archived={Boolean(search.archived)} onChange={(archived) => setSearch({ ...search, archived })} />
       <SearchBar value={search} onChange={setSearch} />
-      <div className="mb-6 flex flex-wrap gap-2" role="group" aria-label="Filtrer par statut">
+      <div className="mb-6 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap" role="group" aria-label="Filtrer par statut">
         {FILTERS.map((f) => {
           const count = f ? all.filter((r) => r.status === f).length : all.length
           const active = filter === f
@@ -83,19 +83,19 @@ export function AgentQueuePage() {
   )
 }
 
-const FIELD = 'rounded-lg border border-slate-300 bg-white px-3 py-2 text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent'
+const FIELD = 'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent'
 
 /** Recherche et filtres envoyés au serveur (US-018) ; le statut reste en boutons. */
 function SearchBar({ value, onChange }: { value: RequestFilters; onChange: (next: RequestFilters) => void }) {
   const types = useQuery({ queryKey: ['document-types'], queryFn: () => getDocumentTypes() })
   const set = (patch: RequestFilters) => onChange({ ...value, ...patch })
   return (
-    <form role="search" aria-label="Rechercher des demandes" className="mb-4 flex flex-wrap items-end gap-3 rounded-2xl bg-white/95 p-4 shadow-sm" onSubmit={(e) => e.preventDefault()}>
-      <label className="flex flex-col gap-1 text-sm font-semibold text-ink">
+    <form role="search" aria-label="Rechercher des demandes" className="mb-4 flex flex-col gap-3 rounded-2xl bg-white/95 p-4 shadow-sm sm:flex-row sm:flex-wrap sm:items-end" onSubmit={(e) => e.preventDefault()}>
+      <label className="flex w-full flex-col gap-1 text-sm font-semibold text-ink sm:w-auto">
         Rechercher (ticket ou étudiant)
-        <input type="search" className={`${FIELD} w-64`} value={value.text ?? ''} onChange={(e) => set({ text: e.target.value })} />
+        <input type="search" className={`${FIELD} sm:w-64`} value={value.text ?? ''} onChange={(e) => set({ text: e.target.value })} />
       </label>
-      <label className="flex flex-col gap-1 text-sm font-semibold text-ink">
+      <label className="flex w-full flex-col gap-1 text-sm font-semibold text-ink sm:w-auto">
         Type de document
         <select className={FIELD} value={value.typeId ?? ''} onChange={(e) => set({ typeId: e.target.value ? Number(e.target.value) : null })}>
           <option value="">Tous les types</option>
@@ -106,15 +106,15 @@ function SearchBar({ value, onChange }: { value: RequestFilters; onChange: (next
           ))}
         </select>
       </label>
-      <label className="flex flex-col gap-1 text-sm font-semibold text-ink">
+      <label className="flex w-full flex-col gap-1 text-sm font-semibold text-ink sm:w-auto">
         Soumise à partir du
         <input type="date" className={FIELD} value={value.from ?? ''} onChange={(e) => set({ from: e.target.value })} />
       </label>
-      <label className="flex flex-col gap-1 text-sm font-semibold text-ink">
+      <label className="flex w-full flex-col gap-1 text-sm font-semibold text-ink sm:w-auto">
         jusqu'au
         <input type="date" className={FIELD} value={value.to ?? ''} onChange={(e) => set({ to: e.target.value })} />
       </label>
-      <button type="button" className="rounded-lg border border-slate-300 bg-white px-4 py-2 font-semibold text-ink hover:bg-slate-50" onClick={() => onChange({ archived: value.archived })}>
+      <button type="button" className="w-full rounded-lg border border-slate-300 bg-white px-4 py-2 font-semibold text-ink hover:bg-slate-50 sm:w-auto" onClick={() => onChange({ archived: value.archived })}>
         Effacer les filtres
       </button>
     </form>
