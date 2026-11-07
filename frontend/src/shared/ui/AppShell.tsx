@@ -29,7 +29,7 @@ export function AppShell({ title, navItems = [], user, onLogout, showLogin = fal
         className="fixed inset-0 -z-10 bg-cover bg-center"
         style={{ backgroundImage: `url(${config.backgroundImage})` }}
       >
-        <div className="absolute inset-0 bg-gradient-to-b from-navy-900/35 to-navy-900/15" />
+        <div className="absolute inset-0 bg-gradient-to-b from-navy-900/10 to-transparent" />
       </div>
 
       <div className="flex min-h-screen flex-col md:flex-row">
