@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Navigate } from 'react-router-dom'
+import { Navigate, useLocation } from 'react-router-dom'
 import { homePathForRole, useSession } from '../entities/session'
 import { getToken } from '../shared/api'
 
@@ -9,7 +9,10 @@ import { getToken } from '../shared/api'
  */
 export function RequireRole({ roles, children }: { roles: string[]; children: ReactNode }) {
   const { account, isLoading } = useSession()
-  if (!getToken()) return <Navigate to="/connexion" replace />
+  const location = useLocation()
+  // La page demandée suit la connexion (US-021 : lien d'un e-mail vers une demande).
+  const login = `/connexion?suite=${encodeURIComponent(location.pathname + location.search)}`
+  if (!getToken()) return <Navigate to={login} replace />
   if (isLoading) {
     return (
       <p role="status" className="p-10 text-center text-muted">
@@ -17,7 +20,7 @@ export function RequireRole({ roles, children }: { roles: string[]; children: Re
       </p>
     )
   }
-  if (!account) return <Navigate to="/connexion" replace />
+  if (!account) return <Navigate to={login} replace />
   if (!roles.includes(account.role)) return <Navigate to={homePathForRole(account.role)} replace />
   return <>{children}</>
 }

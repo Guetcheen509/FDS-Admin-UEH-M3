@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { AttachmentList, StatusBadge, StatusHistory, StatusTimeline } from '../../../entities/request'
 import { cancelRequest, getDocumentTypes, getMyRequests, getRequest, getStudyYears, modifyRequest, type RequestDetail } from '../../../shared/api'
 import { REFRESH_INTERVAL_MS } from '../../../shared/config'
@@ -14,7 +14,10 @@ export function MyRequestsPage() {
   const [chosenId, setChosenId] = useState<number | null>(null)
   const mine = useQuery({ queryKey: ['my-requests'], queryFn: () => getMyRequests(), refetchInterval: REFRESH_INTERVAL_MS })
   const requests = mine.data ?? []
-  const selectedId = chosenId ?? requests[0]?.id ?? null
+  // Lien d'un e-mail (US-021) : `?demande=<id>` ouvre cette demande, si elle est bien à l'étudiant.
+  const linked = Number(useSearchParams()[0].get('demande'))
+  const linkedId = requests.some((r) => r.id === linked) ? linked : null
+  const selectedId = chosenId ?? linkedId ?? requests[0]?.id ?? null
 
   return (
     <AppShell

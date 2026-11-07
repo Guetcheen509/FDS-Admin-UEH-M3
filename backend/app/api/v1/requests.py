@@ -264,11 +264,17 @@ def cancel_request(
 )
 async def post_final_document(
     request_id: int,
+    background: BackgroundTasks,
     file: UploadFile | None = File(default=None),
     repo: RequestRepository = Depends(get_request_repository),
     user=Depends(get_current_user),
+    sender=Depends(get_email_sender),
 ):
-    """L'agent dépose le document final d'une demande Prête (US-019) ; il remplace le précédent."""
+    """L'agent dépose le document final d'une demande Prête (US-019) ; l'étudiant reçoit le lien (US-021)."""
     bll_attachments.upload_final_document(repo, user, request_id, await _upload(file))
-    return _detail(bll_lifecycle.get_request_detail(repo, user, request_id), user)
+    detail = bll_lifecycle.get_request_detail(repo, user, request_id)
+    email = bll_notifications.final_document_email(detail.view)
+    if email is not None:
+        background.add_task(sender.send, email)
+    return _detail(detail, user)
 

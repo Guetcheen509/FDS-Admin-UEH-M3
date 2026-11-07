@@ -1,9 +1,10 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { homePathForRole, SESSION_QUERY_KEY } from '../../../entities/session'
 import { login } from '../../../shared/api'
 import { AuthLayout } from '../../../shared/ui'
+import { safeNextPath } from '../lib/safeNextPath'
 
 const label = 'block text-sm font-semibold tracking-wide text-muted uppercase'
 const input =
@@ -12,6 +13,7 @@ const input =
 /** Connexion (US-007), d'après la maquette A.1. */
 export function LoginPage() {
   const navigate = useNavigate()
+  const next = safeNextPath(useSearchParams()[0].get('suite'))
   const queryClient = useQueryClient()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -19,7 +21,7 @@ export function LoginPage() {
     mutationFn: (values: { email: string; password: string }) => login(values.email, values.password),
     onSuccess: ({ account }) => {
       queryClient.setQueryData(SESSION_QUERY_KEY, account)
-      navigate(homePathForRole(account.role))
+      navigate(next ?? homePathForRole(account.role))
     },
   })
 
