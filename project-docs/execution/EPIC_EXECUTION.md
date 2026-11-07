@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-07T00:25:38Z
+updated: 2026-11-07T00:32:50Z
 ---
 
 # EPIC_EXECUTION.md — FDS_ADMIN-UEH
@@ -82,7 +82,7 @@ Une demande réelle va de la soumission à la remise, avec tous ses cas d'erreur
 ## Epic 4 — epic-004-pilotage-et-delais
 
 **Workstream :** WS-05 Pilotage (principal), WS-03 Traitement et cycle de vie, WS-04 Notifications
-**Statut :** 🟡 En cours — ouvert le 2026-11-06 ; affinage, décisions et répartition validés
+**Statut :** 🟡 Livré le 2026-11-07 (PR #50 à #53, #55, #56, en production) — clôture préparée, en attente des relectures : [`epic-004-closeout.md`](epic-004-pilotage-et-delais/epic-004-closeout.md)
 **Ordre de construction** : US-016, US-017, US-018 et US-019 en parallèle → US-020 → US-021.
 **Milestone GitHub :** `epic-004-pilotage-et-delais` (n° 4)
 
@@ -97,7 +97,7 @@ Le service se pilote et les délais se tiennent : gestion des types de documents
 | US-018 | Filtres et recherche | 🔵 Fusionnée, en attente de relecture (PR #52) — porteur : EdiasP | [US-018.md](epic-004-pilotage-et-delais/US-018.md) |
 | US-019 | Document final : dépôt et téléchargement | 🔵 Fusionnée, en attente de relecture (PR #53) — porteur : Guetcheen509 | [US-019.md](epic-004-pilotage-et-delais/US-019.md) |
 | US-020 | Tableau de bord | 🔵 Fusionnée, en attente de relecture (PR #55) — porteur : Guetcheen509 | [US-020.md](epic-004-pilotage-et-delais/US-020.md) |
-| US-021 | E-mails enrichis | 🔵 En revue (version du capitaine) — porteur : wiycleph00 | [US-021.md](epic-004-pilotage-et-delais/US-021.md) |
+| US-021 | E-mails enrichis | 🔵 Fusionnée, en attente de relecture (PR #56) — porteur : wiycleph00 | [US-021.md](epic-004-pilotage-et-delais/US-021.md) |
 
 ---
 

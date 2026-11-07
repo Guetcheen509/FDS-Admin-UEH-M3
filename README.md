@@ -1,6 +1,6 @@
 ---
 created: 2026-11-05T11:20:05Z
-updated: 2026-11-06T13:04:16Z
+updated: 2026-11-07T00:32:50Z
 ---
 
 # FDS_ADMIN-UEH — M3 FDS Admin (Neural Squad)
@@ -78,6 +78,15 @@ Frontend sur Vercel · API sur Render · PostgreSQL sur Neon — déploiement co
 | API (Render) | https://fds-admin-api.onrender.com — santé : `/api/v1/health` |
 
 L'API gratuite s'endort après 15 minutes sans visite : le premier chargement peut prendre jusqu'à une minute. **Avant une démonstration, ouvrir `/api/v1/health` pour la réveiller.**
+
+**Secrets à poser à la main** (jamais dans le dépôt) :
+
+| Secret | Où | À quoi il sert |
+|---|---|---|
+| `BREVO_API_KEY` | Render → Environment | Envoi des e-mails (ADR-013) |
+| `CRON_TOKEN` | Render → Environment **et** GitHub → Settings → Secrets and variables → Actions, **même valeur** | Tâche quotidienne d'expiration (`.github/workflows/expire.yml`, US-017). Générer une valeur aléatoire, par exemple `python -c "import secrets; print(secrets.token_urlsafe(32))"` |
+
+La tâche quotidienne se lance aussi à la main : GitHub → Actions → « expiration-quotidienne » → Run workflow.
 
 ## Administrateur du système : comptes du personnel
 

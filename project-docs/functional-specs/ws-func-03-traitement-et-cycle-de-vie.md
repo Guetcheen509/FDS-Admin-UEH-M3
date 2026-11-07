@@ -1,11 +1,11 @@
 ---
 created: 2026-11-06T22:58:00Z
-updated: 2026-11-06T23:07:26Z
+updated: 2026-11-07T00:32:50Z
 ---
 
 # WS-03 — Traitement et cycle de vie : spécification fonctionnelle
 
-**Ce que couvre ce document.** Le comportement du traitement livré par les epics 001 (US-005), 002 (US-009) et 003 (US-012, US-014), au 2026-11-06 : capacités 8 à 10 du PRD §6 et la règle ADR-010. L'expiration, le document final et l'archivage (capacités 15, 16, 21) viendront avec les epics 004 et 005. L'implémentation est dans `technical-specs/ws-tech-03-traitement-et-cycle-de-vie.md`.
+**Ce que couvre ce document.** Le comportement du traitement livré par les epics 001 (US-005), 002 (US-009), 003 (US-012, US-014) et 004 (US-017, US-019), au 2026-11-07 : capacités 8 à 10, 15 et 16 du PRD §6 et la règle ADR-010. L'archivage (capacité 21) viendra avec l'epic-005. L'implémentation est dans `technical-specs/ws-tech-03-traitement-et-cycle-de-vie.md`.
 
 ## 1. Les statuts et qui les donne
 
@@ -17,9 +17,10 @@ updated: 2026-11-06T23:07:26Z
 | Prête → Remise | agent | « Enregistrer la remise » |
 | Reçue ou En traitement → Rejetée | agent | « Rejeter avec ce motif » |
 | Soumise → Annulée | étudiant | « Annuler la demande » (WS-02 §3) |
+| Soumise → Expirée | système (« Système » dans l'historique) | — (§4) |
 
 - Une demande n'avance que **d'une étape à la fois, dans l'ordre** ; sauter une étape ou revenir en arrière est refusé (409).
-- **Remise, Rejetée, Annulée** (et Expirée, à venir) sont **finaux** : plus aucune action. Le panneau affiche « Demande terminée : aucune action possible. »
+- **Remise, Rejetée, Annulée, Expirée** sont **finaux** : plus aucune action. Le panneau affiche « Demande terminée : aucune action possible. »
 - Le **responsable** voit tout, en lecture seule. Chaque changement ajoute une ligne à l'historique avec son auteur et l'heure.
 - Si deux personnes agissent sur la même demande en même temps, la seconde reçoit « Cette demande vient d'être modifiée par quelqu'un d'autre. Rechargez la page. » (409).
 
@@ -31,7 +32,21 @@ updated: 2026-11-06T23:07:26Z
 
 ## 3. Effacement des pièces à tout statut final (ADR-010)
 
-- Quand une demande devient **Remise, Rejetée, Annulée** (ou Expirée), sa **carte** et ses **pièces justificatives** sont effacées, dans le même geste que le changement de statut.
+- Quand une demande devient **Remise, Rejetée, Annulée ou Expirée**, sa **carte** et ses **pièces justificatives** sont effacées, dans le même geste que le changement de statut.
 - **La trace reste** : nom, taille, date de dépôt et date de suppression restent affichés ; ouvrir la pièce répond « supprimée le … ».
-- Le **document final** (epic-004) n'est jamais effacé à ce moment-là.
+- Le **document final** (§5) n'est jamais effacé à ce moment-là.
 - Un changement refusé n'efface rien.
+
+## 4. Expiration automatique (US-017)
+
+- Une demande **Soumise** dont l'échéance (soumission + délai de son type, figé à la soumission) est atteinte devient **Expirée** : statut final, carte et pièces effacées (§3), e-mail à l'étudiant (WS-04).
+- Une demande **Reçue, En traitement ou Prête n'expire jamais**, même en retard : elle apparaît alors comme « bloquée » au tableau de bord (WS-05).
+- L'expiration a lieu **dès qu'on affiche** la demande (file, « Mes demandes », détail, tableau de bord) **et** chaque matin par une tâche planifiée, pour qu'une demande que personne n'ouvre expire aussi et que l'e-mail parte. Une demande n'expire — et l'e-mail ne part — qu'une fois.
+
+## 5. Document final (US-019)
+
+- Sur une demande **Prête**, l'agent peut déposer le document final : **un PDF**, 4 Mo au plus. Un nouveau dépôt remplace le précédent. C'est facultatif.
+- L'étudiant le télécharge depuis « Mes demandes » (« Télécharger le document ») ; il reçoit un e-mail au dépôt (WS-04).
+- **Télécharger ne vaut pas Remise** (décision Q5 de l'epic-004) : l'agent enregistre toujours la Remise lui-même, au retrait de l'original.
+- Le document final reste téléchargeable après la Remise ; la carte et les pièces, elles, sont effacées.
+
