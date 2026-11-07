@@ -227,6 +227,34 @@ describe('archives (US-022)', () => {
   })
 })
 
+describe('document final chez l’étudiant (correctif US-019)', () => {
+  beforeEach(() => {
+    sessionRole = 'etudiant'
+  })
+
+  it('met le document final en avant avec un bouton de téléchargement', async () => {
+    const FINAL = { id: 7, kind: 'document_final', filename: 'releve.pdf', content_type: 'application/pdf', size: 2048, uploaded_at: '2026-11-07T12:00:00Z', deleted_at: null }
+    const CARD = { id: 6, kind: 'carte', filename: 'carte.pdf', content_type: 'application/pdf', size: 1024, uploaded_at: '2026-11-05T17:00:00Z', deleted_at: null }
+    stubApi((url) =>
+      url.endsWith('/my-requests')
+        ? json([{ ...SUMMARY, status: 'prete' }])
+        : json({ ...SUMMARY, status: 'prete', next_status: null, history: HISTORY_SOUMISE, attachments: [CARD, FINAL] }),
+    )
+    renderWith(<MyRequestsPage />)
+    expect(await screen.findByText('Votre document final est disponible.')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Télécharger le document final' })).toBeInTheDocument()
+  })
+
+  it("n'affiche rien tant qu'aucun document final n'est déposé", async () => {
+    stubApi((url) =>
+      url.endsWith('/my-requests') ? json([{ ...SUMMARY, status: 'prete' }]) : json({ ...SUMMARY, status: 'prete', next_status: null, history: HISTORY_SOUMISE, attachments: [] }),
+    )
+    renderWith(<MyRequestsPage />)
+    expect(await screen.findByText('Votre document est prêt.')).toBeInTheDocument()
+    expect(screen.queryByText('Votre document final est disponible.')).not.toBeInTheDocument()
+  })
+})
+
 describe('frise des statuts', () => {
   beforeEach(() => {
     sessionRole = 'etudiant'

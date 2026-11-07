@@ -85,7 +85,7 @@ export type RequestSummary = {
   archived: boolean
 }
 export type StatusChange = { oldStatus: string | null; newStatus: string; changedAt: Date; authorRole: string }
-export type Attachment = { id: number; kind: string; filename: string; size: number; deletedAt: Date | null }
+export type Attachment = { id: number; kind: string; filename: string; size: number; uploadedAt: Date; deletedAt: Date | null }
 export type RequestDetail = RequestSummary & { history: StatusChange[]; attachments: Attachment[] }
 
 export function toRequestSummary(dto: RequestSummaryDto): RequestSummary {
@@ -120,6 +120,7 @@ export function toRequestDetail(dto: RequestDetailDto): RequestDetail {
       kind: a.kind,
       filename: a.filename,
       size: a.size,
+      uploadedAt: new Date(a.uploaded_at),
       deletedAt: a.deleted_at ? new Date(a.deleted_at) : null,
     })),
   }

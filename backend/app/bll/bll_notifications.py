@@ -100,7 +100,8 @@ def final_document_email(view: RequestView) -> OutgoingEmail | None:
     body = (
         f"Bonjour {view.student_first_name},\n\n"
         f"Le document final de votre demande « {view.document_type_label} » (ticket {ticket}) est disponible.\n"
-        f"Téléchargez-le, après connexion : {request_link(view.request.id)}\n\n"
+        "Ouvrez votre demande, après connexion, et cliquez sur « Télécharger le document final » : "
+        f"{request_link(view.request.id)}\n\n"
         "Le secrétariat enregistrera la remise quand vous retirerez l'original, avec votre ticket et votre carte "
         "d'étudiant.\n\n"
         f"{SIGNATURE}"
