@@ -8,6 +8,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from app.bll import bll_auth
 from app.dal.dal_document_types import DocumentTypeRepository
 from app.dal.dal_messages import MessageRepository
+from app.dal.dal_ratings import RatingRepository
 from app.dal.dal_requests import RequestRepository
 from app.dal.dal_users import UserRepository
 from app.dal.database import get_db
@@ -23,6 +24,10 @@ def get_document_type_repository(db=Depends(get_db)) -> Iterator[DocumentTypeRep
 
 def get_message_repository(db=Depends(get_db)) -> Iterator[MessageRepository]:
     yield MessageRepository(db)
+
+
+def get_rating_repository(db=Depends(get_db)) -> Iterator[RatingRepository]:
+    yield RatingRepository(db)
 
 
 def get_user_repository(db=Depends(get_db)) -> Iterator[UserRepository]:

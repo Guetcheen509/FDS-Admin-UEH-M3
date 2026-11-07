@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
-import { AttachmentList, MessageThread, StatusBadge, StatusHistory, actionLabel, statusLabel } from '../../../entities/request'
+import { AttachmentList, MessageThread, RatingPanel, StatusBadge, StatusHistory, actionLabel, statusLabel } from '../../../entities/request'
 import {
   changeRequestStatus,
   getDocumentTypes,
@@ -280,6 +280,7 @@ function RequestPanel({ requestId, readOnly }: { requestId: number; readOnly: bo
         <h3 className="mb-2 text-sm font-semibold tracking-wide text-muted uppercase">Pièces justificatives</h3>
         <AttachmentList requestId={r.id} attachments={r.attachments} />
       </div>
+      {r.status === 'remise' && <RatingPanel requestId={r.id} />}
       <div>
         <h3 className="mb-2 text-sm font-semibold tracking-wide text-muted uppercase">Messages</h3>
         <MessageThread requestId={r.id} viewer="agent" />
