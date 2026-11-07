@@ -12,8 +12,8 @@ import {
 import { AppShell, Card } from '../../../shared/ui'
 
 const QUERY_KEY = ['admin-document-types']
-const INPUT = 'rounded-lg border border-slate-300 px-3 py-2 text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent'
-const BUTTON = 'rounded-lg bg-primary px-4 py-2 font-semibold text-white hover:bg-primary-dark disabled:opacity-50'
+const INPUT = 'w-full rounded-lg border border-slate-300 px-3 py-2 text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent'
+const BUTTON = 'w-full rounded-lg sm:w-auto bg-primary px-4 py-2 font-semibold text-white hover:bg-primary-dark disabled:opacity-50'
 
 function errorText(error: unknown): string {
   return error instanceof ApiError ? error.message : 'Une erreur est survenue. Réessayez.'
@@ -67,14 +67,14 @@ function NewTypeForm() {
   return (
     <Card>
       <h2 className="mb-4 text-lg font-bold text-ink">Ajouter un type</h2>
-      <form onSubmit={submit} className="flex flex-wrap items-end gap-4">
+      <form onSubmit={submit} className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end">
         <label className="flex flex-col gap-1 font-semibold text-ink">
           Libellé
           <input className={INPUT} value={label} onChange={(e) => setLabel(e.target.value)} required />
         </label>
         <label className="flex flex-col gap-1 font-semibold text-ink">
           Délai (jours)
-          <input className={`${INPUT} w-28`} type="number" min={1} max={365} value={delayDays} onChange={(e) => setDelayDays(Number(e.target.value))} />
+          <input className={`${INPUT} sm:w-28`} type="number" min={1} max={365} value={delayDays} onChange={(e) => setDelayDays(Number(e.target.value))} />
         </label>
         <label className="flex items-center gap-2 py-2 font-semibold text-ink">
           <input type="checkbox" checked={requiresStudyYear} onChange={(e) => setRequiresStudyYear(e.target.checked)} />

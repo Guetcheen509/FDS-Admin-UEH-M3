@@ -6,7 +6,7 @@ import { getDocumentTypes, getStatistics, getStatisticsReport, type StatisticsFi
 import { AppShell, Card } from '../../../shared/ui'
 
 const STATUSES = ['soumise', 'recue', 'en_traitement', 'prete', 'remise', 'rejetee', 'annulee', 'expiree'] as const
-const FIELD = 'rounded-lg border border-slate-300 bg-white px-3 py-2 text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent'
+const FIELD = 'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent'
 
 function decimal(value: number | null, unit: string): string {
   return value === null ? '—' : `${value.toLocaleString('fr-FR')} ${unit}`
@@ -39,16 +39,16 @@ export function StatisticsPage() {
     <AppShell title="Statistiques" {...shell}>
       <div className="space-y-6">
         <Card>
-          <form className="flex flex-wrap items-end gap-3" aria-label="Période et type" onSubmit={(e) => e.preventDefault()}>
-            <label className="flex flex-col gap-1 text-sm font-semibold text-ink">
+          <form className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end" aria-label="Période et type" onSubmit={(e) => e.preventDefault()}>
+            <label className="flex w-full flex-col gap-1 text-sm font-semibold text-ink sm:w-auto">
               Du
               <input type="date" className={FIELD} value={filters.from ?? ''} onChange={(e) => set({ from: e.target.value })} />
             </label>
-            <label className="flex flex-col gap-1 text-sm font-semibold text-ink">
+            <label className="flex w-full flex-col gap-1 text-sm font-semibold text-ink sm:w-auto">
               Au
               <input type="date" className={FIELD} value={filters.to ?? ''} onChange={(e) => set({ to: e.target.value })} />
             </label>
-            <label className="flex flex-col gap-1 text-sm font-semibold text-ink">
+            <label className="flex w-full flex-col gap-1 text-sm font-semibold text-ink sm:w-auto">
               Type de document
               <select className={FIELD} value={filters.typeId ?? ''} onChange={(e) => set({ typeId: e.target.value ? Number(e.target.value) : null })}>
                 <option value="">Tous les types</option>
@@ -59,7 +59,7 @@ export function StatisticsPage() {
                 ))}
               </select>
             </label>
-            <button type="button" onClick={() => void download()} className="rounded-lg bg-primary px-4 py-2 font-semibold text-white hover:bg-primary-dark">
+            <button type="button" onClick={() => void download()} className="w-full rounded-lg bg-primary px-4 py-2 font-semibold text-white hover:bg-primary-dark sm:w-auto">
               Télécharger le rapport (CSV)
             </button>
           </form>
