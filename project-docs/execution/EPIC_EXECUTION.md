@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-07T00:03:22Z
+updated: 2026-11-07T00:16:09Z
 ---
 
 # EPIC_EXECUTION.md — FDS_ADMIN-UEH
@@ -92,11 +92,11 @@ Le service se pilote et les délais se tiennent : gestion des types de documents
 
 | User story | Titre | Statut | Spec |
 |---|---|---|---|
-| US-016 | Gérer les types de documents | 🔵 En revue (version du capitaine) — porteur : EdiasP | [US-016.md](epic-004-pilotage-et-delais/US-016.md) |
-| US-017 | Expiration automatique | 🔵 En revue (version du capitaine) — porteur : wiycleph00 | [US-017.md](epic-004-pilotage-et-delais/US-017.md) |
-| US-018 | Filtres et recherche | 🔵 En revue (version du capitaine) — porteur : EdiasP | [US-018.md](epic-004-pilotage-et-delais/US-018.md) |
-| US-019 | Document final : dépôt et téléchargement | 🔵 En revue — porteur : Guetcheen509 | [US-019.md](epic-004-pilotage-et-delais/US-019.md) |
-| US-020 | Tableau de bord | 🔲 À faire — porteur : Guetcheen509 | [US-020.md](epic-004-pilotage-et-delais/US-020.md) |
+| US-016 | Gérer les types de documents | 🔵 Fusionnée, en attente de relecture (PR #50) — porteur : EdiasP | [US-016.md](epic-004-pilotage-et-delais/US-016.md) |
+| US-017 | Expiration automatique | 🔵 Fusionnée, en attente de relecture (PR #51) — porteur : wiycleph00 | [US-017.md](epic-004-pilotage-et-delais/US-017.md) |
+| US-018 | Filtres et recherche | 🔵 Fusionnée, en attente de relecture (PR #52) — porteur : EdiasP | [US-018.md](epic-004-pilotage-et-delais/US-018.md) |
+| US-019 | Document final : dépôt et téléchargement | 🔵 Fusionnée, en attente de relecture (PR #53) — porteur : Guetcheen509 | [US-019.md](epic-004-pilotage-et-delais/US-019.md) |
+| US-020 | Tableau de bord | 🔵 En revue — porteur : Guetcheen509 | [US-020.md](epic-004-pilotage-et-delais/US-020.md) |
 | US-021 | E-mails enrichis | 🔲 À faire — porteur : wiycleph00 | [US-021.md](epic-004-pilotage-et-delais/US-021.md) |
 
 ---
