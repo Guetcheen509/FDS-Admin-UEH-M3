@@ -14,7 +14,7 @@ export function ArchiveTabs({ archived, onChange }: { archived: boolean; onChang
     </button>
   )
   return (
-    <div role="tablist" aria-label="Demandes en cours ou archivées" className="mb-4 flex gap-2 border-b border-slate-200">
+    <div role="tablist" aria-label="Demandes en cours ou archivées" className="mb-4 flex gap-2 rounded-xl border border-slate-200 bg-white/95 px-2 shadow-sm">
       {tab(false, 'En cours')}
       {tab(true, 'Archives')}
     </div>

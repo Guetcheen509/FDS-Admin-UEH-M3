@@ -36,7 +36,7 @@ export function DocumentTypesPage() {
           )}
           {types.data && <TypesTable types={types.data} />}
         </Card>
-        <p className="text-sm text-muted">
+        <p className="rounded-lg bg-white/95 px-4 py-2 text-sm text-muted">
           Changer un délai ne s'applique qu'aux nouvelles demandes. Un type désactivé n'est plus proposé aux étudiants ; les demandes
           déjà faites ne changent pas.
         </p>

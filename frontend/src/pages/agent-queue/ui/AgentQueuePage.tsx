@@ -90,7 +90,7 @@ function SearchBar({ value, onChange }: { value: RequestFilters; onChange: (next
   const types = useQuery({ queryKey: ['document-types'], queryFn: () => getDocumentTypes() })
   const set = (patch: RequestFilters) => onChange({ ...value, ...patch })
   return (
-    <form role="search" aria-label="Rechercher des demandes" className="mb-4 flex flex-wrap items-end gap-3" onSubmit={(e) => e.preventDefault()}>
+    <form role="search" aria-label="Rechercher des demandes" className="mb-4 flex flex-wrap items-end gap-3 rounded-2xl bg-white/95 p-4 shadow-sm" onSubmit={(e) => e.preventDefault()}>
       <label className="flex flex-col gap-1 text-sm font-semibold text-ink">
         Rechercher (ticket ou étudiant)
         <input type="search" className={`${FIELD} w-64`} value={value.text ?? ''} onChange={(e) => set({ text: e.target.value })} />

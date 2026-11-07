@@ -17,11 +17,11 @@ export function DashboardPage() {
   return (
     <AppShell title="Tableau de bord" {...shell}>
       {board.isError && (
-        <p role="alert" className="text-danger">
+        <p role="alert" className="rounded-lg bg-white px-4 py-3 text-danger">
           Impossible de charger le tableau de bord. Réessayez dans un instant.
         </p>
       )}
-      {!board.data && !board.isError && <p className="text-muted">Chargement…</p>}
+      {!board.data && !board.isError && <p className="rounded-lg bg-white px-4 py-3 text-muted">Chargement…</p>}
       {board.data && (
         <div className="space-y-6">
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
