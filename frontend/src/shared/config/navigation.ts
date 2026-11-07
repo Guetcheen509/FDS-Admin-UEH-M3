@@ -13,6 +13,7 @@ export const navigationByRole: Record<string, readonly NavigationEntry[]> = {
   responsable: [
     { label: 'Tableau de bord', href: '/tableau-de-bord' },
     { label: 'File de demandes', href: '/agent' },
+    { label: 'Statistiques', href: '/statistiques' },
     { label: 'Types de documents', href: '/types-de-documents' },
   ],
 }
