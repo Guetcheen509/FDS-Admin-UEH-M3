@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { AttachmentList, MessageThread, RatingPanel, StatusBadge, StatusHistory, StatusTimeline } from '../../../entities/request'
+import { AttachmentList, FinalDocumentCard, MessageThread, RatingPanel, StatusBadge, StatusHistory, StatusTimeline } from '../../../entities/request'
 import { cancelRequest, getDocumentTypes, getMyRequests, getRequest, getStudyYears, modifyRequest, type RequestDetail } from '../../../shared/api'
 import { REFRESH_INTERVAL_MS } from '../../../shared/config'
 import { useShellSession } from '../../../entities/session'
@@ -125,6 +125,7 @@ function RequestTracking({ requestId }: { requestId: number }) {
           </p>
         </section>
       )}
+      <FinalDocumentCard requestId={r.id} attachments={r.attachments} />
       <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <Card>
           <h3 className="mb-3 font-bold text-ink">Historique des statuts</h3>
