@@ -1,6 +1,6 @@
 ---
 created: 2026-11-07T00:20:00Z
-updated: 2026-11-07T00:32:50Z
+updated: 2026-11-07T00:33:50Z
 ---
 
 # Clôture de l'Epic 004 — epic-004-pilotage-et-delais
@@ -52,13 +52,13 @@ Intégrées à leurs specs (elles couvrent déjà tout le Workstream) :
 | Q2 — définition de « bloquée » et « à prendre en charge » | `ws-func-05` §3 |
 | Q3 — tableau de bord pour l'agent et le responsable | `ws-func-05` §3 |
 | Q4 — un délai changé ne touche pas les demandes déjà soumises ; pas de suppression de type | `ws-func-05` §1 |
-| Q5 — le téléchargement ne vaut pas Remise | `ws-func-03` §5 ; `PLAN.md` (corrigé à l'ouverture) ; **`PRD.md` capacité 16 à clarifier** (voir ci-dessous) |
+| Q5 — le téléchargement ne vaut pas Remise | `ws-func-03` §5 ; `PLAN.md` (corrigé à l'ouverture) ; `PRD.md` capacité 16 (clarifiée le 2026-11-07) |
 | Q6 — filtres côté serveur | `ws-func-05` §2, `ws-tech-05` §2 |
 | Q7 — répartition avec versions du capitaine | `PROJECT_WORKFLOW.md` n'en dit rien : la règle reste propre aux epics 003 et 004 et est consignée dans leurs affinages et closeouts |
 
 ## Contrôle de PRD.md et SOLUTION_DESIGN.md (étape 5)
 
-- **`PRD.md` capacité 16** : « Dépôt (à Prête) → téléchargement par l'étudiant → Remise » peut se lire comme si le téléchargement valait Remise, ce que Q5 a écarté. Proposition : « Dépôt (à Prête) → téléchargement par l'étudiant ; l'agent enregistre la Remise (capacité 10) ». **À confirmer par le capitaine avant modification.**
+- **`PRD.md` capacité 16** : « Dépôt (à Prête) → téléchargement par l'étudiant → Remise » pouvait se lire comme si le téléchargement valait Remise, ce que Q5 a écarté. **Clarifiée le 2026-11-07 avec l'accord du capitaine** : « … ; l'agent enregistre la Remise (capacité 10) : télécharger ne vaut pas Remise ».
 - **`SOLUTION_DESIGN.md` ADR-007** : décrit bien ce qui est construit ; rien d'obsolète. §4 (composants) ne mentionne pas la route interne : facultatif.
 
 ## Suivi

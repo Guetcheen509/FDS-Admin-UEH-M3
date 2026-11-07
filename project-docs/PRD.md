@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-06T19:03:45Z
+updated: 2026-11-07T00:33:50Z
 ---
 
 # PRD.md — FDS_ADMIN-UEH
@@ -147,7 +147,7 @@ Le problème de l'étudiant prime : c'est lui que l'entretien utilisateur a vér
 | 13 | Tableau de bord : volumes, répartition par statut, délais, demandes bloquées | Agent, responsable | Ouvre le tableau → indicateurs | Should |
 | 14 | Filtrer et rechercher les demandes | Agent | Critères (statut, type, étudiant, dates, ticket) → liste filtrée | Should |
 | 15 | Délai de traitement : **expiration automatique** | Système | Une demande restée **Soumise** au-delà du délai de son type de document, sans qu'aucun agent l'ait prise en charge, passe automatiquement au statut **Expirée** (état final) → e-mail à l'étudiant. Le délai vaut **8 jours par défaut** pour chaque type ; le responsable peut le modifier type par type. Une demande déjà Reçue n'expire jamais | Should |
-| 16 | Déposer le document final / le télécharger | Agent → étudiant | Dépôt (à Prête) → téléchargement par l'étudiant → Remise | Should |
+| 16 | Déposer le document final / le télécharger | Agent → étudiant | Dépôt (à Prête) → téléchargement par l'étudiant ; l'agent enregistre la Remise (capacité 10) : télécharger ne vaut pas Remise | Should |
 | 17 | **Gérer les types de documents** : ajouter, modifier, désactiver | Responsable | Formulaire → la liste proposée à la soumission change | Should |
 | 18 | Statistiques avancées et rapports | Responsable | Filtres **par période (dates) et par type de document** → statistiques : nombre de demandes, répartition par statut, délai moyen, demandes en retard | Could |
 | 19 | Échanger par messages sur une demande | Étudiant ↔ agent | Message sur une demande → fil de discussion | Could |
