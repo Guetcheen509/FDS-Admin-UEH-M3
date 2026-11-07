@@ -1,6 +1,6 @@
 from fastapi import APIRouter
 
-from app.api.v1 import auth, document_types, health, requests
+from app.api.v1 import auth, document_types, health, internal, requests
 
 router = APIRouter()
 
@@ -8,4 +8,5 @@ router = APIRouter()
 router.include_router(health.router)
 router.include_router(requests.router)
 router.include_router(auth.router)
+router.include_router(internal.router)
 router.include_router(document_types.router)

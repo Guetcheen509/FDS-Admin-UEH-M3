@@ -7,6 +7,8 @@ from app.core.exceptions import (
     AttachmentNotFoundError,
     AuthenticationError,
     ConflictError,
+    CronNotConfiguredError,
+    CronTokenInvalidError,
     DocumentTypeMissingError,
     ForbiddenError,
     InvalidResetTokenError,
@@ -51,6 +53,14 @@ def register_exception_handlers(app: FastAPI) -> None:
     @app.exception_handler(InvalidResetTokenError)
     async def handle_invalid_reset_token(request: Request, exc: InvalidResetTokenError) -> JSONResponse:
         return JSONResponse(status_code=400, content={"detail": exc.message})
+
+    @app.exception_handler(CronTokenInvalidError)
+    async def handle_cron_token(request: Request, exc: CronTokenInvalidError) -> JSONResponse:
+        return JSONResponse(status_code=401, content={"detail": exc.message})
+
+    @app.exception_handler(CronNotConfiguredError)
+    async def handle_cron_not_configured(request: Request, exc: CronNotConfiguredError) -> JSONResponse:
+        return JSONResponse(status_code=503, content={"detail": exc.message})
 
     @app.exception_handler(DocumentTypeMissingError)
     async def handle_document_type_missing(request: Request, exc: DocumentTypeMissingError) -> JSONResponse:
