@@ -3,6 +3,8 @@ export { forgotPassword, getMe, login, logout, registerStudent, resetPassword, t
 export type { Account, LoginResult, RegisterInput } from './auth'
 export { getToken } from './token'
 export { getApiHealth, toApiHealth } from './health'
+export { getMessages, postMessage, toMessageThread } from './messages'
+export type { Message, MessageThread as MessageThreadData } from './messages'
 export { getDashboard, toDashboard } from './dashboard'
 export type { Dashboard, DashboardItem } from './dashboard'
 export { createDocumentType, getAdminDocumentTypes, toAdminDocumentType, updateDocumentType } from './documentTypes'
