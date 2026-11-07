@@ -61,3 +61,6 @@ MAX_ATTACHMENTS_PER_REQUEST = 5
 # (carte, justificatifs) sont effacées à l'entrée dans l'un d'eux (ADR-010, US-014).
 FINAL_STATUSES = frozenset({RequestStatus.REMISE, RequestStatus.REJETEE, RequestStatus.ANNULEE, RequestStatus.EXPIREE})
 PERSONAL_ATTACHMENT_KINDS = frozenset({AttachmentKind.CARTE, AttachmentKind.JUSTIFICATIF})
+
+# Messages sur une demande (US-023, epic-005-refinement.md Q2).
+MAX_MESSAGE_LENGTH = 1000

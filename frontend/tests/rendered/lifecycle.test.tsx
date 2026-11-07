@@ -26,7 +26,9 @@ function stubApi(handler: Handler) {
   const fetchMock = vi.fn(async (url: string, init?: RequestInit) =>
     url.endsWith('/auth/me')
       ? json({ id: 9, first_name: 'Marie', last_name: 'Test', email: 'm@exemple.com', student_number: null, role: sessionRole })
-      : handler(url, init),
+      : url.endsWith('/messages') && !init?.method
+        ? json({ messages: [], can_write: false })
+        : handler(url, init),
   )
   vi.stubGlobal('fetch', fetchMock)
   return fetchMock

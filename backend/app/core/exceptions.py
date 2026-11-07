@@ -257,3 +257,20 @@ class DocumentTypeMissingError(AppError):
 
     message = "Ce type de document n'existe pas."
 
+
+# --- Messages (US-023) ---
+
+
+class EmptyMessageError(InvalidRequestError):
+    message = "Écrivez votre message."
+
+
+class MessageTooLongError(InvalidRequestError):
+    message = "Un message compte 1 000 caractères au plus."
+
+
+class ArchivedRequestError(TransitionNotAllowedError):
+    """Une demande archivée est en lecture seule (US-022) : 409."""
+
+    def __init__(self) -> None:
+        super().__init__("Cette demande est archivée : elle ne peut plus être modifiée.")

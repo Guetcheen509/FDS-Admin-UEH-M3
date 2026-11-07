@@ -107,3 +107,16 @@ def final_document_email(view: RequestView) -> OutgoingEmail | None:
     )
     return OutgoingEmail(to=view.student_email, subject=f"FDS Admin — {ticket} : document final disponible", body=body)
 
+
+def new_message_email(view: RequestView) -> OutgoingEmail | None:
+    """L'agent a écrit sur la demande (US-023) : le lien, jamais le texte du message."""
+    if not view.student_email:
+        return None
+    ticket = view.request.ticket
+    body = (
+        f"Bonjour {view.student_first_name},\n\n"
+        f"Le secrétariat vous a écrit au sujet de votre demande « {view.document_type_label} » (ticket {ticket}).\n"
+        f"Lisez le message et répondez, après connexion : {request_link(view.request.id)}\n\n"
+        f"{SIGNATURE}"
+    )
+    return OutgoingEmail(to=view.student_email, subject=f"FDS Admin — {ticket} : nouveau message", body=body)

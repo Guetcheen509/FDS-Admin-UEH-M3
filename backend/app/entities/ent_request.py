@@ -160,3 +160,15 @@ class Attachment:
 class AttachmentContent:
     attachment: Attachment
     content: bytes | None
+
+
+@dataclass(frozen=True)
+class Message:
+    """Un message sur une demande (US-023) ; l'auteur n'est montré que par son rôle."""
+
+    id: int
+    request_id: int
+    author_id: int | None
+    author_role: Role | None
+    body: str
+    created_at: datetime
