@@ -1,6 +1,10 @@
 """E-mails de suivi (US-015, PRD §6 capacité 11) : un accusé de réception à la
 soumission, puis un e-mail à chaque changement de statut.
 
+Enrichis (US-021, capacité 12) : un lien vers la demande elle-même ; « faire une
+nouvelle demande » après un rejet ou une expiration ; un e-mail quand le document
+final est déposé, avec le lien pour le télécharger.
+
 La BLL prépare le message (`OutgoingEmail`) ; la route le confie à une tâche
 d'arrière-plan et à `dal_email` (Brevo). Aucun contenu de pièce, aucun mot de
 passe, aucun jeton dans un e-mail.
@@ -35,6 +39,19 @@ STATUS_LABEL = {
 }
 
 
+def _base() -> str:
+    return settings.frontend_url.rstrip("/")
+
+
+def request_link(request_id: int) -> str:
+    """Ouvre « Mes demandes » sur cette demande (après connexion si besoin)."""
+    return f"{_base()}/mes-demandes?demande={request_id}"
+
+
+def new_request_link() -> str:
+    return f"{_base()}/nouvelle-demande"
+
+
 def _details(status: RequestStatus, reason: str | None, ticket: str) -> str:
     if status is RequestStatus.SOUMISE:
         return "Conservez votre numéro de ticket : il vous sera demandé au secrétariat.\n"
@@ -46,7 +63,12 @@ def _details(status: RequestStatus, reason: str | None, ticket: str) -> str:
     if status is RequestStatus.REJETEE:
         return (
             f"Motif : {reason or 'non précisé'}\n"
-            "Vous pouvez déposer une nouvelle demande corrigée depuis l'application.\n"
+            f"Vous pouvez déposer une nouvelle demande corrigée : {new_request_link()}\n"
+        )
+    if status is RequestStatus.EXPIREE:
+        return (
+            "Aucun agent ne l'a prise en charge dans le délai prévu ; votre carte et vos pièces ont été effacées.\n"
+            f"Vous pouvez déposer une nouvelle demande : {new_request_link()}\n"
         )
     return ""
 
@@ -64,7 +86,24 @@ def status_email(view: RequestView, status: RequestStatus, reason: str | None = 
         f"Votre demande « {view.document_type_label} » (ticket {ticket}) {STATUS_TEXT[status]}.\n"
         f"Statut : {STATUS_LABEL[status]}.\n\n"
         f"{_details(status, reason, ticket)}"
-        f"Suivre votre demande : {settings.frontend_url.rstrip('/')}/mes-demandes\n\n"
+        f"Voir votre demande : {request_link(view.request.id)}\n\n"
         f"{SIGNATURE}"
     )
     return OutgoingEmail(to=view.student_email, subject=f"FDS Admin — {ticket} : {STATUS_LABEL[status]}", body=body)
+
+
+def final_document_email(view: RequestView) -> OutgoingEmail | None:
+    """Le document final vient d'être déposé (US-019) : où le télécharger (US-021)."""
+    if not view.student_email:
+        return None
+    ticket = view.request.ticket
+    body = (
+        f"Bonjour {view.student_first_name},\n\n"
+        f"Le document final de votre demande « {view.document_type_label} » (ticket {ticket}) est disponible.\n"
+        f"Téléchargez-le, après connexion : {request_link(view.request.id)}\n\n"
+        "Le secrétariat enregistrera la remise quand vous retirerez l'original, avec votre ticket et votre carte "
+        "d'étudiant.\n\n"
+        f"{SIGNATURE}"
+    )
+    return OutgoingEmail(to=view.student_email, subject=f"FDS Admin — {ticket} : document final disponible", body=body)
+

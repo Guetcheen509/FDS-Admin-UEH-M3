@@ -184,6 +184,32 @@ describe('Mes demandes', () => {
   })
 })
 
+describe('lien d’un e-mail (US-021)', () => {
+  beforeEach(() => {
+    sessionRole = 'etudiant'
+  })
+
+  it('ouvre la demande donnée par ?demande=', async () => {
+    const SECOND = { ...SUMMARY, id: 2, ticket: 'FDS-ET-20261105-002' }
+    const fetchMock = stubApi((url) => {
+      if (url.endsWith('/my-requests')) return json([SUMMARY, SECOND])
+      if (url.endsWith('/requests/2')) return json({ ...SECOND, next_status: null, history: HISTORY_SOUMISE })
+      return json({ ...SUMMARY, next_status: null, history: HISTORY_SOUMISE })
+    })
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    render(
+      <QueryClientProvider client={client}>
+        <MemoryRouter initialEntries={['/mes-demandes?demande=2']}>
+          <MyRequestsPage />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    )
+    await screen.findByText('Historique des statuts')
+    const details = fetchMock.mock.calls.map(([url]) => url).filter((u) => /\/requests\/\d+$/.test(u))
+    expect(details).toEqual(['http://localhost:8000/api/v1/requests/2'])
+  })
+})
+
 describe('frise des statuts', () => {
   beforeEach(() => {
     sessionRole = 'etudiant'
