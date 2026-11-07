@@ -17,7 +17,7 @@ type AppShellProps = {
 
 /**
  * Coque commune à toutes les pages, d'après les maquettes A.2 et A.4 :
- * photo du campus en fond sous un voile bleu nuit, panneau latéral avec le
+ * photo du campus bien visible en fond sous un voile bleu nuit léger (US-026), panneau latéral avec le
  * logo, en-tête avec le titre, contenu sur cartes blanches (ADR-011).
  */
 export function AppShell({ title, navItems = [], user, onLogout, showLogin = false, children }: AppShellProps) {
@@ -29,11 +29,11 @@ export function AppShell({ title, navItems = [], user, onLogout, showLogin = fal
         className="fixed inset-0 -z-10 bg-cover bg-center"
         style={{ backgroundImage: `url(${config.backgroundImage})` }}
       >
-        <div className="absolute inset-0 bg-gradient-to-b from-navy-900/90 to-navy-700/85" />
+        <div className="absolute inset-0 bg-gradient-to-b from-navy-900/10 to-transparent" />
       </div>
 
       <div className="flex min-h-screen flex-col md:flex-row">
-        <aside className="bg-navy-900/80 px-5 py-6 text-white md:w-72 md:shrink-0">
+        <aside className="bg-navy-900/90 px-5 py-6 text-white backdrop-blur-sm md:w-72 md:shrink-0">
           <Logo />
           {navItems.length > 0 && (
             <nav aria-label="Navigation principale" className="mt-8">

@@ -10,10 +10,11 @@ export function AuthLayout({ title, subtitle, children }: { title: string; subti
   return (
     <div className="flex min-h-screen flex-col md:flex-row">
       <section
-        className="relative flex flex-col justify-between bg-cover bg-center px-8 py-10 text-white md:w-1/2 md:px-14"
+        className="relative flex flex-col justify-between bg-cover bg-center px-8 py-10 text-white [text-shadow:0_1px_2px_rgb(0_0_0/0.9),0_0_10px_rgb(0_0_0/0.6)] md:w-1/2 md:px-14"
         style={{ backgroundImage: `url(${config.backgroundImage})` }}
       >
-        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-navy-900/95 to-navy-700/90" />
+        {/* Voile allégé (US-026) : la photo se voit ; le texte blanc garde une ombre portée pour rester lisible. */}
+        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-navy-900/60 via-navy-900/20 to-navy-900/60" />
         <div className="relative">
           <Link to="/" className="flex items-center gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent">
             <span className="flex h-11 w-11 items-center justify-center rounded-lg bg-primary text-lg font-bold">FA</span>
@@ -31,7 +32,7 @@ export function AuthLayout({ title, subtitle, children }: { title: string; subti
             <li>✓ Un e-mail à chaque changement important</li>
           </ul>
         </div>
-        <p className="relative mt-10 text-accent">Faculté des Sciences · Université d'État d'Haïti</p>
+        <p className="relative mt-10 font-semibold text-accent">Faculté des Sciences · Université d'État d'Haïti</p>
       </section>
 
       <main className="flex flex-1 items-center justify-center bg-white px-6 py-12">

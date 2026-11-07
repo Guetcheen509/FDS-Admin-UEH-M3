@@ -70,7 +70,7 @@ export function StatisticsPage() {
           )}
         </Card>
         {stats.isError && (
-          <p role="alert" className="text-danger">
+          <p role="alert" className="rounded-lg bg-white px-4 py-3 text-danger">
             {stats.error.message}
           </p>
         )}
@@ -98,7 +98,7 @@ export function StatisticsPage() {
                 ))}
               </ul>
             </Card>
-            <p className="text-sm text-muted">Objectif du PRD : au moins 80 % d'étudiants satisfaits (note de 4 ou 5 sur 5).</p>
+            <p className="rounded-lg bg-white/95 px-4 py-2 text-sm text-muted">Objectif du PRD : au moins 80 % d'étudiants satisfaits (note de 4 ou 5 sur 5).</p>
           </>
         )}
       </div>
