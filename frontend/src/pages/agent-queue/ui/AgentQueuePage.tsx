@@ -9,6 +9,7 @@ import {
   rejectRequest,
   type RequestFilters,
   type RequestSummary,
+  uploadFinalDocument,
 } from '../../../shared/api'
 import { REFRESH_INTERVAL_MS } from '../../../shared/config'
 import { useSession, useShellSession } from '../../../entities/session'
@@ -268,6 +269,7 @@ function RequestPanel({ requestId, readOnly }: { requestId: number; readOnly: bo
           )}
         </div>
       )}
+      {r.canUploadFinal && <FinalDocumentUpload requestId={r.id} />}
       {r.rejectionReason && (
         <p className="rounded-lg bg-red-50 px-4 py-3 text-danger">
           <strong>Motif du rejet :</strong> {r.rejectionReason}
@@ -282,5 +284,47 @@ function RequestPanel({ requestId, readOnly }: { requestId: number; readOnly: bo
         <StatusHistory history={r.history} viewer="agent" />
       </div>
     </Card>
+  )
+}
+
+/** Dépôt facultatif du document final, en PDF, sur une demande Prête (US-019). */
+function FinalDocumentUpload({ requestId }: { requestId: number }) {
+  const queryClient = useQueryClient()
+  const [file, setFile] = useState<File | null>(null)
+  const upload = useMutation({
+    mutationFn: (chosen: File) => uploadFinalDocument(requestId, chosen),
+    onSuccess: (updated) => {
+      setFile(null)
+      queryClient.setQueryData(['request', requestId], updated)
+    },
+  })
+  return (
+    <div>
+      <label htmlFor="final-document" className="text-sm font-semibold tracking-wide text-muted uppercase">
+        Déposer le document final (PDF)
+      </label>
+      <input
+        id="final-document"
+        type="file"
+        accept="application/pdf,.pdf"
+        onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+        className="mt-2 block w-full text-ink"
+      />
+      <button
+        type="button"
+        disabled={!file || upload.isPending}
+        onClick={() => file && upload.mutate(file)}
+        className="mt-2 w-full rounded-lg border border-slate-300 bg-white px-5 py-3 font-semibold text-ink hover:bg-slate-50 disabled:opacity-60"
+      >
+        Déposer le document
+      </button>
+      <p className="mt-1 text-sm text-muted">Facultatif. L'étudiant pourra le télécharger ; la remise reste à enregistrer.</p>
+      {upload.isSuccess && <p className="mt-2 text-sm text-ink">Document final déposé ✓</p>}
+      {upload.isError && (
+        <p role="alert" className="mt-2 rounded-lg bg-red-50 px-4 py-3 text-danger">
+          {upload.error.message}
+        </p>
+      )}
+    </div>
   )
 }

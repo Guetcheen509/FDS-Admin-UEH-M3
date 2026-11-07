@@ -1,6 +1,6 @@
 ---
 created: 2026-11-06T22:58:00Z
-updated: 2026-11-06T23:07:26Z
+updated: 2026-11-07T00:03:22Z
 ---
 
 # WS-02 — Dépôt des demandes : spécification fonctionnelle
@@ -30,7 +30,7 @@ Les fichiers sont des **données personnelles** : seuls l'étudiant propriétair
 ## 3. Modifier ou annuler (tant que Soumise)
 
 - Sur « Mes demandes », une demande **Soumise** montre **Modifier** et **Annuler la demande**. Dès que l'agent en accuse réception (Reçue), ces boutons disparaissent, et le serveur refuse toute tentative : « Une demande ne se modifie ou ne s'annule que tant qu'elle est Soumise. » (409).
-- **Modifier** : changer le type, l'année, la carte, les pièces. Une nouvelle carte remplace l'ancienne ; de nouvelles pièces remplacent toutes les anciennes. Le **ticket ne change pas** ; l'expiration prévue est recalculée avec le délai du nouveau type. Le statut ne change pas, et **l'historique ne garde que les changements de statut** : la modification n'y paraît pas.
+- **Modifier** : changer le type, l'année, la carte, les pièces. Une nouvelle carte remplace l'ancienne ; de nouvelles pièces remplacent toutes les anciennes. Le **ticket ne change pas** ; l'expiration prévue est recalculée avec le délai du nouveau type. Le statut ne change pas ; **l'historique garde une ligne « (modifiée) »**, avec la date et l'auteur.
 - **Annuler** (après confirmation) : la demande passe au statut final **Annulée** ; la carte et les pièces sont effacées (WS-03 §3) ; l'étudiant reçoit un e-mail.
 - Si l'agent accuse réception au même instant, une seule des deux actions gagne ; l'autre est refusée (409), jamais les deux.
 

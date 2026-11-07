@@ -214,3 +214,46 @@ class InvalidDateFilterError(InvalidRequestError):
 class DateRangeError(InvalidRequestError):
     message = "La date de début doit précéder la date de fin."
 
+
+# --- Expiration automatique (US-017) ---
+
+
+class CronTokenInvalidError(AppError):
+    """Appel de la tâche planifiée sans le bon jeton : 401."""
+
+    message = "Jeton de la tâche planifiée absent ou invalide."
+
+
+class CronNotConfiguredError(AppError):
+    """CRON_TOKEN n'est pas posé sur ce serveur : la route est fermée (503)."""
+
+    message = "La tâche planifiée n'est pas configurée sur ce serveur."
+
+
+# --- Document final (US-019) ---
+
+
+class FinalDocumentNotPdfError(InvalidRequestError):
+    message = "Le document final doit être un fichier PDF."
+
+
+# --- Types de documents (US-016) ---
+
+
+class DocumentTypeLabelError(InvalidRequestError):
+    message = "Le libellé compte de 2 à 100 caractères."
+
+
+class DelayDaysError(InvalidRequestError):
+    message = "Le délai est un nombre entier de jours, de 1 à 365."
+
+
+class DocumentTypeLabelUsedError(ConflictError):
+    message = "Un type de document porte déjà ce libellé."
+
+
+class DocumentTypeMissingError(AppError):
+    """Type inconnu dans la gestion des types : traduite en 404."""
+
+    message = "Ce type de document n'existe pas."
+

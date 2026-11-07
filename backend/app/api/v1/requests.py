@@ -92,6 +92,7 @@ def _summary(view, actor) -> RequestSummaryResponse:
 
 
         can_edit=bll_requests.can_edit(actor, request.student_id, request.status),
+        can_upload_final=bll_attachments.can_upload_final(actor, request.status),
     )
 
 
@@ -122,8 +123,20 @@ def _detail(detail, actor) -> RequestDetailResponse:
     )
 
 
+def expire_and_notify(background: BackgroundTasks, sender, repo: RequestRepository) -> int:
+    """Expire les demandes en retard et prévient chaque étudiant (US-017).
+
+    Appelée avant chaque lecture (affichage juste, ADR-007) et par la tâche quotidienne.
+    """
+    expired = bll_lifecycle.expire_overdue(repo)
+    for view in expired:
+        _notify(background, sender, view, view.request.status)
+    return len(expired)
+
+
 @router.get("/requests", response_model=list[RequestSummaryResponse])
 def get_requests(
+    background: BackgroundTasks,
     status: str | None = None,
     type: int | None = None,
     q: str | None = Query(default=None, max_length=100),
@@ -131,19 +144,35 @@ def get_requests(
     end: str | None = Query(default=None, alias="to"),
     repo: RequestRepository = Depends(get_request_repository),
     user=Depends(get_current_user),
+    sender=Depends(get_email_sender),
 ):
-    """La file, filtrée par statut, type, texte (ticket ou étudiant) et dates de soumission (US-018)."""
+    """La file, filtrée par statut, type, texte (ticket ou étudiant) et dates de soumission (US-018) ;
+    les demandes en retard sont expirées avant (US-017)."""
     filters = bll_search.build_filters(repo, type, q, start, end)
+    expire_and_notify(background, sender, repo)
     return [_summary(v, user) for v in bll_lifecycle.list_requests(repo, user, status, filters)]
 
 
 @router.get("/my-requests", response_model=list[RequestSummaryResponse])
-def get_my_requests(repo: RequestRepository = Depends(get_request_repository), user=Depends(get_current_user)):
+def get_my_requests(
+    background: BackgroundTasks,
+    repo: RequestRepository = Depends(get_request_repository),
+    user=Depends(get_current_user),
+    sender=Depends(get_email_sender),
+):
+    expire_and_notify(background, sender, repo)
     return [_summary(v, user) for v in bll_lifecycle.list_my_requests(repo, user)]
 
 
 @router.get("/requests/{request_id}", response_model=RequestDetailResponse)
-def get_request(request_id: int, repo: RequestRepository = Depends(get_request_repository), user=Depends(get_current_user)):
+def get_request(
+    request_id: int,
+    background: BackgroundTasks,
+    repo: RequestRepository = Depends(get_request_repository),
+    user=Depends(get_current_user),
+    sender=Depends(get_email_sender),
+):
+    expire_and_notify(background, sender, repo)
     return _detail(bll_lifecycle.get_request_detail(repo, user, request_id), user)
 
 
@@ -228,3 +257,18 @@ def cancel_request(
     detail = bll_lifecycle.get_request_detail(repo, user, request_id)
     _notify(background, sender, detail.view, detail.view.request.status)
     return _detail(detail, user)
+
+
+@router.post(
+    "/requests/{request_id}/final-document", response_model=RequestDetailResponse, status_code=status.HTTP_201_CREATED
+)
+async def post_final_document(
+    request_id: int,
+    file: UploadFile | None = File(default=None),
+    repo: RequestRepository = Depends(get_request_repository),
+    user=Depends(get_current_user),
+):
+    """L'agent dépose le document final d'une demande Prête (US-019) ; il remplace le précédent."""
+    bll_attachments.upload_final_document(repo, user, request_id, await _upload(file))
+    return _detail(bll_lifecycle.get_request_detail(repo, user, request_id), user)
+

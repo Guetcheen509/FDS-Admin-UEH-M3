@@ -90,6 +90,31 @@ def list_my_requests(repo: RequestRepository, actor: User) -> list[RequestView]:
     return repo.list_views_for_student(actor.id)
 
 
+def expire_overdue(repo: RequestRepository, now: datetime | None = None) -> list[RequestView]:
+    """Passe à Expirée toute demande Soumise dont l'échéance est passée (US-017, ADR-007).
+
+    Seules les demandes Soumises expirent : une demande reçue, même en retard, ne bouge pas.
+    Le changement est conditionnel ; une demande reçue au même instant n'expire donc pas.
+    Carte et pièces sont effacées (ADR-010). Auteur : aucun (« Système »).
+    Renvoie les demandes expirées, à leur nouveau statut, pour l'e-mail.
+    """
+    at = (now or datetime.now(UTC)).astimezone(UTC)
+    expired = []
+    for view in repo.list_views(RequestStatus.SOUMISE):
+        if view.request.expected_expiry_at > at:
+            continue
+        if repo.change_status(
+            view.request.id,
+            RequestStatus.SOUMISE,
+            RequestStatus.EXPIREE,
+            author_id=None,
+            at=at,
+            erase_kinds=erase_on_entering(RequestStatus.EXPIREE),
+        ):
+            expired.append(repo.get_view(view.request.id))
+    return expired
+
+
 def get_request_detail(repo: RequestRepository, actor: User, request_id: int) -> RequestDetail:
     """Le personnel lit toute demande ; un étudiant, seulement la sienne (404 sinon)."""
     view = repo.get_view(request_id)

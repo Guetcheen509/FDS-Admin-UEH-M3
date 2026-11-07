@@ -1,6 +1,6 @@
 ---
 created: 2026-11-06T22:58:00Z
-updated: 2026-11-06T23:07:26Z
+updated: 2026-11-07T00:03:22Z
 ---
 
 # WS-02 — Dépôt des demandes : spécification technique
@@ -19,7 +19,7 @@ updated: 2026-11-06T23:07:26Z
 |---|---|---|
 | BLL | `bll_requests.py` | `submit_request` (ticket à la date d'Haïti, carte obligatoire), `modify_request`, `cancel_request`, `can_edit` ; `_own_submitted` vérifie la propriété (404) et le statut Soumise (`RequestLockedError`, 409) |
 | BLL | `bll_attachments.py` | `detect_content_type` (signatures `%PDF-`, PNG, JPEG), `clean_filename`, `check_upload` / `check_uploads`, `read_attachment` (droits de la demande ; 404, 410) |
-| DAL | `dal_requests.py` | `add(new, author_id, attachments)` — demande, historique et fichiers **en une transaction** ; `update_submitted(...)` — **conditionnelle** sur `status = 'soumise'`, remplace les natures données ; `list_attachments`, `get_attachment` |
+| DAL | `dal_requests.py` | `add(new, author_id, attachments)` — demande, historique et fichiers **en une transaction** ; `update_submitted(...)` — **conditionnelle** sur `status = 'soumise'`, remplace les natures données et ajoute une ligne d'historique Soumise → Soumise (affichée « (modifiée) ») ; `list_attachments`, `get_attachment` |
 | API | `api/v1/requests.py` | `POST /requests` et `PATCH /requests/{id}` en **multipart** (`document_type_id`, `study_year`, `card`, `attachments`) ; `_upload` lit au plus 4 Mo + 1 octet ; `POST /requests/{id}/cancel` ; `GET /requests/{id}/attachments/{aid}` (`Cache-Control: no-store`, `X-Content-Type-Options: nosniff`, nom de fichier assaini) |
 
 La route n'importe jamais `entities` (contrôle `test_architecture.py`) : elle passe par `bll_attachments.upload(...)`.
