@@ -210,6 +210,21 @@ describe('lien d’un e-mail (US-021)', () => {
   })
 })
 
+describe('archives (US-022)', () => {
+  beforeEach(() => {
+    sessionRole = 'etudiant'
+  })
+
+  it("l'onglet Archives demande les archives au serveur", async () => {
+    const fetchMock = stubApi((url) => (url.endsWith('/my-requests?archived=true') ? json([]) : json([SUMMARY]).clone()))
+    renderWith(<MyRequestsPage />)
+    await userEvent.click(await screen.findByRole('tab', { name: 'Archives' }))
+    expect(await screen.findByText(/Aucune demande archivée/)).toBeInTheDocument()
+    expect(fetchMock.mock.calls.some(([url]) => url.endsWith('/my-requests?archived=true'))).toBe(true)
+    expect(screen.getByRole('tab', { name: 'Archives' })).toHaveAttribute('aria-selected', 'true')
+  })
+})
+
 describe('frise des statuts', () => {
   beforeEach(() => {
     sessionRole = 'etudiant'

@@ -58,6 +58,7 @@ type RequestSummaryDto = {
   rejection_reason?: string | null
   can_edit?: boolean
   can_upload_final?: boolean
+  archived?: boolean
 }
 type StatusChangeDto = { old_status: string | null; new_status: string; changed_at: string; author_role: string }
 type AttachmentDto = { id: number; kind: string; filename: string; content_type: string; size: number; uploaded_at: string; deleted_at: string | null }
@@ -80,6 +81,8 @@ export type RequestSummary = {
   canEdit: boolean
   /** L'agent peut-il déposer le document final (US-019) ? Décidé par la BLL. */
   canUploadFinal: boolean
+  /** Close depuis plus de 6 mois : hors des listes courantes, lecture seule (US-022). */
+  archived: boolean
 }
 export type StatusChange = { oldStatus: string | null; newStatus: string; changedAt: Date; authorRole: string }
 export type Attachment = { id: number; kind: string; filename: string; size: number; deletedAt: Date | null }
@@ -99,6 +102,7 @@ export function toRequestSummary(dto: RequestSummaryDto): RequestSummary {
     rejectionReason: dto.rejection_reason ?? null,
     canEdit: dto.can_edit ?? false,
     canUploadFinal: dto.can_upload_final ?? false,
+    archived: dto.archived ?? false,
   }
 }
 
@@ -122,7 +126,7 @@ export function toRequestDetail(dto: RequestDetailDto): RequestDetail {
 }
 
 /** Critères de la file (US-018) ; les dates sont des jours `AAAA-MM-JJ`, bornes incluses. */
-export type RequestFilters = { status?: string | null; typeId?: number | null; text?: string; from?: string; to?: string }
+export type RequestFilters = { status?: string | null; typeId?: number | null; text?: string; from?: string; to?: string; archived?: boolean }
 
 export function filtersToQuery(filters: RequestFilters): string {
   const params = new URLSearchParams()
@@ -131,6 +135,7 @@ export function filtersToQuery(filters: RequestFilters): string {
   if (filters.text?.trim()) params.set('q', filters.text.trim())
   if (filters.from) params.set('from', filters.from)
   if (filters.to) params.set('to', filters.to)
+  if (filters.archived) params.set('archived', 'true')
   const query = params.toString()
   return query ? `?${query}` : ''
 }
@@ -139,8 +144,9 @@ export async function getRequests(filters: RequestFilters = {}, fetchImpl: typeo
   return (await apiGet<RequestSummaryDto[]>(`/requests${filtersToQuery(filters)}`, fetchImpl)).map(toRequestSummary)
 }
 
-export async function getMyRequests(fetchImpl: typeof fetch = fetch): Promise<RequestSummary[]> {
-  return (await apiGet<RequestSummaryDto[]>('/my-requests', fetchImpl)).map(toRequestSummary)
+export async function getMyRequests(archived = false, fetchImpl: typeof fetch = fetch): Promise<RequestSummary[]> {
+  const path = archived ? '/my-requests?archived=true' : '/my-requests'
+  return (await apiGet<RequestSummaryDto[]>(path, fetchImpl)).map(toRequestSummary)
 }
 
 export async function getRequest(id: number, fetchImpl: typeof fetch = fetch): Promise<RequestDetail> {

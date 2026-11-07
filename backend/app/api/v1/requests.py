@@ -75,7 +75,7 @@ async def post_request(
 # --- Traitement et suivi (US-005) ---
 
 
-def _summary(view, actor) -> RequestSummaryResponse:
+def _summary(view, actor, archived: bool = False) -> RequestSummaryResponse:
     request = view.request
     next_status = bll_lifecycle.next_status_for(actor, request.status)
     return RequestSummaryResponse(
@@ -93,12 +93,13 @@ def _summary(view, actor) -> RequestSummaryResponse:
 
         can_edit=bll_requests.can_edit(actor, request.student_id, request.status),
         can_upload_final=bll_attachments.can_upload_final(actor, request.status),
+        archived=archived,
     )
 
 
 def _detail(detail, actor) -> RequestDetailResponse:
     return RequestDetailResponse(
-        **_summary(detail.view, actor).model_dump(),
+        **_summary(detail.view, actor, detail.archived).model_dump(),
         attachments=[
             AttachmentResponse(
                 id=a.id,
@@ -142,6 +143,7 @@ def get_requests(
     q: str | None = Query(default=None, max_length=100),
     start: str | None = Query(default=None, alias="from"),
     end: str | None = Query(default=None, alias="to"),
+    archived: bool = False,
     repo: RequestRepository = Depends(get_request_repository),
     user=Depends(get_current_user),
     sender=Depends(get_email_sender),
@@ -150,18 +152,19 @@ def get_requests(
     les demandes en retard sont expirées avant (US-017)."""
     filters = bll_search.build_filters(repo, type, q, start, end)
     expire_and_notify(background, sender, repo)
-    return [_summary(v, user) for v in bll_lifecycle.list_requests(repo, user, status, filters)]
+    return [_summary(v, user, archived) for v in bll_lifecycle.list_requests(repo, user, status, filters, archived)]
 
 
 @router.get("/my-requests", response_model=list[RequestSummaryResponse])
 def get_my_requests(
     background: BackgroundTasks,
+    archived: bool = False,
     repo: RequestRepository = Depends(get_request_repository),
     user=Depends(get_current_user),
     sender=Depends(get_email_sender),
 ):
     expire_and_notify(background, sender, repo)
-    return [_summary(v, user) for v in bll_lifecycle.list_my_requests(repo, user)]
+    return [_summary(v, user, archived) for v in bll_lifecycle.list_my_requests(repo, user, archived)]
 
 
 @router.get("/requests/{request_id}", response_model=RequestDetailResponse)

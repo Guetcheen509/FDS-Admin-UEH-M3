@@ -36,6 +36,7 @@ class RequestSummaryResponse(BaseModel):
     rejection_reason: str | None = None
     can_edit: bool = False
     can_upload_final: bool = False
+    archived: bool = False
 
 
 class StatusChangeResponse(BaseModel):

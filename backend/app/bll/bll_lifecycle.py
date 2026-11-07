@@ -6,7 +6,7 @@ bll_requests (US-013) ; l'expiration viendra avec l'epic-004.
 """
 
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
 from app.core.exceptions import (
     RejectionReasonRequiredError,
@@ -41,6 +41,23 @@ class RequestDetail:
     history: list[StatusChange]
     next_status: RequestStatus | None
     attachments: list[Attachment]
+    archived: bool = False
+
+
+# Archivage (US-022, epic-005-refinement.md Q1) : calculé à la lecture, rien n'est stocké.
+ARCHIVE_AFTER = timedelta(days=183)
+
+
+def is_archived(status: RequestStatus, last_change: datetime | None, now: datetime) -> bool:
+    """Archivée : à un statut final depuis plus de 6 mois (date de la dernière ligne d'historique)."""
+    return status in FINAL_STATUSES and last_change is not None and now - last_change > ARCHIVE_AFTER
+
+
+def split_archived(repo: RequestRepository, views: list[RequestView], archived: bool, now: datetime | None = None) -> list[RequestView]:
+    """Les seules demandes archivées (`archived=True`) ou les seules demandes courantes."""
+    at = (now or datetime.now(UTC)).astimezone(UTC)
+    last = repo.last_changes()
+    return [v for v in views if is_archived(v.request.status, last.get(v.request.id), at) is archived]
 
 
 def erase_on_entering(status: RequestStatus) -> frozenset:
@@ -78,16 +95,19 @@ def list_requests(
     actor: User,
     status: str | None = None,
     filters: "bll_search.RequestFilters | None" = None,
+    archived: bool = False,
 ) -> list[RequestView]:
-    """La file : réservée au personnel administratif ; filtres et recherche (US-018)."""
+    """La file : réservée au personnel administratif ; filtres et recherche (US-018) ;
+    demandes courantes, ou archives seulement (US-022)."""
     require_role(actor, *STAFF)
     views = repo.list_views(parse_status_filter(status))
-    return bll_search.apply(views, filters) if filters else views
+    views = bll_search.apply(views, filters) if filters else views
+    return split_archived(repo, views, archived)
 
 
-def list_my_requests(repo: RequestRepository, actor: User) -> list[RequestView]:
+def list_my_requests(repo: RequestRepository, actor: User, archived: bool = False) -> list[RequestView]:
     require_role(actor, Role.ETUDIANT)
-    return repo.list_views_for_student(actor.id)
+    return split_archived(repo, repo.list_views_for_student(actor.id), archived)
 
 
 def expire_overdue(repo: RequestRepository, now: datetime | None = None) -> list[RequestView]:
@@ -122,11 +142,14 @@ def get_request_detail(repo: RequestRepository, actor: User, request_id: int) ->
         raise RequestNotFoundError(request_id)
     if actor.role is Role.ETUDIANT and view.request.student_id != actor.id:
         raise RequestNotFoundError(request_id)
+    history = repo.history(request_id)
+    last_change = history[-1].changed_at if history else None
     return RequestDetail(
         view=view,
-        history=repo.history(request_id),
+        history=history,
         next_status=next_status_for(actor, view.request.status),
         attachments=repo.list_attachments(request_id),
+        archived=is_archived(view.request.status, last_change, datetime.now(UTC)),
     )
 
 

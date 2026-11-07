@@ -14,7 +14,7 @@ import {
 import { REFRESH_INTERVAL_MS } from '../../../shared/config'
 import { useSession, useShellSession } from '../../../entities/session'
 import { formatDateTime } from '../../../shared/lib'
-import { AppShell, Card } from '../../../shared/ui'
+import { AppShell, ArchiveTabs, Card } from '../../../shared/ui'
 
 const FILTERS = [null, 'soumise', 'recue', 'en_traitement', 'prete', 'remise'] as const
 
@@ -39,6 +39,7 @@ export function AgentQueuePage() {
       title={isAgent ? 'Demandes à traiter' : 'Demandes du service'}
       {...shell}
     >
+      <ArchiveTabs archived={Boolean(search.archived)} onChange={(archived) => setSearch({ ...search, archived })} />
       <SearchBar value={search} onChange={setSearch} />
       <div className="mb-6 flex flex-wrap gap-2" role="group" aria-label="Filtrer par statut">
         {FILTERS.map((f) => {
@@ -113,7 +114,7 @@ function SearchBar({ value, onChange }: { value: RequestFilters; onChange: (next
         jusqu'au
         <input type="date" className={FIELD} value={value.to ?? ''} onChange={(e) => set({ to: e.target.value })} />
       </label>
-      <button type="button" className="rounded-lg border border-slate-300 bg-white px-4 py-2 font-semibold text-ink hover:bg-slate-50" onClick={() => onChange({})}>
+      <button type="button" className="rounded-lg border border-slate-300 bg-white px-4 py-2 font-semibold text-ink hover:bg-slate-50" onClick={() => onChange({ archived: value.archived })}>
         Effacer les filtres
       </button>
     </form>
