@@ -16,7 +16,9 @@ export function roleLabel(role: string): string {
 
 /** Où arrive chacun après sa connexion. */
 export function homePathForRole(role: string): string {
-  return role === 'etudiant' ? '/mes-demandes' : '/agent'
+  // Le responsable supervise : il arrive sur le tableau de bord (US-020).
+  if (role === 'etudiant') return '/mes-demandes'
+  return role === 'responsable' ? '/tableau-de-bord' : '/agent'
 }
 
 /** Ce que l'en-tête affiche pour un compte. */
