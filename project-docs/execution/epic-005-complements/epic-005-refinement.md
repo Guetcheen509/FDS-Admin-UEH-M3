@@ -1,12 +1,12 @@
 ---
 created: 2026-11-07T00:30:00Z
-updated: 2026-11-07T00:48:00Z
+updated: 2026-11-07T01:30:38Z
 ---
 
 # Affinage de l'Epic 005 — epic-005-complements
 
 **Workstreams :** WS-06 Échanges et satisfaction (principal), WS-05 Pilotage, WS-03 Traitement et cycle de vie
-**Statut :** 🟡 Ouvert le 2026-11-07 — lot de stories, décisions Q1 à Q5 et répartition **validés par le capitaine le 2026-11-07**
+**Statut :** 🟡 Livré le 2026-11-07 — **les règles de ce fichier ont déménagé** dans leurs documents propriétaires (tableau de `epic-005-closeout.md`) ; il reste comme l'histoire de l'Epic.
 **Objectif** (`PLAN.md`) : mesurer la satisfaction et enrichir le suivi.
 
 Tant que l'Epic est ouvert, ce fichier porte ses règles et ses questions ouvertes (`AGENTS.md` §7). Ouvert avant la fermeture des epics 001 à 004, qui n'attendent que leurs relectures (même exception).

@@ -1,6 +1,6 @@
 ---
 created: 2026-11-06T22:58:00Z
-updated: 2026-11-07T00:32:50Z
+updated: 2026-11-07T01:30:38Z
 ---
 
 # WS-03 — Traitement et cycle de vie : spécification technique
@@ -54,3 +54,6 @@ Chaque route qui change un statut appelle ensuite `_notify` (WS-04).
 
 Tests : `test_expiration.py`, `test_final_document.py`.
 
+## 9. Archivage — US-022
+
+`bll_lifecycle.is_archived(statut, dernière date, maintenant)` (`ARCHIVE_AFTER` = 183 jours, statuts de `FINAL_STATUSES`) et `split_archived` ; dernière date par demande : `RequestRepository.last_changes()` (maximum de `status_history.changed_at`). `list_requests(..., archived)`, `list_my_requests(..., archived)`, `RequestDetail.archived` ; `GET /requests?archived=true`, `GET /my-requests?archived=true`, champ `archived`. Aucune migration. Frontend : `shared/ui/ArchiveTabs`. Tests : `test_archive.py`.

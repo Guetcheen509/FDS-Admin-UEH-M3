@@ -1,11 +1,11 @@
 ---
 created: 2026-11-06T22:58:00Z
-updated: 2026-11-07T00:32:50Z
+updated: 2026-11-07T01:30:38Z
 ---
 
 # WS-03 — Traitement et cycle de vie : spécification fonctionnelle
 
-**Ce que couvre ce document.** Le comportement du traitement livré par les epics 001 (US-005), 002 (US-009), 003 (US-012, US-014) et 004 (US-017, US-019), au 2026-11-07 : capacités 8 à 10, 15 et 16 du PRD §6 et la règle ADR-010. L'archivage (capacité 21) viendra avec l'epic-005. L'implémentation est dans `technical-specs/ws-tech-03-traitement-et-cycle-de-vie.md`.
+**Ce que couvre ce document.** Le comportement du traitement livré par les epics 001 (US-005), 002 (US-009), 003 (US-012, US-014) 004 (US-017, US-019) et 005 (US-022), au 2026-11-07 : capacités 8 à 10, 15, 16 et 21 du PRD §6 et la règle ADR-010. L'implémentation est dans `technical-specs/ws-tech-03-traitement-et-cycle-de-vie.md`.
 
 ## 1. Les statuts et qui les donne
 
@@ -50,3 +50,9 @@ updated: 2026-11-07T00:32:50Z
 - **Télécharger ne vaut pas Remise** (décision Q5 de l'epic-004) : l'agent enregistre toujours la Remise lui-même, au retrait de l'original.
 - Le document final reste téléchargeable après la Remise ; la carte et les pièces, elles, sont effacées.
 
+## 6. Archivage (US-022)
+
+- Une demande à un **statut final** (Remise, Rejetée, Annulée, Expirée) depuis **plus de 6 mois** (183 jours après son dernier changement) est **archivée** : elle sort de la file et de « Mes demandes » et passe dans l'onglet **« Archives »**, avec les mêmes droits.
+- Une archive est en **lecture seule** : ni action, ni message, ni évaluation. **Rien n'est supprimé** (la purge est manuelle, par l'administrateur du système).
+- Le tableau de bord et les statistiques comptent toujours les archives.
+- L'archivage est **calculé à chaque affichage** : aucune tâche planifiée.

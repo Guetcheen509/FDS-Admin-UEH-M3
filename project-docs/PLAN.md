@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-07T00:48:00Z
+updated: 2026-11-07T01:30:38Z
 ---
 
 # PLAN.md — FDS_ADMIN-UEH
@@ -29,7 +29,7 @@ updated: 2026-11-07T00:48:00Z
 | 2 | `epic-002-comptes-et-acces` | Vrais comptes et vrais rôles | WS-01 | Must | epic-001 | 🟡 Livré et en production — clôture en attente des relectures (`epic-002-closeout.md`) |
 | 3 | `epic-003-demandes-et-traitement` | Le cœur métier complet : déposer, traiter, rejeter, remettre, être notifié | WS-02, WS-03, WS-04 | Must | epic-002 | 🟡 Livré le 2026-11-06 — clôture en attente des relectures |
 | 4 | `epic-004-pilotage-et-delais` | Le pilotage du service et les délais | WS-05, WS-03, WS-04 | Should | epic-003 | 🟡 Livré le 2026-11-07 — clôture en attente des relectures |
-| 5 | `epic-005-complements` | Les compléments | WS-05, WS-06, WS-03 | Could | epic-003 | 🟡 En cours — ouvert le 2026-11-07, affinage validé |
+| 5 | `epic-005-complements` | Les compléments | WS-05, WS-06, WS-03 | Could | epic-003 | 🟡 Livré le 2026-11-07 — clôture en attente des relectures |
 
 **Pourquoi cet ordre.** Must, puis Should, puis Could : c'est le contrat de périmètre du cours. L'epic-001 vient en premier parce qu'il **déploie tôt** — une application presque vide mais en ligne retire le plus gros risque du projet (NFR § Risques) — et qu'il prouve que la chaîne navigateur → API → base fonctionne avant d'y mettre les règles métier. L'epic-002 précède l'epic-003 parce qu'une demande appartient à un étudiant identifié.
 
@@ -117,9 +117,9 @@ Les documents fondateurs sont terminés (PRD, NFR, SOLUTION_DESIGN, PLAN, GLOSSA
 
 **L'epic-004 est livré (2026-11-07)** ; sa clôture attend aussi les relectures (`project-docs/execution/epic-004-pilotage-et-delais/epic-004-closeout.md`).
 
-**L'epic-005 est ouvert (2026-11-07)**, avant la fermeture des epics 001 à 004 (même exception). Son affinage est dans `project-docs/execution/epic-005-complements/epic-005-refinement.md`.
+**L'epic-005 est livré (2026-11-07)** : avec lui, **tout le périmètre Must + Should + Could est en production**. Sa clôture attend les relectures (`project-docs/execution/epic-005-complements/epic-005-closeout.md`).
 
-**Prochaine action** : construire US-022 à US-025 dans l'ordre de l'affinage (validé le 2026-11-07).
+**Prochaine action** : le capitaine crée les comptes réels de l'agent et du responsable (`README.md` § Administrateur du système) et pose `BREVO_API_KEY` et `CRON_TOKEN` ; l'équipe relit les stories des cinq epics ; puis le rapport final (« prévu vs réalisé », revues, learnings) et la fermeture des epics.
 
 Au-delà de ce point, le statut courant vit dans `project-docs/execution/EPIC_EXECUTION.md` : cette section ne nomme que la prochaine action.
 
