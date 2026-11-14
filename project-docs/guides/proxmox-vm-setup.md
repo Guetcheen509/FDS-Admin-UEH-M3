@@ -1,6 +1,6 @@
 ---
 created: 2026-11-14T00:00:00Z
-updated: 2026-11-14T20:59:48Z
+updated: 2026-11-14T21:11:19Z
 ---
 
 # Préparer la VM Proxmox de la Fac pour le déploiement continu
@@ -44,11 +44,13 @@ hostname -I
 uname -m
 ```
 
-**A3. Les ports dont l'application a besoin sont-ils libres ?** Rien ne s'affiche s'ils le sont tous. Sinon, la dernière colonne dit quel programme occupe le port. La commande demande le mot de passe de `devops` : c'est aussi la preuve que vous avez les droits d'administrateur (`sudo`).
+**A3. Les ports dont l'application a besoin (80, 8000, 8080, 5432) sont-ils libres ?** La commande liste tous les ports ouverts sur la VM : la 4ᵉ colonne (*Local Address:Port*) donne le port, la dernière le programme qui l'occupe. Cherchez-y `:80 `, `:8000`, `:8080` et `:5432`. Elle demande le mot de passe de `devops` (rien ne s'affiche pendant la frappe, c'est normal) : c'est aussi la preuve que vous avez les droits d'administrateur (`sudo`).
 
 ```bash
-sudo ss -tlnp | grep -E ':(80|8000|8080|5432) '
+sudo ss -tlnp
 ```
+
+> La commande est volontairement sans guillemets ni filtre : le presse-papiers de la console Proxmox abîme les guillemets `'` lors du collage.
 
 **A4. Docker est-il déjà installé ?** (`command not found` = non, passez à l'étape B.)
 
