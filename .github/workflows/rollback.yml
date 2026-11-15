@@ -4,7 +4,7 @@
 # Si une nouvelle version est cassée, on redéploie une version précédente SANS
 # toucher au code : GitHub → Actions → « Retour arrière VM » → Run workflow,
 # puis coller le SHA d'un commit de main déjà déployé (ses images sont encore
-# sur ghcr.io). Les SHA se trouvent dans l'onglet Actions (pipeline « CI/CD »)
+# sur ghcr.io). Les SHA se trouvent dans l'onglet Actions (pipeline « CD — VM Proxmox »)
 # ou sur la VM : cat /home/devops/fds-admin/deployed-version.
 #
 # Attention : la base de données n'est PAS remise en arrière. Si la version

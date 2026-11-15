@@ -1,6 +1,6 @@
 ---
 created: 2026-11-06T01:59:00Z
-updated: 2026-11-15T12:37:36Z
+updated: 2026-11-15T13:22:36Z
 ---
 
 # WS-00 — Socle technique : spécification technique
@@ -11,8 +11,8 @@ updated: 2026-11-15T12:37:36Z
 
 | Outil | Version | Où elle est fixée |
 |---|---|---|
-| Python | 3.11 | `backend/pyproject.toml` (`>=3.11`), `.github/workflows/ci-cd.yml`, `render.yaml` (`PYTHON_VERSION=3.11.9`) |
-| Node | 24 | `frontend/package.json` (`engines`), `ci-cd.yml` |
+| Python | 3.11 | `backend/pyproject.toml` (`>=3.11`), `.github/workflows/ci.yml`, `render.yaml` (`PYTHON_VERSION=3.11.9`) |
+| Node | 24 | `frontend/package.json` (`engines`), `ci.yml` |
 
 **Ne pas redescendre Node à 22** : `package-lock.json` est écrit par npm 11 (Node 24) et npm 10 le refuse (`reviews/01-epic-001-socle-review.md` F1).
 
@@ -39,18 +39,24 @@ python -m coverage json -o coverage.json
 python tools/crap_report.py --all
 ```
 
-## 4. Intégration et déploiement continus — `.github/workflows/ci-cd.yml`
+## 4. Intégration et déploiement continus — `ci.yml` puis `cd-vm.yml`
 
-Déclenché sur toute Pull Request et sur chaque push sur `main`. Sur une Pull Request, une nouvelle poussée annule l'exécution précédente ; sur `main`, jamais (un déploiement n'est pas coupé en route). Renommé de `ci.yml` le 2026-11-15 (US-028).
+**CI — `.github/workflows/ci.yml`**, déclenchée sur toute Pull Request et sur chaque push sur `main` ; une nouvelle poussée annule l'exécution précédente de la même branche. C'est le seul pipeline dont dépendent la protection de `main` et Render.
 
 | Job | Étapes |
 |---|---|
 | `backend` | `pip install -e ".[dev]"` → `coverage run -m pytest` (dont l'architecture) → rapport CRAP dans le résumé du job, puis échec à 30 |
 | `frontend` | `npm ci` → `npx steiger ./src` → `npm test` → `npm run lint` (oxlint) → `npm run build` (`tsc -b` + Vite) |
-| `images` (×3 : `backend`, `frontend`, `db`) | Après `backend` et `frontend`. Construit chaque image avec Buildx (cache GitHub Actions). Sur `main` seulement : publication sur `ghcr.io/guetcheen509/fds-admin-ueh-m3/<service>`, étiquettes `<sha>` et `latest`. Le site est construit avec `VITE_API_URL` = variable de dépôt `VM_API_URL` (défaut `http://192.168.20.17:8000`) |
-| `deploy-vm` | Sur `main` seulement, après `images`. Runner `[self-hosted, proxmox]` (VM `devops2`), `concurrency: deploy-vm`, environnement GitHub `vm-proxmox`. Lance `deploy/deploy.sh` : connexion à ghcr.io avec le `GITHUB_TOKEN` (`packages: read`), `docker compose -p fds-admin … pull` puis `up -d --remove-orphans`, attente de `/api/v1/health` (2 min), nettoyage des seules images du dépôt, déconnexion |
+| `images` (×3 : `backend`, `frontend`, `db`) | Après `backend` et `frontend`. Construit chaque image avec Buildx (cache GitHub Actions), **sans la publier** : prouve que les Dockerfiles marchent avant la fusion (US-028) |
 
-`rollback.yml` (manuel) relance `deploy/deploy.sh` avec le SHA d'une version précédente, dans la même file `deploy-vm`. `.github/actionlint.yaml` déclare l'étiquette `proxmox` pour actionlint.
+**CD — `.github/workflows/cd-vm.yml`** (US-028, ADR-015), déclenché par `workflow_run` quand la CI de `main` se termine en succès (ou à la main) :
+
+| Job | Étapes |
+|---|---|
+| `publish` (×3) | Recompile le commit testé (`workflow_run.head_sha`) depuis le cache de la CI et publie sur `ghcr.io/guetcheen509/fds-admin-ueh-m3/<service>`, étiquettes `<sha>` et `latest`. Le site est construit avec `VITE_API_URL` = variable de dépôt `VM_API_URL` (défaut `http://192.168.20.17:8000`) |
+| `deploy-vm` | Runner `[self-hosted, proxmox]` (VM `devops2`), `concurrency: deploy-vm`, environnement GitHub `vm-proxmox`. Lance `deploy/deploy.sh` : connexion à ghcr.io avec le `GITHUB_TOKEN` (`packages: read`), `docker compose -p fds-admin … pull` puis `up -d --remove-orphans`, attente de `/api/v1/health` (2 min), nettoyage des seules images du dépôt, déconnexion. Étape en `continue-on-error` : un échec sur la VM devient un avertissement et un résumé, jamais un contrôle rouge |
+
+**Pourquoi deux pipelines** : Render (« After CI checks pass ») ne déploie que si **tous** les contrôles du commit réussissent (documentation Render, vérifiée le 2026-11-15). Le CD de la VM démarre après la CI et ne passe jamais au rouge pour une panne de la VM : il ne peut donc pas bloquer Render ni Vercel. `rollback.yml` (manuel) relance `deploy/deploy.sh` avec le SHA d'une version précédente, dans la même file `deploy-vm`. `.github/actionlint.yaml` déclare l'étiquette `proxmox` pour actionlint.
 
 **Protection de `main`** (réglée par l'API GitHub, US-002) : contrôles `backend` et `frontend` obligatoires et `strict` (PR à jour avec `main`), appliquée aux administrateurs, ni push forcé ni suppression. **Pas encore de relecture obligatoire** : à activer quand les coéquipiers ont accepté leur invitation.
 

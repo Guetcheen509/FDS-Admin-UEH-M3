@@ -3,7 +3,7 @@
 # Déploie FDS Admin sur la VM Proxmox de la Fac (US-028).
 #
 # Exécuté SUR LA VM par le runner GitHub « devops2-proxmox », depuis :
-#   - .github/workflows/ci-cd.yml   après chaque CI verte sur main ;
+#   - .github/workflows/cd-vm.yml   après chaque CI verte sur main ;
 #   - .github/workflows/rollback.yml pour revenir à une version précédente.
 #
 # Variables attendues (posées par le workflow) :

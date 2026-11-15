@@ -1,0 +1,147 @@
+# ---------------------------------------------------------------------------
+# CD — déploiement continu sur la VM Proxmox de la Fac (US-028).
+#
+# Enchaînement :
+#   push sur main ─► CI (ci.yml) verte ─► CE pipeline démarre tout seul :
+#       publish (×3, machines GitHub) : construit les images du commit testé
+#                                       et les publie sur ghcr.io (étiquette = SHA)
+#       deploy-vm (LA VM, runner « proxmox ») : télécharge les images et redémarre
+#
+# Pourquoi un pipeline séparé de la CI ? Render ne déploie l'API que si TOUS les
+# contrôles du commit réussissent (doc Render, « After CI checks pass »). Le
+# déploiement sur la VM ne doit jamais empêcher celui de Render ni de Vercel :
+#   - il ne démarre qu'APRÈS la CI, quand Render a déjà ses contrôles verts ;
+#   - si la VM échoue, ce pipeline reste vert et l'échec est signalé par un
+#     avertissement et le résumé du job (voir l'étape « Bilan »).
+# ---------------------------------------------------------------------------
+name: CD — VM Proxmox
+
+on:
+  workflow_run:
+    workflows: [CI]                  # le « name: » de ci.yml
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:                 # relancer à la main (ex. après avoir posé le .env)
+
+# Droits minimaux par défaut ; chaque job demande ce dont il a besoin.
+permissions:
+  contents: read
+
+env:
+  # Le commit à déployer : celui que la CI vient de tester (workflow_run), ou la
+  # pointe de main (lancement manuel).
+  DEPLOY_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+  # Adresse de l'API vue par le NAVIGATEUR des utilisateurs de la VM, écrite dans
+  # le site au moment du build. Modifiable sans toucher au code :
+  # GitHub → Settings → Secrets and variables → Actions → Variables → VM_API_URL.
+  VM_API_URL: ${{ vars.VM_API_URL || 'http://192.168.20.17:8000' }}
+
+jobs:
+  # =========================================================================
+  # 1. Publier les images du commit testé sur ghcr.io
+  # =========================================================================
+  publish:
+    name: publish (${{ matrix.service }})
+    # Seulement si la CI de main est verte (ou lancement manuel).
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write                # publier sur ghcr.io (registre de GitHub)
+    strategy:
+      matrix:
+        service: [backend, frontend, db]
+    steps:
+      # Le code EXACT que la CI a testé, pas un commit arrivé entre-temps.
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ env.DEPLOY_SHA }}
+
+      # Un nom d'image Docker doit être en minuscules ; github.repository ne l'est pas.
+      - name: Nom des images
+        id: names
+        run: echo "registry=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Connexion à ghcr.io
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}   # jeton temporaire du job, aucun secret à créer
+
+      - name: Construire et publier
+        uses: docker/build-push-action@v6
+        with:
+          context: ./${{ matrix.service }}
+          push: true
+          # Deux étiquettes : le SHA (version exacte, pour le retour arrière) et « latest ».
+          tags: |
+            ${{ steps.names.outputs.registry }}/${{ matrix.service }}:${{ env.DEPLOY_SHA }}
+            ${{ steps.names.outputs.registry }}/${{ matrix.service }}:latest
+          # L'étiquette « source » relie l'image au dépôt (elle hérite de ses droits,
+          # privée) ; deploy.sh s'en sert pour ne nettoyer QUE nos images sur la VM.
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.revision=${{ env.DEPLOY_SHA }}
+          # Utilisé seulement par le Dockerfile du frontend (ignoré par les deux autres).
+          build-args: |
+            VITE_API_URL=${{ env.VM_API_URL }}
+          # Réutilise les couches déjà construites par la CI : bien plus rapide.
+          cache-from: type=gha,scope=${{ matrix.service }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.service }}
+
+  # =========================================================================
+  # 2. Déployer sur la VM Proxmox de la Fac
+  # =========================================================================
+  deploy-vm:
+    name: deploy-vm
+    needs: publish
+    # Exécuté SUR LA VM, par le runner installé dans ~/actions-runner-fds.
+    # L'étiquette « proxmox » garantit qu'aucune autre machine ne reçoit ce job.
+    runs-on: [self-hosted, proxmox]
+    timeout-minutes: 15
+    # Un seul déploiement à la fois sur la VM (file partagée avec rollback.yml) ;
+    # un déploiement en cours n'est jamais interrompu, le suivant attend son tour.
+    concurrency:
+      group: deploy-vm
+      cancel-in-progress: false
+    # Historique des déploiements dans l'onglet « Environments » du dépôt.
+    environment:
+      name: vm-proxmox
+      url: http://192.168.20.17:8081
+    permissions:
+      contents: read
+      packages: read                 # télécharger nos images privées depuis ghcr.io
+    steps:
+      # Seulement deploy/ (compose de production et script), à la version déployée.
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ env.DEPLOY_SHA }}
+          sparse-checkout: deploy
+
+      - name: Déployer la version ${{ env.DEPLOY_SHA }}
+        id: deploy
+        # Un échec ici ne rend pas le pipeline rouge : l'étape « Bilan » le signale.
+        continue-on-error: true
+        env:
+          IMAGE_TAG: ${{ env.DEPLOY_SHA }}
+          GHCR_USER: ${{ github.actor }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          export REGISTRY="ghcr.io/${GITHUB_REPOSITORY,,}"
+          bash deploy/deploy.sh
+
+      - name: Bilan
+        if: always()
+        env:
+          OUTCOME: ${{ steps.deploy.outcome }}
+        run: |
+          if [ "$OUTCOME" = "success" ]; then
+            echo "### ✅ VM Proxmox : version \`$DEPLOY_SHA\` en ligne sur http://192.168.20.17:8081" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::warning title=Déploiement VM échoué::La VM n'a peut-être pas la nouvelle version. Render et Vercel ne sont pas concernés. Lire l'étape « Déployer » ci-dessus."
+            echo "### ⚠️ VM Proxmox : échec du déploiement de \`$DEPLOY_SHA\`" >> "$GITHUB_STEP_SUMMARY"
+            echo "La VM n'a peut-être pas la nouvelle version. Render et Vercel ne sont pas concernés. Voir le guide, section « En cas de problème »." >> "$GITHUB_STEP_SUMMARY"
+          fi

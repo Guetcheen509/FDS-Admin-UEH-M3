@@ -1,0 +1,125 @@
+# ---------------------------------------------------------------------------
+# CI — intégration continue (US-002, complétée par US-028).
+#
+# Sur chaque Pull Request et chaque push sur main :
+#     backend ─┐
+#              ├─► images : construit les 3 images Docker, SANS les publier
+#     frontend ┘           (prouve que les Dockerfiles marchent avant la fusion)
+#
+# C'est le SEUL pipeline dont dépendent :
+#   - la protection de main (contrôles « backend » et « frontend » : ne pas renommer) ;
+#   - Render, qui ne déploie l'API qu'une fois ces contrôles verts (SOLUTION_DESIGN.md §11).
+#
+# Le déploiement sur la VM Proxmox (CD) est dans cd-vm.yml : il démarre quand ce
+# pipeline est vert sur main, et son résultat ne bloque jamais Render ni Vercel.
+# ---------------------------------------------------------------------------
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# Une nouvelle poussée sur la même branche annule l'exécution précédente.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # =========================================================================
+  # 1. Backend : tests, architecture des couches, score CRAP
+  # =========================================================================
+  backend:
+    name: backend
+    runs-on: ubuntu-latest           # machine de GitHub, jetable
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: backend/pyproject.toml
+
+      - name: Installer
+        run: python -m pip install -e ".[dev]"
+
+      - name: Tests (dont l'architecture) avec couverture
+        run: python -m coverage run -m pytest -q
+
+      - name: Score CRAP (échoue à 30)
+        run: |
+          python -m coverage json -q -o coverage.json
+          python tools/crap_report.py --all | tee crap.txt
+          {
+            echo "### Score CRAP du backend"
+            echo '```'
+            cat crap.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          python tools/crap_report.py > /dev/null
+
+  # =========================================================================
+  # 2. Frontend : architecture FSD, tests, lint, build
+  # =========================================================================
+  frontend:
+    name: frontend
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Installer
+        run: npm ci
+
+      - name: Architecture FSD (Steiger)
+        run: npx steiger ./src
+
+      - name: Tests (Vitest)
+        run: npm test
+
+      - name: Lint (oxlint)
+        run: npm run lint
+
+      - name: Build (tsc + Vite)
+        run: npm run build
+
+  # =========================================================================
+  # 3. Images Docker : construites seulement, jamais publiées ici (US-028)
+  # =========================================================================
+  images:
+    name: images (${{ matrix.service }})
+    needs: [backend, frontend]       # inutile de construire si un test échoue
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        # Les 3 images sont construites EN PARALLÈLE, une par machine.
+        service: [backend, frontend, db]
+    steps:
+      - uses: actions/checkout@v5
+
+      # Buildx : le moteur de construction moderne de Docker (cache, multi-étapes).
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Construire (sans publier)
+        uses: docker/build-push-action@v6
+        with:
+          context: ./${{ matrix.service }}     # dossier qui contient le Dockerfile
+          push: false
+          # Même cache que cd-vm.yml : la publication après la fusion ira plus vite.
+          cache-from: type=gha,scope=${{ matrix.service }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.service }}

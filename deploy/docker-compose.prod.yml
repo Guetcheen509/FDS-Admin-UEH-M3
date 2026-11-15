@@ -1,8 +1,8 @@
 # ---------------------------------------------------------------------------
 # FDS Admin sur la VM Proxmox de la Fac (US-028) — fichier de PRODUCTION de la VM.
 #
-# Ce fichier n'est PAS lancé à la main : c'est le pipeline CI/CD
-# (.github/workflows/ci-cd.yml → deploy/deploy.sh) qui l'utilise sur la VM.
+# Ce fichier n'est PAS lancé à la main : c'est le pipeline de déploiement
+# (.github/workflows/cd-vm.yml → deploy/deploy.sh) qui l'utilise sur la VM.
 # Différences avec le docker-compose.yml de la racine (poste local) :
 #   - les images ne sont pas construites ici : elles sont TÉLÉCHARGÉES depuis
 #     ghcr.io, déjà construites et testées par GitHub ;

@@ -1,6 +1,6 @@
 ---
 created: 2026-11-14T00:00:00Z
-updated: 2026-11-15T12:37:36Z
+updated: 2026-11-15T13:22:36Z
 ---
 
 # Préparer la VM Proxmox de la Fac pour le déploiement continu
@@ -226,7 +226,7 @@ ls -l ~/fds-admin/.env
 
 ---
 
-## Étape E — Le pipeline CI/CD
+## Étape E — Le pipeline CI/CD (CI puis CD)
 
 Il n'y a **rien à installer de plus** : le pipeline est dans le dépôt et le runner l'exécute. Cette section explique ce qui se passe.
 
@@ -234,7 +234,8 @@ Il n'y a **rien à installer de plus** : le pipeline est dans le dépôt et le r
 
 | Fichier | Rôle |
 |---|---|
-| `.github/workflows/ci-cd.yml` | **Le pipeline.** CI sur chaque Pull Request ; CI puis CD sur chaque push sur `main`. |
+| `.github/workflows/ci.yml` | **CI** : tests et construction des images, sur chaque Pull Request et chaque push sur `main`. Render et Vercel ne dépendent que d'elle. |
+| `.github/workflows/cd-vm.yml` | **CD** : démarre tout seul quand la CI de `main` est verte ; publie les images et déploie sur la VM. |
 | `.github/workflows/rollback.yml` | Retour arrière manuel vers une version précédente. |
 | `deploy/docker-compose.prod.yml` | Ce qui tourne sur la VM : base, API, site. |
 | `deploy/deploy.sh` | Le script lancé **sur la VM** par le runner. |
@@ -246,29 +247,35 @@ Il n'y a **rien à installer de plus** : le pipeline est dans le dépôt et le r
 ```text
  push sur main
     │
-    ├─ backend   (machine GitHub)  tests, architecture, score CRAP          ┐ CI
-    ├─ frontend  (machine GitHub)  Steiger, tests, lint, build              ┘
-    │        tous deux verts ?
-    ├─ images    (3 machines GitHub en parallèle)  construit backend, frontend, db
-    │            et les publie sur ghcr.io, étiquetées par le SHA du commit
-    │        publiées ?
-    └─ deploy-vm (LA VM, runner « proxmox »)                                  CD
-                 1. vérifie que ~/fds-admin/.env existe
-                 2. se connecte à ghcr.io avec un jeton temporaire
-                 3. télécharge les images de ce commit
-                 4. docker compose up -d   (remplace les conteneurs, garde les données)
-                 5. attend que /api/v1/health réponde « ok » (2 min max)
-                 6. supprime NOS anciennes images, se déconnecte
+    ▼  pipeline « CI » (ci.yml) — machines de GitHub
+    ├─ backend    tests, architecture, score CRAP
+    ├─ frontend   Steiger, tests, lint, build
+    └─ images     construit backend, frontend, db (sans publier)
+    │
+    │   CI verte ──► Render déploie l'API, Vercel le site (comme avant, sans attendre la VM)
+    │
+    ▼  pipeline « CD — VM Proxmox » (cd-vm.yml) — démarre tout seul après la CI verte
+    ├─ publish    publie les 3 images sur ghcr.io, étiquetées par le SHA du commit
+    └─ deploy-vm  SUR LA VM (runner « proxmox ») :
+                  1. vérifie que ~/fds-admin/.env existe
+                  2. se connecte à ghcr.io avec un jeton temporaire
+                  3. télécharge les images de ce commit
+                  4. docker compose up -d   (remplace les conteneurs, garde les données)
+                  5. attend que /api/v1/health réponde « ok » (2 min max)
+                  6. supprime NOS anciennes images, se déconnecte
 ```
 
-Sur une **Pull Request**, seules les trois premières étapes tournent, et les images sont construites **sans être publiées** : on vérifie que les Dockerfiles marchent avant de fusionner.
+**La VM ne peut pas gêner Render ni Vercel.** Le CD ne démarre qu'après la CI, et si le déploiement sur la VM échoue (VM éteinte, `.env` manquant…), le pipeline affiche un **avertissement ⚠️** et un résumé, sans devenir rouge. Render, qui exige que tous les contrôles soient verts, déploie normalement.
+
+Sur une **Pull Request**, seule la CI tourne : les images sont construites **sans être publiées**, pour vérifier les Dockerfiles avant la fusion.
 
 ### Le premier déploiement
 
 1. L'étape D est faite (le `.env` existe sur la VM).
 2. La Pull Request de US-028 est relue, puis fusionnée dans `main`.
-3. Sur GitHub, onglet **Actions** → pipeline **CI/CD** : les jobs passent au vert un à un ; `deploy-vm` est exécuté par `devops2-proxmox`.
-4. Le premier déploiement prend plus de temps : la VM télécharge les images en entier. Les suivants ne téléchargent que ce qui a changé.
+3. Sur GitHub, onglet **Actions** : d'abord le pipeline **CI**, puis **CD — VM Proxmox** ; `deploy-vm` est exécuté par `devops2-proxmox`. Ouvrez le résumé du job : ✅ en ligne, ou ⚠️ échec avec la raison.
+4. Si l'étape D a été faite **après** la fusion, relancez simplement le CD : **Actions** → **CD — VM Proxmox** → **Run workflow**.
+5. Le premier déploiement prend plus de temps : la VM télécharge les images en entier. Les suivants ne téléchargent que ce qui a changé.
 
 ---
 
@@ -300,7 +307,7 @@ docker exec -it fds-admin-backend-1 python -m tools.manage_staff create --role r
 docker logs --tail 50 fds-admin-backend-1
 ```
 
-**F6. Revenir à une version précédente** si une nouvelle version est cassée : GitHub → **Actions** → **Retour arrière VM** → **Run workflow** → collez le **SHA complet** d'un commit de `main` déjà déployé (visible dans l'historique du pipeline CI/CD). La base de données n'est pas remise en arrière.
+**F6. Revenir à une version précédente** si une nouvelle version est cassée : GitHub → **Actions** → **Retour arrière VM** → **Run workflow** → collez le **SHA complet** d'un commit de `main` déjà déployé (visible dans l'historique du pipeline « CD — VM Proxmox »). La base de données n'est pas remise en arrière.
 
 > **Ne jamais lancer `docker system prune`** ni `docker volume prune` sur cette VM : ces commandes supprimeraient aussi les conteneurs, images ou données **de l'autre déploiement**. Le pipeline ne nettoie que nos propres images.
 
@@ -313,6 +320,6 @@ docker logs --tail 50 fds-admin-backend-1
 | `config.sh` : *token expired* ou *Not Found* | Jeton expiré | Recharger la page *New self-hosted runner* et recommencer C1 |
 | Ctrl + V ne colle rien dans le terminal | Raccourci du terminal | **Ctrl + Maj + V** |
 | `deploy-vm` reste **en attente** (*Queued*) | Runner hors ligne | Sur la VM : `cd ~/actions-runner-fds` puis `sudo ./svc.sh status` |
-| `deploy-vm` : `.env introuvable` | Étape D non faite | Faire l'étape D, puis relancer le job (*Re-run jobs*) |
+| ⚠️ `deploy-vm` : `.env introuvable` | Étape D non faite | Faire l'étape D, puis **Actions** → **CD — VM Proxmox** → **Run workflow** |
 | `deploy-vm` : `denied` en téléchargeant les images | Images non reliées au dépôt | GitHub → profil → **Packages** → chaque image `fds-admin-ueh-m3/…` → *Package settings* → *Manage Actions access* : ajouter le dépôt en lecture |
 | `deploy-vm` : l'API ne répond pas | Erreur au démarrage (migration, `.env`) | Le job affiche les 50 dernières lignes de l'API ; sinon F5 |

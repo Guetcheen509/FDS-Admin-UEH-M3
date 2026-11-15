@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-15T12:37:36Z
+updated: 2026-11-15T13:22:36Z
 ---
 
 # AGENTS.md — FDS_ADMIN-UEH
@@ -27,7 +27,7 @@ FDS_ADMIN-UEH/
 ├── backend/                 <- API FastAPI : app/{core,entities,dal,bll,api}/, alembic/, tests/, tools/ (crap_report.py ; manage_staff.py, le script de l'administrateur du système)
 ├── frontend/                <- React + TS en FSD : src/{app,pages,entities,shared}/ (widgets/ et features/ naîtront au besoin), tests/{pure,rendered}/
 ├── .githooks/               <- estampille updated: (activer : git config core.hooksPath .githooks)
-├── .github/workflows/       <- ci-cd.yml (CI de chaque PR, puis images et déploiement sur la VM depuis main), rollback.yml, expire.yml (tâche quotidienne)
+├── .github/workflows/       <- ci.yml (contrôles de chaque PR, dont la construction des images), cd-vm.yml (déploiement sur la VM après la CI de main), rollback.yml, expire.yml (tâche quotidienne)
 ├── render.yaml              <- Blueprint Render de l'API (déploiement continu)
 ├── deploy/                  <- compose de production et script de déploiement de la VM Proxmox de la Fac (US-028)
 ├── db/                      <- Dockerfile de la base PostgreSQL (Docker local et VM)
