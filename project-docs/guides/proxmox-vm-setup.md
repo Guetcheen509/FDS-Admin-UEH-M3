@@ -1,6 +1,6 @@
 ---
 created: 2026-11-14T00:00:00Z
-updated: 2026-11-15T11:49:02Z
+updated: 2026-11-15T11:59:51Z
 ---
 
 # Préparer la VM Proxmox de la Fac pour le déploiement continu
@@ -106,6 +106,8 @@ docker run --rm hello-world
 
 Le runner est un programme de GitHub. GitHub fournit lui-même les commandes exactes, avec la bonne version et un **jeton d'enregistrement** à usage unique : on les prend donc sur sa page, et ce guide explique chacune.
 
+> ⚠️ **VM partagée.** Le dossier `~/actions-runner` appartient à **un autre déploiement** : n'y lancez jamais `./config.sh` et n'y touchez pas. Le runner de FDS Admin vit dans **`~/actions-runner-fds`**, avec son propre service (`actions.runner.Guetcheen509-FDS-Admin-UEH-M3.devops2-proxmox.service`). Plusieurs runners cohabitent sans problème sur une même machine.
+
 **C1. Ouvrir la page du runner sur GitHub** (il faut être administrateur du dépôt) :
 dépôt `FDS-Admin-UEH-M3` → **Settings** → **Actions** → **Runners** → bouton vert **New self-hosted runner** → choisir **Linux** et l'architecture **x64**.
 
@@ -113,7 +115,7 @@ La page affiche deux blocs, **Download** et **Configure**. Exécutez-les sur la 
 
 | Commande de la page GitHub | Ce qu'elle fait |
 |---|---|
-| `mkdir actions-runner && cd actions-runner` | Crée le dossier du runner et y entre. |
+| `mkdir actions-runner && cd actions-runner` | Crée le dossier du runner et y entre. **Sur cette VM, remplacez `actions-runner` par `actions-runner-fds`** (voir l'avertissement ci-dessus). |
 | `curl -o actions-runner-linux-x64-….tar.gz -L https://github.com/…` | Télécharge le runner depuis GitHub (source officielle). |
 | `echo "…  actions-runner-linux-x64-….tar.gz" \| shasum -a 256 -c` | Vérifie que le fichier téléchargé n'a pas été altéré. Il doit afficher `OK`. |
 | `tar xzf ./actions-runner-linux-x64-….tar.gz` | Décompresse le runner. |
@@ -125,8 +127,8 @@ La page affiche deux blocs, **Download** et **Configure**. Exécutez-les sur la 
 
 ```bash
 cd ~
-mkdir actions-runner
-cd actions-runner
+mkdir actions-runner-fds
+cd actions-runner-fds
 curl -o actions-runner-linux-x64-2.338.2.tar.gz -L https://github.com/actions/runner/releases/download/v2.338.2/actions-runner-linux-x64-2.338.2.tar.gz
 sha256sum actions-runner-linux-x64-2.338.2.tar.gz
 ```
@@ -149,7 +151,7 @@ tar xzf actions-runner-linux-x64-2.338.2.tar.gz
 | *Enter any additional labels* | `proxmox` — le pipeline ciblera cette étiquette : seul ce runner recevra les déploiements |
 | *Enter name of work folder* | **Entrée** (`_work` par défaut) |
 
-**C3. Installer le runner comme service**, pour qu'il démarre tout seul avec la VM et tourne même quand personne n'est connecté (toujours dans `~/actions-runner`). `install devops` : le service tourne sous le compte `devops`, celui qui a le droit d'utiliser Docker (B4).
+**C3. Installer le runner comme service**, pour qu'il démarre tout seul avec la VM et tourne même quand personne n'est connecté (toujours dans `~/actions-runner-fds`). `install devops` : le service tourne sous le compte `devops`, celui qui a le droit d'utiliser Docker (B4).
 
 ```bash
 sudo ./svc.sh install devops
