@@ -1,0 +1,20 @@
+# Secrets et environnement local : jamais dans l'image.
+.env
+.venv/
+# Base SQLite de développement (peut contenir des données personnelles).
+*.db
+*.db-shm
+*.db-wal
+# Caches et rapports.
+**/__pycache__/
+**/*.pyc
+.pytest_cache/
+.coverage
+coverage.json
+# Inutile à l'exécution.
+tests/
+# Outils : seul manage_staff.py entre dans l'image (création des comptes du personnel
+# sur la VM, où la base n'est joignable que depuis les conteneurs — US-028).
+tools/crap_report.py
+Dockerfile
+.dockerignore

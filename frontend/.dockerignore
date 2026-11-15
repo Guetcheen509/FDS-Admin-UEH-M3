@@ -1,0 +1,14 @@
+# Dépendances et build locaux : réinstallés et reconstruits dans l'image.
+node_modules/
+dist/
+# Variables d'environnement locales : jamais dans l'image.
+.env
+.env.*
+*.local
+# Inutile au build.
+requirements.txt
+Dockerfile
+.dockerignore
+*.log
+.vscode/
+.idea/

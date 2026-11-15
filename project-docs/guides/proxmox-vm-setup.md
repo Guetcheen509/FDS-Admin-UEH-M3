@@ -1,13 +1,13 @@
 ---
 created: 2026-11-14T00:00:00Z
-updated: 2026-11-15T11:59:51Z
+updated: 2026-11-15T12:37:36Z
 ---
 
 # Préparer la VM Proxmox de la Fac pour le déploiement continu
 
 Ce guide prépare la VM `devops2` (Ubuntu 26.04, serveur Proxmox de la Fac) à recevoir FDS Admin automatiquement à chaque fusion sur `main`. Il se suit **dans l'ordre**, depuis le terminal de la VM.
 
-> **Où en est-on ?** Étapes A, B et C : prêtes. Étapes D et E (secrets de la VM, pipeline `deploy.yml`) : écrites plus tard, avec leur user story.
+> **Où en est-on ?** Étapes A, B et C : faites le 2026-11-15 (runner `devops2-proxmox` en ligne). Étapes D, E et F : écrites avec US-028.
 
 ## Le principe en une image
 
@@ -173,9 +173,136 @@ Sur GitHub (Settings → Actions → Runners), le runner `devops2-proxmox` doit 
 
 ---
 
-## Étape D — Secrets de la VM *(à venir)*
+## Étape D — Poser les secrets sur la VM (une seule fois)
 
-## Étape E — Pipeline de déploiement `deploy.yml` et premier déploiement *(à venir)*
+L'API a besoin de secrets : le mot de passe de la base et la clé qui signe les jetons de connexion. **Ils ne vont ni dans le dépôt, ni sur GitHub** : ils vivent dans un fichier `.env` **sur la VM**, que seul le compte `devops` peut lire. Le pipeline ne fait que le lire au moment du déploiement.
+
+**D1. Créer le dossier de FDS Admin sur la VM.** `-p` : ne rien dire s'il existe déjà.
+
+```bash
+mkdir -p ~/fds-admin
+```
+
+**D2. Générer deux secrets aléatoires.** Chaque commande affiche une longue suite de chiffres et de lettres, différente à chaque fois. Gardez ce terminal ouvert : vous allez les copier à l'étape D3.
+
+```bash
+openssl rand -hex 24
+```
+
+➜ celle-ci sera le **mot de passe de la base** (`POSTGRES_PASSWORD`).
+
+```bash
+openssl rand -hex 32
+```
+
+➜ celle-ci sera la **clé des jetons** (`JWT_SECRET`).
+
+**D3. Écrire le fichier `.env`** avec l'éditeur de texte `nano` :
+
+```bash
+nano ~/fds-admin/.env
+```
+
+Collez-y le modèle [`deploy/.env.example`](../../deploy/.env.example) (ouvrez-le sur GitHub, bouton **Copy raw file**), puis complétez :
+- `POSTGRES_PASSWORD=` suivi du premier secret de D2 ;
+- `JWT_SECRET=` suivi du second secret de D2 ;
+- laissez les autres lignes telles quelles.
+
+Pour enregistrer : **Ctrl + O**, puis **Entrée**. Pour quitter : **Ctrl + X**.
+
+> ⚠️ Ne changez plus `POSTGRES_PASSWORD` après le premier déploiement : la base est créée avec ce mot de passe, et le changer dans le `.env` seul couperait l'API de sa base.
+
+**D4. Rendre le fichier lisible par `devops` seulement.** `600` = lecture et écriture pour le propriétaire, rien pour les autres comptes de la VM partagée.
+
+```bash
+chmod 600 ~/fds-admin/.env
+```
+
+**D5. Vérifier** — la ligne doit commencer par `-rw-------` et nommer `devops` :
+
+```bash
+ls -l ~/fds-admin/.env
+```
+
+---
+
+## Étape E — Le pipeline CI/CD
+
+Il n'y a **rien à installer de plus** : le pipeline est dans le dépôt et le runner l'exécute. Cette section explique ce qui se passe.
+
+### Les fichiers
+
+| Fichier | Rôle |
+|---|---|
+| `.github/workflows/ci-cd.yml` | **Le pipeline.** CI sur chaque Pull Request ; CI puis CD sur chaque push sur `main`. |
+| `.github/workflows/rollback.yml` | Retour arrière manuel vers une version précédente. |
+| `deploy/docker-compose.prod.yml` | Ce qui tourne sur la VM : base, API, site. |
+| `deploy/deploy.sh` | Le script lancé **sur la VM** par le runner. |
+| `deploy/.env.example` | Le modèle du `.env` de l'étape D (sans valeurs). |
+| `backend/Dockerfile`, `frontend/Dockerfile`, `db/Dockerfile` | La recette de chaque image. |
+
+### Ce qui se passe à chaque fusion sur `main`
+
+```text
+ push sur main
+    │
+    ├─ backend   (machine GitHub)  tests, architecture, score CRAP          ┐ CI
+    ├─ frontend  (machine GitHub)  Steiger, tests, lint, build              ┘
+    │        tous deux verts ?
+    ├─ images    (3 machines GitHub en parallèle)  construit backend, frontend, db
+    │            et les publie sur ghcr.io, étiquetées par le SHA du commit
+    │        publiées ?
+    └─ deploy-vm (LA VM, runner « proxmox »)                                  CD
+                 1. vérifie que ~/fds-admin/.env existe
+                 2. se connecte à ghcr.io avec un jeton temporaire
+                 3. télécharge les images de ce commit
+                 4. docker compose up -d   (remplace les conteneurs, garde les données)
+                 5. attend que /api/v1/health réponde « ok » (2 min max)
+                 6. supprime NOS anciennes images, se déconnecte
+```
+
+Sur une **Pull Request**, seules les trois premières étapes tournent, et les images sont construites **sans être publiées** : on vérifie que les Dockerfiles marchent avant de fusionner.
+
+### Le premier déploiement
+
+1. L'étape D est faite (le `.env` existe sur la VM).
+2. La Pull Request de US-028 est relue, puis fusionnée dans `main`.
+3. Sur GitHub, onglet **Actions** → pipeline **CI/CD** : les jobs passent au vert un à un ; `deploy-vm` est exécuté par `devops2-proxmox`.
+4. Le premier déploiement prend plus de temps : la VM télécharge les images en entier. Les suivants ne téléchargent que ce qui a changé.
+
+---
+
+## Étape F — Vérifier, créer les comptes du personnel, revenir en arrière
+
+**F1. Voir nos conteneurs sur la VM.** Le filtre n'affiche que ceux de FDS Admin, pas ceux de l'autre déploiement. Attendu : `fds-admin-db-1`, `fds-admin-backend-1` et `fds-admin-frontend-1`, avec `(healthy)` pour la base et l'API.
+
+```bash
+docker ps --filter name=fds-admin
+```
+
+**F2. Ouvrir le site** depuis un poste du réseau de la Fac : `http://192.168.20.17:8081`.
+
+**F3. Quelle version est en ligne ?**
+
+```bash
+cat ~/fds-admin/deployed-version
+```
+
+**F4. Créer un compte d'agent ou de responsable.** La base de la VM est neuve, donc vide, et elle n'est joignable que depuis nos conteneurs : on lance le script de l'administrateur du système **dans** le conteneur de l'API. `-it` : mode interactif, pour taper le mot de passe (deux fois, sans écho). Remplacez le prénom, le nom et l'adresse.
+
+```bash
+docker exec -it fds-admin-backend-1 python -m tools.manage_staff create --role responsable --first-name Prenom --last-name Nom --email adresse@exemple.com
+```
+
+**F5. Lire les journaux de l'API** en cas de souci (`--tail 50` : les 50 dernières lignes).
+
+```bash
+docker logs --tail 50 fds-admin-backend-1
+```
+
+**F6. Revenir à une version précédente** si une nouvelle version est cassée : GitHub → **Actions** → **Retour arrière VM** → **Run workflow** → collez le **SHA complet** d'un commit de `main` déjà déployé (visible dans l'historique du pipeline CI/CD). La base de données n'est pas remise en arrière.
+
+> **Ne jamais lancer `docker system prune`** ni `docker volume prune` sur cette VM : ces commandes supprimeraient aussi les conteneurs, images ou données **de l'autre déploiement**. Le pipeline ne nettoie que nos propres images.
 
 ## En cas de problème
 
@@ -185,3 +312,7 @@ Sur GitHub (Settings → Actions → Runners), le runner `devops2-proxmox` doit 
 | Le runner reste **Offline** sur GitHub | Service arrêté, ou VM sans accès à Internet | `sudo ./svc.sh status`, puis `curl -sI https://github.com \| head -1` |
 | `config.sh` : *token expired* ou *Not Found* | Jeton expiré | Recharger la page *New self-hosted runner* et recommencer C1 |
 | Ctrl + V ne colle rien dans le terminal | Raccourci du terminal | **Ctrl + Maj + V** |
+| `deploy-vm` reste **en attente** (*Queued*) | Runner hors ligne | Sur la VM : `cd ~/actions-runner-fds` puis `sudo ./svc.sh status` |
+| `deploy-vm` : `.env introuvable` | Étape D non faite | Faire l'étape D, puis relancer le job (*Re-run jobs*) |
+| `deploy-vm` : `denied` en téléchargeant les images | Images non reliées au dépôt | GitHub → profil → **Packages** → chaque image `fds-admin-ueh-m3/…` → *Package settings* → *Manage Actions access* : ajouter le dépôt en lecture |
+| `deploy-vm` : l'API ne répond pas | Erreur au démarrage (migration, `.env`) | Le job affiche les 50 dernières lignes de l'API ; sinon F5 |

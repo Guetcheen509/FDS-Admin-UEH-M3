@@ -1,0 +1,66 @@
+# ---------------------------------------------------------------------------
+# Retour arrière sur la VM Proxmox (US-028).
+#
+# Si une nouvelle version est cassée, on redéploie une version précédente SANS
+# toucher au code : GitHub → Actions → « Retour arrière VM » → Run workflow,
+# puis coller le SHA d'un commit de main déjà déployé (ses images sont encore
+# sur ghcr.io). Les SHA se trouvent dans l'onglet Actions (pipeline « CI/CD »)
+# ou sur la VM : cat /home/devops/fds-admin/deployed-version.
+#
+# Attention : la base de données n'est PAS remise en arrière. Si la version
+# cassée a ajouté une migration Alembic, l'ancienne API fonctionnera tant que la
+# migration n'a fait qu'AJOUTER des tables ou des colonnes (le cas habituel).
+# ---------------------------------------------------------------------------
+name: Retour arrière VM
+
+on:
+  workflow_dispatch:                 # seulement à la main, depuis l'onglet Actions
+    inputs:
+      image_tag:
+        description: "SHA complet (40 caractères) du commit de main à remettre en place"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  rollback-vm:
+    name: rollback-vm
+    runs-on: [self-hosted, proxmox]
+    timeout-minutes: 15
+    # Même file d'attente que le déploiement normal : jamais deux à la fois.
+    concurrency:
+      group: deploy-vm
+      cancel-in-progress: false
+    environment:
+      name: vm-proxmox
+      url: http://192.168.20.17:8081
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      # Refuse tout ce qui n'est pas un SHA : la valeur est utilisée dans des commandes.
+      - name: Vérifier la version demandée
+        env:
+          IMAGE_TAG: ${{ inputs.image_tag }}
+        run: |
+          if ! [[ "$IMAGE_TAG" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::« $IMAGE_TAG » n'est pas un SHA de commit complet (40 caractères hexadécimaux)."
+            exit 1
+          fi
+
+      # Le script et le compose de la version ACTUELLE de main (ils savent lancer
+      # n'importe quelle version des images).
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: deploy
+
+      - name: Remettre en place la version ${{ inputs.image_tag }}
+        env:
+          IMAGE_TAG: ${{ inputs.image_tag }}
+          GHCR_USER: ${{ github.actor }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          export REGISTRY="ghcr.io/${GITHUB_REPOSITORY,,}"
+          bash deploy/deploy.sh
