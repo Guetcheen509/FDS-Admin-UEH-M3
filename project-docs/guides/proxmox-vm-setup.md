@@ -1,6 +1,6 @@
 ---
 created: 2026-11-14T00:00:00Z
-updated: 2026-11-14T21:11:19Z
+updated: 2026-11-15T11:49:02Z
 ---
 
 # Préparer la VM Proxmox de la Fac pour le déploiement continu
@@ -121,7 +121,26 @@ La page affiche deux blocs, **Download** et **Configure**. Exécutez-les sur la 
 
 > 🔒 Le **jeton** (`--token …`) prouve à GitHub que vous avez le droit d'ajouter un runner. Il expire au bout d'une heure : ne l'écrivez nulle part et ne l'envoyez à personne. S'il a expiré, rechargez la page GitHub pour en obtenir un nouveau.
 
-**C2. Répondre aux questions de `./config.sh`** :
+**Version courte, à copier telle quelle** (runner v2.338.2, la dernière au 2026-11-15). Prenez seulement le **jeton** sur la page GitHub, à la place de `COLLER_LE_JETON_ICI` :
+
+```bash
+cd ~
+mkdir actions-runner
+cd actions-runner
+curl -o actions-runner-linux-x64-2.338.2.tar.gz -L https://github.com/actions/runner/releases/download/v2.338.2/actions-runner-linux-x64-2.338.2.tar.gz
+sha256sum actions-runner-linux-x64-2.338.2.tar.gz
+```
+
+La dernière commande doit afficher exactement `baebf204307bac6193480852732f0aba2ae97b6c5597c244f4d5558390147c40`. Si ce n'est pas le cas, arrêtez-vous : le fichier est abîmé.
+
+```bash
+tar xzf actions-runner-linux-x64-2.338.2.tar.gz
+./config.sh --url https://github.com/Guetcheen509/FDS-Admin-UEH-M3 --token COLLER_LE_JETON_ICI --name devops2-proxmox --labels proxmox --unattended
+```
+
+`--unattended` répond tout seul aux questions de C2, avec les valeurs ci-dessous.
+
+**C2. Répondre aux questions de `./config.sh`** (seulement si vous n'avez pas utilisé `--unattended`) :
 
 | Question | Réponse |
 |---|---|
