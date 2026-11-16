@@ -1,6 +1,6 @@
 ---
 created: 2026-11-06T01:59:00Z
-updated: 2026-11-06T01:59:51Z
+updated: 2026-11-15T13:22:36Z
 ---
 
 # WS-00 — Socle technique : spécification technique
@@ -39,14 +39,24 @@ python -m coverage json -o coverage.json
 python tools/crap_report.py --all
 ```
 
-## 4. Intégration continue — `.github/workflows/ci.yml`
+## 4. Intégration et déploiement continus — `ci.yml` puis `cd-vm.yml`
 
-Déclenchée sur toute Pull Request et sur chaque push sur `main` ; une nouvelle poussée annule l'exécution précédente de la même branche.
+**CI — `.github/workflows/ci.yml`**, déclenchée sur toute Pull Request et sur chaque push sur `main` ; une nouvelle poussée annule l'exécution précédente de la même branche. C'est le seul pipeline dont dépendent la protection de `main` et Render.
 
 | Job | Étapes |
 |---|---|
 | `backend` | `pip install -e ".[dev]"` → `coverage run -m pytest` (dont l'architecture) → rapport CRAP dans le résumé du job, puis échec à 30 |
 | `frontend` | `npm ci` → `npx steiger ./src` → `npm test` → `npm run lint` (oxlint) → `npm run build` (`tsc -b` + Vite) |
+| `images` (×3 : `backend`, `frontend`, `db`) | Après `backend` et `frontend`. Construit chaque image avec Buildx (cache GitHub Actions), **sans la publier** : prouve que les Dockerfiles marchent avant la fusion (US-028) |
+
+**CD — `.github/workflows/cd-vm.yml`** (US-028, ADR-015), déclenché par `workflow_run` quand la CI de `main` se termine en succès (ou à la main) :
+
+| Job | Étapes |
+|---|---|
+| `publish` (×3) | Recompile le commit testé (`workflow_run.head_sha`) depuis le cache de la CI et publie sur `ghcr.io/guetcheen509/fds-admin-ueh-m3/<service>`, étiquettes `<sha>` et `latest`. Le site est construit avec `VITE_API_URL` = variable de dépôt `VM_API_URL` (défaut `http://192.168.20.17:8000`) |
+| `deploy-vm` | Runner `[self-hosted, proxmox]` (VM `devops2`), `concurrency: deploy-vm`, environnement GitHub `vm-proxmox`. Lance `deploy/deploy.sh` : connexion à ghcr.io avec le `GITHUB_TOKEN` (`packages: read`), `docker compose -p fds-admin … pull` puis `up -d --remove-orphans`, attente de `/api/v1/health` (2 min), nettoyage des seules images du dépôt, déconnexion. Étape en `continue-on-error` : un échec sur la VM devient un avertissement et un résumé, jamais un contrôle rouge |
+
+**Pourquoi deux pipelines** : Render (« After CI checks pass ») ne déploie que si **tous** les contrôles du commit réussissent (documentation Render, vérifiée le 2026-11-15). Le CD de la VM démarre après la CI et ne passe jamais au rouge pour une panne de la VM : il ne peut donc pas bloquer Render ni Vercel. `rollback.yml` (manuel) relance `deploy/deploy.sh` avec le SHA d'une version précédente, dans la même file `deploy-vm`. `.github/actionlint.yaml` déclare l'étiquette `proxmox` pour actionlint.
 
 **Protection de `main`** (réglée par l'API GitHub, US-002) : contrôles `backend` et `frontend` obligatoires et `strict` (PR à jour avec `main`), appliquée aux administrateurs, ni push forcé ni suppression. **Pas encore de relecture obligatoire** : à activer quand les coéquipiers ont accepté leur invitation.
 
@@ -57,6 +67,7 @@ Déclenchée sur toute Pull Request et sur chaque push sur `main` ; une nouvelle
 | API, Render | `render.yaml` (Blueprint) : service `fds-admin-api`, région Virginia, racine `backend/`, `pip install .`, démarrage `alembic upgrade head && uvicorn …`, santé `/api/v1/health`, `autoDeployTrigger: checksPass` | `DATABASE_URL` (connexion **directe** Neon, `DATABASE_URL_UNPOOLED`), `CORS_ORIGINS` (`https://fds-admin-ueh-m3.vercel.app`) |
 | Frontend, Vercel | `frontend/vercel.json` : build Vite, sortie `dist`, toute route → `index.html` | Racine `frontend`, `VITE_API_URL` = `https://fds-admin-api.onrender.com` (publique : incluse dans le site) |
 | Base, Neon | — | Base `neon-coquelicot-door`, AWS US East 1, créée par l'intégration Vercel **sans** être connectée au projet Vercel |
+| VM Proxmox de la Fac (US-028, ADR-015) | `deploy/docker-compose.prod.yml` (projet `fds-admin` : site 8081, API 8000, base sans port publié, volume `fds-admin_db-data`, limites mémoire), `deploy/deploy.sh`, `backend/Dockerfile`, `frontend/Dockerfile` + `nginx.conf`, `db/Dockerfile` | `~/fds-admin/.env` sur la VM (`POSTGRES_PASSWORD`, `JWT_SECRET`, `CORS_ORIGINS`, `FRONTEND_URL`… ; modèle `deploy/.env.example`) ; runner `devops2-proxmox` dans `~/actions-runner-fds`. Mise en place : `project-docs/guides/proxmox-vm-setup.md` |
 
 `app/core/config.py` convertit l'URL `postgresql://` de Neon vers le pilote `postgresql+psycopg://` (psycopg 3). `ENVIRONMENT=production` coupe `/docs` et `/openapi.json`. CORS : origines lues dans `CORS_ORIGINS`, séparées par des virgules.
 
@@ -64,7 +75,7 @@ Déclenchée sur toute Pull Request et sur chaque push sur `main` ; une nouvelle
 
 - Migrations Alembic dans `backend/alembic/versions/`, écrites à la main (`0001` tables du squelette et données de départ, `0002` agent émulé), appliquées au démarrage de Render. `alembic/env.py` importe `app.dal.dal_tables` pour connaître les tables.
 - **Tests** : `backend/tests/conftest.py` pose `DATABASE_URL` sur un fichier SQLite temporaire **avant** tout import de `app/`, puis exécute les vraies migrations ; chaque test repart sans demande. `test_migrations.py` monte et descend la migration sur une base vierge.
-- **Développement local** : pas de Docker ; la branche `dev` de Neon, ou un fichier SQLite (`DATABASE_URL=sqlite:///./local-dev.db`, ignoré par git).
+- **Développement local** : pas de Docker ; la branche `dev` de Neon, ou un fichier SQLite (`DATABASE_URL=sqlite:///./local-dev.db`, ignoré par git). **Ou**, depuis US-028, `docker compose up --build` à la racine (base PostgreSQL en conteneur ; identifiants dans le `.env` de la racine, modèle `.env.example`).
 
 ## 7. Frontend — la coque
 

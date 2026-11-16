@@ -1,0 +1,72 @@
+# ---------------------------------------------------------------------------
+# FDS Admin sur la VM Proxmox de la Fac (US-028) — fichier de PRODUCTION de la VM.
+#
+# Ce fichier n'est PAS lancé à la main : c'est le pipeline de déploiement
+# (.github/workflows/cd-vm.yml → deploy/deploy.sh) qui l'utilise sur la VM.
+# Différences avec le docker-compose.yml de la racine (poste local) :
+#   - les images ne sont pas construites ici : elles sont TÉLÉCHARGÉES depuis
+#     ghcr.io, déjà construites et testées par GitHub ;
+#   - la base ne publie AUCUN port (seule l'API lui parle, par le réseau interne) ;
+#   - le site est sur 8081, car 8080 est pris par un autre service de la VM ;
+#   - les secrets viennent du fichier .env de la VM (${FDS_DIR}/.env), jamais du dépôt.
+#
+# Variables fournies par deploy/deploy.sh au lancement :
+#   REGISTRY   ex. ghcr.io/guetcheen509/fds-admin-ueh-m3   (où sont les images)
+#   IMAGE_TAG  ex. le SHA du commit déployé                (quelle version)
+#   FDS_DIR    ex. /home/devops/fds-admin                  (où est le .env de la VM)
+#
+# Nom du projet Docker : « fds-admin » (passé par deploy.sh avec -p). Tous nos
+# conteneurs, réseaux et volumes portent ce préfixe : la VM est PARTAGÉE avec un
+# autre déploiement, et rien ici ne peut toucher à ses conteneurs.
+# ---------------------------------------------------------------------------
+
+services:
+  # --- Base de données PostgreSQL (image construite depuis db/Dockerfile) ---
+  db:
+    image: ${REGISTRY}/db:${IMAGE_TAG}
+    restart: unless-stopped            # redémarre après une panne ou un reboot de la VM
+    environment:
+      # ${VAR:?message} : le déploiement S'ARRÊTE si la variable manque dans le .env.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD manque dans le .env de la VM}
+    volumes:
+      # Les données vivent dans un volume nommé : elles survivent aux redéploiements.
+      - db-data:/var/lib/postgresql/data
+    # Pas de « ports: » : la base n'est joignable que depuis nos conteneurs.
+    mem_limit: 512m                    # VM partagée : on borne notre consommation
+
+  # --- API FastAPI (image construite depuis backend/Dockerfile) -------------
+  backend:
+    image: ${REGISTRY}/backend:${IMAGE_TAG}
+    restart: unless-stopped
+    # Tous les réglages et secrets de l'API (JWT_SECRET, CORS_ORIGINS, e-mails…).
+    env_file: ${FDS_DIR}/.env
+    environment:
+      # Construite ici pour pointer vers le conteneur « db » (pas localhost).
+      DATABASE_URL: postgresql+psycopg://fds:${POSTGRES_PASSWORD}@db:5432/fds_admin
+      ENVIRONMENT: production          # coupe /docs et /openapi.json
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy     # attend la base avant les migrations Alembic
+    healthcheck:
+      # Pas de curl dans l'image Alpine de l'API : on interroge /health avec Python.
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/v1/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 20s                # temps laissé aux migrations au démarrage
+    mem_limit: 512m
+
+  # --- Site React servi par Nginx (image construite depuis frontend/Dockerfile)
+  frontend:
+    image: ${REGISTRY}/frontend:${IMAGE_TAG}
+    restart: unless-stopped
+    ports:
+      - "8081:80"                      # 8080 est déjà pris sur la VM
+    depends_on:
+      - backend
+    mem_limit: 64m
+
+volumes:
+  db-data:                             # devient « fds-admin_db-data » sur la VM

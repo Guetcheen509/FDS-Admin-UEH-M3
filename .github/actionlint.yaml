@@ -1,0 +1,5 @@
+# Configuration d'actionlint (vérificateur des workflows GitHub Actions).
+# « proxmox » est l'étiquette du runner auto-hébergé sur la VM de la Fac (US-028).
+self-hosted-runner:
+  labels:
+    - proxmox
