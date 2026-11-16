@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { config } from '../config'
+import { BackButton } from './BackButton'
 
 export type NavItem = { label: string; href: string; active?: boolean }
 
@@ -17,6 +18,8 @@ type AppShellProps = {
    * Masqué sur téléphone, où le panneau est en haut de l'écran et repousserait le contenu.
    */
   sidebar?: ReactNode
+  /** Bouton « Retour » au-dessus du titre (US-030) ; l'accueil, point de départ, le désactive. */
+  showBack?: boolean
   children: ReactNode
 }
 
@@ -25,7 +28,16 @@ type AppShellProps = {
  * photo du campus bien visible en fond sous un voile bleu nuit léger (US-026), panneau latéral avec le
  * logo, en-tête avec le titre, contenu sur cartes blanches (ADR-011).
  */
-export function AppShell({ title, navItems = [], user, onLogout, showLogin = false, sidebar, children }: AppShellProps) {
+export function AppShell({
+  title,
+  navItems = [],
+  user,
+  onLogout,
+  showLogin = false,
+  sidebar,
+  showBack = true,
+  children,
+}: AppShellProps) {
   return (
     <div className="relative min-h-screen">
       <div
@@ -64,7 +76,10 @@ export function AppShell({ title, navItems = [], user, onLogout, showLogin = fal
 
         <div className="flex flex-1 flex-col">
           <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 py-4 sm:px-6 sm:py-5 md:px-10">
-            <h1 className="w-full text-xl font-bold text-ink sm:w-auto sm:text-2xl">{title}</h1>
+            <div className="w-full sm:w-auto">
+              {showBack && <BackButton className="-ml-2 mb-1" />}
+              <h1 className="text-xl font-bold text-ink sm:text-2xl">{title}</h1>
+            </div>
             <div className="flex w-full items-center justify-between gap-3 sm:w-auto sm:justify-end sm:gap-4">
               {user && (
                 <div className="flex min-w-0 items-center gap-3 sm:text-right">

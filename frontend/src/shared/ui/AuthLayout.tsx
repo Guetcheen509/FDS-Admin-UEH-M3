@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { config } from '../config'
+import { BackButton } from './BackButton'
 
 /**
  * Gabarit des écrans de compte (connexion, inscription, mot de passe oublié),
@@ -37,6 +38,7 @@ export function AuthLayout({ title, subtitle, children }: { title: string; subti
 
       <main className="flex flex-1 items-center justify-center bg-white px-6 py-12">
         <div className="w-full max-w-md">
+          <BackButton className="-ml-2 mb-4" />
           <h1 className="text-4xl font-bold text-ink">{title}</h1>
           <p className="mt-2 text-muted">{subtitle}</p>
           <div className="mt-8">{children}</div>
