@@ -1,19 +1,17 @@
-import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
-import { getApiHealth } from '../../../shared/api'
 import { useShellSession } from '../../../entities/session'
 import { AppShell, Card } from '../../../shared/ui'
+import { ServiceIntro } from './ServiceIntro'
 
-/** Page d'accueil provisoire : prouve que le navigateur joint l'API (US-001). */
+/**
+ * Page d'accueil. Pour un visiteur, le panneau latéral présente le service (US-029) ;
+ * un utilisateur connecté y garde son menu.
+ */
 export function HomePage() {
   const shell = useShellSession('/')
-  const health = useQuery({ queryKey: ['api-health'], queryFn: () => getApiHealth(), retry: false })
 
   return (
-    <AppShell
-      title="Accueil"
-      {...shell}
-    >
+    <AppShell title="Accueil" {...shell} sidebar={<ServiceIntro />}>
       <div className="mx-auto max-w-3xl space-y-6">
         <Card>
           <h2 className="text-xl font-bold text-ink">Vos démarches administratives, simplifiées.</h2>
@@ -26,26 +24,6 @@ export function HomePage() {
           >
             Créer un compte étudiant
           </Link>
-        </Card>
-
-        <Card>
-          <h2 className="text-sm font-semibold tracking-wide text-muted uppercase">État du service</h2>
-          <p role="status" className="mt-2 text-lg font-semibold">
-            {health.isPending && <span className="text-muted">Connexion à l'API en cours… (jusqu'à une minute au réveil)</span>}
-            {health.isSuccess && health.data.available && <span className="text-success">✓ API disponible</span>}
-            {(health.isError || (health.isSuccess && !health.data.available)) && (
-              <span className="text-danger">L'API ne répond pas pour le moment. Réessayez dans un instant.</span>
-            )}
-          </p>
-          {health.isError && (
-            <button
-              type="button"
-              onClick={() => health.refetch()}
-              className="mt-4 rounded-lg bg-primary px-5 py-3 font-semibold text-white hover:bg-primary-dark focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-            >
-              Réessayer
-            </button>
-          )}
         </Card>
       </div>
     </AppShell>

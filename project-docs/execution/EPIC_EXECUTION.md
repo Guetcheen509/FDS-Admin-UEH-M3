@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-15T12:28:32Z
+updated: 2026-11-16T01:49:56Z
 ---
 
 # EPIC_EXECUTION.md — FDS_ADMIN-UEH
@@ -120,7 +120,8 @@ Mesurer la satisfaction et enrichir le suivi : archivage, messages, évaluation 
 | US-025 | Statistiques et rapports | 🔵 Fusionnée, en attente de relecture (PR #66) — porteur : Guetcheen509 | [US-025.md](epic-005-complements/US-025.md) |
 | US-026 | Photo du campus bien visible en fond | 🔵 En revue (version du capitaine) — porteur : Guetcheen509 | [US-026.md](epic-005-complements/US-026.md) |
 | US-027 | Boutons bien alignés sur téléphone | 🔵 En revue (version du capitaine) — porteur : Guetcheen509 | [US-027.md](epic-005-complements/US-027.md) |
-| US-028 | Déploiement continu sur la VM Proxmox de la Fac | 🔲 À faire — porteur : Guetcheen509 | [US-028.md](epic-005-complements/US-028.md) |
+| US-028 | Déploiement continu sur la VM Proxmox de la Fac | 🔵 Fusionnée et déployée sur la VM (PR #75), en attente de relecture — porteur : Guetcheen509 | [US-028.md](epic-005-complements/US-028.md) |
+| US-029 | Présentation du service dans le panneau latéral de l'accueil | 🔵 En revue — porteur : Guetcheen509 | [US-029.md](epic-005-complements/US-029.md) |
 
 ---
 

@@ -12,6 +12,11 @@ type AppShellProps = {
   onLogout?: () => void
   /** Affiche « Se connecter » quand aucune session n'est ouverte. */
   showLogin?: boolean
+  /**
+   * Contenu du panneau latéral quand il n'y a pas de menu (visiteur non connecté, US-029).
+   * Masqué sur téléphone, où le panneau est en haut de l'écran et repousserait le contenu.
+   */
+  sidebar?: ReactNode
   children: ReactNode
 }
 
@@ -20,7 +25,7 @@ type AppShellProps = {
  * photo du campus bien visible en fond sous un voile bleu nuit léger (US-026), panneau latéral avec le
  * logo, en-tête avec le titre, contenu sur cartes blanches (ADR-011).
  */
-export function AppShell({ title, navItems = [], user, onLogout, showLogin = false, children }: AppShellProps) {
+export function AppShell({ title, navItems = [], user, onLogout, showLogin = false, sidebar, children }: AppShellProps) {
   return (
     <div className="relative min-h-screen">
       <div
@@ -54,6 +59,7 @@ export function AppShell({ title, navItems = [], user, onLogout, showLogin = fal
               </ul>
             </nav>
           )}
+          {navItems.length === 0 && sidebar && <div className="mt-8 hidden md:block">{sidebar}</div>}
         </aside>
 
         <div className="flex flex-1 flex-col">
