@@ -1,6 +1,6 @@
 ---
 created: 2026-09-08T17:38:40Z
-updated: 2026-11-06T02:15:54Z
+updated: 2026-12-05T16:22:39Z
 ---
 
 # PROJECT_WORKFLOW.md — FDS_ADMIN-UEH
@@ -74,6 +74,11 @@ updated: 2026-11-06T02:15:54Z
 **Lier une Pull Request à son Issue** : écrire `Refs #N` dans la description, **pas** « Ferme #N » (GitHub ne reconnaît que les mots-clés anglais) ni `Closes #N` (l'Issue se fermerait à la fusion, avant la relecture) — `reviews/01` F5.
 
 **`main` est protégée sur GitHub** (US-002, 2026-11-05) : toute modification, documentation comprise, arrive par une Pull Request dont les contrôles `backend` et `frontend` sont verts ; aucun push direct ni forcé, administrateurs compris. La relecture par un autre membre sera aussi exigée par GitHub dès que les coéquipiers seront collaborateurs du dépôt.
+
+**Dépôt public et runner de la VM** (décidé le 2026-12-05, US-028) : le dépôt est public, alors qu'un runner auto-hébergé tourne sur la VM de la Fac (ADR-015). Dans une Pull Request venue d'un **fork**, c'est le workflow **de l'auteur** qui s'exécute : il pourrait viser le runner `proxmox` et lancer son propre code sur la VM. D'où trois règles :
+- GitHub exige une **approbation manuelle avant tout workflow d'un contributeur extérieur** (Settings → Actions → General → *Require approval for all external contributors*).
+- **Ne jamais approuver** l'exécution d'une PR de fork qui modifie `.github/`, `deploy/` ou un `Dockerfile` ; dans le doute, ne pas approuver : la PR peut être relue sans lancer la CI.
+- `cd-vm.yml` ne se déclenche qu'après un **push** sur `main` de ce dépôt, jamais pour une PR (même depuis une branche de fork nommée `main`).
 
 > **Cette section est celle que les compétences `epic` et `user-story` consultent.** Ces deux-là sont écrites GitHub d'abord ; `CLAUDE.md` porte la décision et dit comment appliquer celle des deux voies que vous retenez. Répondez ici, puis élaguez `CLAUDE.md` en conséquence.
 
