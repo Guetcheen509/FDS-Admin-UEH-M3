@@ -42,8 +42,18 @@ jobs:
   # =========================================================================
   publish:
     name: publish (${{ matrix.service }})
-    # Seulement si la CI de main est verte (ou lancement manuel).
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    # Seulement après une CI verte sur un VRAI push sur main de CE dépôt (ou lancement
+    # manuel, réservé aux membres qui ont le droit d'écriture).
+    # Sécurité (dépôt public) : le filtre « branches: [main] » de workflow_run compare
+    # seulement le NOM de la branche. Une Pull Request venue d'un fork depuis SA propre
+    # branche « main » le satisferait, et son code serait publié puis déployé sur la VM.
+    # On exige donc un push (pas une PR) dans ce dépôt (pas un fork).
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_branch == 'main' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-latest
     permissions:
       contents: read
